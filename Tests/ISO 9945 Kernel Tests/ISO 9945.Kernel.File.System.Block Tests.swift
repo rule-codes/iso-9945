@@ -1,0 +1,132 @@
+import ISO_9945_Kernel
+import ISO_9945_Kernel_Test_Support
+import Tagged
+import Testing
+
+enum `ISO.9945.Kernel.File.System.Block Tests` {}
+
+extension `ISO.9945.Kernel.File.System.Block Tests` {
+    @Suite
+    struct Test {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
+}
+
+extension `ISO.9945.Kernel.File.System.Block Tests`.Test.Unit {
+    @Test
+    func `Size from UInt64`() {
+        let size = ISO.`9945`.Kernel.File.System.Block.Size(512)
+        #expect(size == 512)
+    }
+
+    @Test
+    func `Size sector512 constant`() {
+        let size = ISO.`9945`.Kernel.File.System.Block.Size.sector512
+        #expect(size == 512)
+    }
+
+    @Test
+    func `Size page4096 constant`() {
+        let size = ISO.`9945`.Kernel.File.System.Block.Size.page4096
+        #expect(size == 4096)
+    }
+
+    @Test
+    func `Size is Comparable`() {
+        let small = ISO.`9945`.Kernel.File.System.Block.Size(512)
+        let large = ISO.`9945`.Kernel.File.System.Block.Size(4096)
+        #expect(small < large)
+        #expect(large > small)
+    }
+
+    @Test
+    func `Size is ExpressibleByIntegerLiteral`() {
+        let size: ISO.`9945`.Kernel.File.System.Block.Size = 8192
+        #expect(size == 8192)
+    }
+
+    @Test
+    func `Size is Sendable`() {
+        let size: any Sendable = ISO.`9945`.Kernel.File.System.Block.Size(4096)
+        #expect(size is ISO.`9945`.Kernel.File.System.Block.Size)
+    }
+
+    @Test
+    func `Size is Equatable`() {
+        let a = ISO.`9945`.Kernel.File.System.Block.Size(4096)
+        let b = ISO.`9945`.Kernel.File.System.Block.Size(4096)
+        let c = ISO.`9945`.Kernel.File.System.Block.Size(512)
+        #expect(a == b)
+        #expect(a != c)
+    }
+
+    @Test
+    func `Size is Hashable`() {
+        var set = Set<ISO.`9945`.Kernel.File.System.Block.Size>()
+        set.insert(ISO.`9945`.Kernel.File.System.Block.Size(512))
+        set.insert(ISO.`9945`.Kernel.File.System.Block.Size(4096))
+        set.insert(ISO.`9945`.Kernel.File.System.Block.Size(512))
+        #expect(set.count == 2)
+    }
+}
+
+extension `ISO.9945.Kernel.File.System.Block Tests`.Test.Unit {
+    @Test
+    func `Count zero constant`() {
+        let count = ISO.`9945`.Kernel.File.System.Block.Count.zero
+        #expect(count == .zero)
+    }
+
+    @Test
+    func `Count addition`() {
+        let a = ISO.`9945`.Kernel.File.System.Block.Count(UInt(100))
+        let b = ISO.`9945`.Kernel.File.System.Block.Count(UInt(50))
+        let sum = a + b
+        #expect(sum == ISO.`9945`.Kernel.File.System.Block.Count(UInt(150)))
+    }
+
+    @Test
+    func `Count subtraction (saturating)`() {
+        let a = ISO.`9945`.Kernel.File.System.Block.Count(UInt(100))
+        let b = ISO.`9945`.Kernel.File.System.Block.Count(UInt(30))
+        let diff = a.subtract.saturating(b)
+        #expect(diff == ISO.`9945`.Kernel.File.System.Block.Count(UInt(70)))
+    }
+}
+
+extension `ISO.9945.Kernel.File.System.Block Tests`.Test.`Edge Case` {
+    @Test
+    func `Size zero value`() {
+        let size = ISO.`9945`.Kernel.File.System.Block.Size(0)
+        #expect(size == 0)
+    }
+
+    @Test
+    func `Size maximum value`() {
+        let size = ISO.`9945`.Kernel.File.System.Block.Size(UInt64.max)
+        #expect(size.underlying == UInt64.max)
+    }
+
+    @Test
+    func `Count zero additions`() {
+        let zero = ISO.`9945`.Kernel.File.System.Block.Count.zero
+        let hundred = ISO.`9945`.Kernel.File.System.Block.Count(UInt(100))
+        #expect((zero + hundred) == hundred)
+        #expect((hundred + zero) == hundred)
+    }
+
+    @Test
+    func `Size ordering consistency`() {
+        let sizes = [
+            ISO.`9945`.Kernel.File.System.Block.Size(512),
+            ISO.`9945`.Kernel.File.System.Block.Size(1024),
+            ISO.`9945`.Kernel.File.System.Block.Size(2048),
+            ISO.`9945`.Kernel.File.System.Block.Size(4096),
+        ]
+
+        (0..<(sizes.count - 1)).forEach { i in
+            #expect(sizes[i] < sizes[i + 1])
+        }
+    }
+}

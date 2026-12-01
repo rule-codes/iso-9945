@@ -1,0 +1,92 @@
+import ISO_9945_Kernel
+import Tagged
+import Testing
+
+enum `ISO.9945.Kernel.Inode Tests` {}
+
+extension `ISO.9945.Kernel.Inode Tests` {
+    @Suite
+    struct Test {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
+}
+
+extension `ISO.9945.Kernel.Inode Tests`.Test.Unit {
+
+    @Test
+    func `Inode from rawValue`() {
+        let inode = ISO.`9945`.Kernel.Inode(rawValue: 12345)
+        #expect(inode.rawValue == 12345)
+    }
+
+    @Test
+    func `Inode from UInt64`() {
+        let inode = ISO.`9945`.Kernel.Inode(67890)
+        #expect(inode.rawValue == 67890)
+    }
+}
+
+extension `ISO.9945.Kernel.Inode Tests`.Test.Unit {
+    @Test
+    func `Inode from integer literal`() {
+        let inode: ISO.`9945`.Kernel.Inode = 42
+        #expect(inode.rawValue == 42)
+    }
+}
+
+extension `ISO.9945.Kernel.Inode Tests`.Test.Unit {
+    @Test
+    func `Inode is Sendable`() {
+        let value: any Sendable = ISO.`9945`.Kernel.Inode(0)
+        #expect(value is ISO.`9945`.Kernel.Inode)
+    }
+
+    @Test
+    func `Inode is Equatable`() {
+        let a = ISO.`9945`.Kernel.Inode(100)
+        let b = ISO.`9945`.Kernel.Inode(100)
+        let c = ISO.`9945`.Kernel.Inode(200)
+        #expect(a == b)
+        #expect(a != c)
+    }
+
+    @Test
+    func `Inode is Hashable`() {
+        var set = Set<ISO.`9945`.Kernel.Inode>()
+        set.insert(ISO.`9945`.Kernel.Inode(1))
+        set.insert(ISO.`9945`.Kernel.Inode(2))
+        set.insert(ISO.`9945`.Kernel.Inode(1))
+        #expect(set.count == 2)
+    }
+}
+
+extension `ISO.9945.Kernel.Inode Tests`.Test.Unit {
+    @Test
+    func `Inode description shows raw value`() {
+        let inode = ISO.`9945`.Kernel.Inode(12345)
+        #expect(inode.description == "12345")
+    }
+}
+
+extension `ISO.9945.Kernel.Inode Tests`.Test.`Edge Case` {
+    @Test
+    func `Inode zero`() {
+        let inode = ISO.`9945`.Kernel.Inode(0)
+        #expect(inode.rawValue == 0)
+    }
+
+    @Test
+    func `Inode max value`() {
+        let inode = ISO.`9945`.Kernel.Inode(UInt64.max)
+        #expect(inode.rawValue == UInt64.max)
+    }
+
+    @Test
+    func `Inode rawValue roundtrip`() {
+        for value: UInt64 in [0, 1, 100, 12_345_678, UInt64.max] {
+            let inode = ISO.`9945`.Kernel.Inode(rawValue: value)
+            #expect(inode.rawValue == value)
+        }
+    }
+}

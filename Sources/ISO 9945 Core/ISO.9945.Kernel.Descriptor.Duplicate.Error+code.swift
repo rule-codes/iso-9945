@@ -1,0 +1,16 @@
+extension ISO.`9945`.Kernel.Descriptor.Duplicate.Error {
+
+    @inlinable
+    public var code: Error::Error.Code {
+        switch self {
+        case .handle(let validity):
+            return validity.code
+
+        case .tooManyOpen:
+            return .EMFILE
+
+        case .platform(let error):
+            return error.code
+        }
+    }
+}

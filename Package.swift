@@ -1,0 +1,568 @@
+// swift-tools-version: 6.4
+
+import PackageDescription
+
+let testHelperTargets: [Target] = [
+    .executableTarget(
+        name: "iso-9945-test-helper",
+        dependencies: [],
+        path: "Tests/Support/POSIX Helper"
+    ),
+    .executableTarget(
+        name: "iso-9945-lock-helper",
+        dependencies: [
+            .target(name: "ISO 9945 Kernel")
+        ],
+        path: "Tests/Support/Lock Helper"
+    ),
+]
+
+let package = Package(
+    name: "iso-9945",
+    platforms: [
+        .macOS(.v27),
+        .iOS(.v27),
+        .tvOS(.v27),
+        .watchOS(.v27),
+        .visionOS(.v27),
+    ],
+    products: [
+
+        .library(
+            name: "ISO 9945 Kernel",
+            targets: ["ISO 9945 Kernel"]
+        ),
+
+        .library(
+            name: "ISO 9945 Core",
+            targets: ["ISO 9945 Core"]
+        ),
+
+        .library(
+            name: "ISO 9945 Kernel File",
+            targets: ["ISO 9945 Kernel File"]
+        ),
+        .library(
+            name: "ISO 9945 Kernel Directory",
+            targets: ["ISO 9945 Kernel Directory"]
+        ),
+        .library(
+            name: "ISO 9945 Kernel Lock",
+            targets: ["ISO 9945 Kernel Lock"]
+        ),
+        .library(
+            name: "ISO 9945 Kernel Socket Address",
+            targets: ["ISO 9945 Kernel Socket Address"]
+        ),
+        .library(
+            name: "ISO 9945 Kernel Socket",
+            targets: ["ISO 9945 Kernel Socket"]
+        ),
+        .library(
+            name: "ISO 9945 Kernel Memory",
+            targets: ["ISO 9945 Kernel Memory"]
+        ),
+        .library(
+            name: "ISO 9945 Kernel Signal",
+            targets: ["ISO 9945 Kernel Signal"]
+        ),
+        .library(
+            name: "ISO 9945 Kernel Process",
+            targets: ["ISO 9945 Kernel Process"]
+        ),
+        .library(
+            name: "ISO 9945 Kernel Thread",
+            targets: ["ISO 9945 Kernel Thread"]
+        ),
+        .library(
+            name: "ISO 9945 Kernel Terminal",
+            targets: ["ISO 9945 Kernel Terminal"]
+        ),
+        .library(
+            name: "ISO 9945 Kernel Environment",
+            targets: ["ISO 9945 Kernel Environment"]
+        ),
+        .library(
+            name: "ISO 9945 Kernel Clock",
+            targets: ["ISO 9945 Kernel Clock"]
+        ),
+        .library(
+            name: "ISO 9945 Kernel Time",
+            targets: ["ISO 9945 Kernel Time"]
+        ),
+        .library(
+            name: "ISO 9945 Kernel System",
+            targets: ["ISO 9945 Kernel System"]
+        ),
+
+        .library(
+            name: "ISO 9945 Kernel Identity",
+            targets: ["ISO 9945 Kernel Identity"]
+        ),
+
+        .library(
+            name: "ISO 9945 Kernel Poll",
+            targets: ["ISO 9945 Kernel Poll"]
+        ),
+
+        .library(
+            name: "ISO 9945 Glob",
+            targets: ["ISO 9945 Glob"]
+        ),
+
+        .library(
+            name: "ISO 9945 Loader",
+            targets: ["ISO 9945 Loader"]
+        ),
+
+        .library(
+            name: "ISO 9945 Utility",
+            targets: ["ISO 9945 Utility"]
+        ),
+
+        .library(
+            name: "ISO 9945 Kernel Test Support",
+            targets: ["ISO 9945 Kernel Test Support"]
+        ),
+        .library(
+            name: "ISO 9945 Utility Coder",
+            targets: ["ISO 9945 Utility Coder"]
+        ),
+    ],
+    traits: [
+        .trait(name: "Coder", description: "Coder integration for utility invocations"),
+        .trait(name: "Loader", description: "Dynamic library loader (dlopen/dlsym)"),
+    ],
+    dependencies: [
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso", branch: "main"),
+        .package(
+            url: "https://github.com/rule-codes/carrier",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/tagged",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/loader-vocabulary",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/string",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/clock",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/time",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/binary",
+            branch: "main",
+            traits: ["Serializer"]
+        ),
+        .package(
+            url: "https://github.com/rule-codes/space",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/terminal",
+            branch: "main",
+            traits: ["Error", "Input"]
+        ),
+        .package(
+            url: "https://github.com/rule-codes/error",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/random",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/path",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/memory",
+            branch: "main",
+            traits: ["Lock", "Map", "Shared", "Cursor"]
+        ),
+        .package(
+            url: "https://github.com/rule-codes/memory-allocation",
+            branch: "main",
+            traits: ["MemorySmall", "MemoryAllocatorArena", "MemoryInline"]
+        ),
+        .package(
+            url: "https://github.com/rule-codes/ascii",
+            branch: "main",
+            traits: ["Parser", "Serializer"]
+        ),
+        .package(
+            url: "https://github.com/rule-codes/cpu",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/cardinal",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/either",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/pair",
+            branch: "main"
+        ),
+        .package(url: "https://github.com/rule-codes/iso-9899", branch: "main"),
+        .package(url: "https://github.com/rule-codes/checkpoint", branch: "main"),
+        .package(url: "https://github.com/rule-codes/coder", branch: "main"),
+        .package(url: "https://github.com/rule-codes/cursor", branch: "main"),
+        .package(
+            url: "https://github.com/rule-codes/parser",
+            branch: "main",
+            traits: [
+                .trait(name: "Append", condition: .when(traits: ["Coder"])), .trait(name: "Either", condition: .when(traits: ["Coder"])), .trait(name: "Iterator", condition: .when(traits: ["Coder"])),
+                .trait(name: "IteratorLeaves", condition: .when(traits: ["Coder"])), .trait(name: "Map", condition: .when(traits: ["Coder"])),
+                .trait(name: "Product", condition: .when(traits: ["Coder"])), .trait(name: "Skip", condition: .when(traits: ["Coder"])),
+            ]
+        ),
+        .package(url: "https://github.com/rule-codes/serializer", branch: "main"),
+    ],
+    targets: [
+        .target(
+            name: "ISO 9945 Utility Coder",
+            dependencies: [
+                .target(name: "ISO 9945 Core"),
+                .target(name: "ISO 9945 Utility"),
+                .product(name: "Checkpoint", package: "checkpoint"),
+                .product(name: "Coder", package: "coder"),
+                .product(name: "Cursor", package: "cursor"),
+                .product(name: "Parser", package: "parser"),
+                .product(name: "Serializer", package: "serializer"),
+            ]
+        ),
+        .testTarget(
+            name: "ISO 9945 Utility Coder Tests",
+            dependencies: [
+                .target(name: "ISO 9945 Utility Coder"),
+                .target(name: "ISO 9945 Core"),
+                .target(name: "ISO 9945 Utility"),
+                .product(name: "Coder", package: "coder"),
+                .product(name: "Parser", package: "parser"),
+                .product(name: "Serializer", package: "serializer"),
+            ]
+        ),
+
+        .target(
+            name: "ISO 9945 Core",
+            dependencies: [
+                .product(name: "ISO", package: "iso"),
+                .product(name: "Memory", package: "memory"),
+                .product(
+                    name: "Memory Allocation",
+                    package: "memory-allocation"
+                ),
+                .product(name: "Path", package: "path"),
+                .product(name: "Error", package: "error"),
+                .product(name: "Carrier", package: "carrier"),
+                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Time", package: "time"),
+                .product(name: "Binary", package: "binary"),
+                .product(name: "Space", package: "space"),
+                .product(name: "CPU", package: "cpu"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "ASCII", package: "ascii"),
+            ]
+        ),
+
+        .target(
+            name: "ISO 9945 Process Shims",
+            dependencies: []
+        ),
+        .target(
+            name: "ISO 9945 Shims",
+            dependencies: []
+        ),
+
+        .target(
+            name: "ISO 9945 Kernel File",
+            dependencies: [
+                .product(name: "Standard Library Extensions Span", package: "standard-library-extensions"),
+                .target(name: "ISO 9945 Core"),
+                .target(
+                    name: "ISO 9945 Shims",
+                    condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux])
+                ),
+                .product(name: "Path", package: "path"),
+                .product(name: "Either", package: "either"),
+                .product(name: "Pair", package: "pair"),
+                .product(name: "String", package: "string"),
+                .product(name: "Tagged", package: "tagged"),
+                .product(name: "ISO 9899 Core", package: "iso-9899"),
+            ]
+        ),
+
+        .target(
+            name: "ISO 9945 Kernel Directory",
+            dependencies: [
+                .target(name: "ISO 9945 Core"),
+                .product(name: "String", package: "string"),
+            ]
+        ),
+
+        .target(
+            name: "ISO 9945 Kernel Lock",
+            dependencies: [
+                .target(name: "ISO 9945 Core"),
+                .target(name: "ISO 9945 Kernel Clock"),
+                .target(name: "ISO 9945 Kernel System"),
+                .product(name: "Clock", package: "clock"),
+                .product(
+                    name: "Memory Allocation",
+                    package: "memory-allocation"
+                ),
+            ]
+        ),
+
+        .target(
+            name: "ISO 9945 Kernel Socket Address",
+            dependencies: [
+                .target(name: "ISO 9945 Core")
+            ]
+        ),
+
+        .target(
+            name: "ISO 9945 Kernel Socket",
+            dependencies: [
+                .product(name: "Standard Library Extensions Span", package: "standard-library-extensions"),
+                .target(name: "ISO 9945 Core"),
+                .target(name: "ISO 9945 Kernel File"),
+                .target(name: "ISO 9945 Kernel Poll"),
+                .target(name: "ISO 9945 Kernel Socket Address"),
+                .product(name: "Pair", package: "pair"),
+            ]
+        ),
+
+        .target(
+            name: "ISO 9945 Kernel Memory",
+            dependencies: [
+                .target(name: "ISO 9945 Core"),
+                .target(
+                    name: "ISO 9945 Shims",
+                    condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux])
+                ),
+                .product(name: "Memory", package: "memory"),
+                .product(
+                    name: "Memory Allocation",
+                    package: "memory-allocation"
+                ),
+            ]
+        ),
+
+        .target(
+            name: "ISO 9945 Kernel Signal",
+            dependencies: [
+                .target(name: "ISO 9945 Core")
+            ]
+        ),
+
+        .target(
+            name: "ISO 9945 Kernel Process",
+            dependencies: [
+                .target(name: "ISO 9945 Core"),
+                .target(
+                    name: "ISO 9945 Process Shims",
+                    condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux])
+                ),
+                .product(name: "Path", package: "path"),
+            ]
+        ),
+
+        .target(
+            name: "ISO 9945 Kernel Thread",
+            dependencies: [
+                .target(name: "ISO 9945 Core")
+            ]
+        ),
+
+        .target(
+            name: "ISO 9945 Kernel Terminal",
+            dependencies: [
+                .target(name: "ISO 9945 Core"),
+                .target(
+                    name: "ISO 9945 Shims",
+                    condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux])
+                ),
+                .product(name: "Terminal", package: "terminal"),
+            ]
+        ),
+
+        .target(
+            name: "ISO 9945 Kernel Environment",
+            dependencies: [
+                .target(name: "ISO 9945 Core"),
+                .product(name: "String", package: "string"),
+            ]
+        ),
+
+        .target(
+            name: "ISO 9945 Kernel Clock",
+            dependencies: [
+                .target(name: "ISO 9945 Core"),
+                .target(
+                    name: "ISO 9945 Shims",
+                    condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux])
+                ),
+                .product(name: "Clock", package: "clock"),
+            ]
+        ),
+
+        .target(
+            name: "ISO 9945 Kernel Time",
+            dependencies: [
+                .target(name: "ISO 9945 Core"),
+                .product(name: "Time", package: "time"),
+            ]
+        ),
+
+        .target(
+            name: "ISO 9945 Kernel System",
+            dependencies: [
+                .target(name: "ISO 9945 Core"),
+                .product(name: "CPU", package: "cpu"),
+                .product(name: "Random", package: "random"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Memory", package: "memory"),
+            ]
+        ),
+
+        .target(
+            name: "ISO 9945 Kernel Identity",
+            dependencies: [
+                .target(name: "ISO 9945 Core"),
+                .product(name: "Tagged", package: "tagged"),
+            ]
+        ),
+
+        .target(
+            name: "ISO 9945 Kernel Poll",
+            dependencies: [
+                .target(name: "ISO 9945 Core")
+            ]
+        ),
+
+        .target(
+            name: "ISO 9945 Glob",
+            dependencies: [
+                .target(name: "ISO 9945 Core"),
+                .target(
+                    name: "ISO 9945 Shims",
+                    condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux])
+                ),
+                .product(name: "Path", package: "path"),
+                .product(name: "ASCII", package: "ascii"),
+            ]
+        ),
+
+        .target(
+            name: "ISO 9945 Kernel",
+            dependencies: [
+                .target(name: "ISO 9945 Core"),
+                .target(name: "ISO 9945 Kernel File"),
+                .target(name: "ISO 9945 Kernel Directory"),
+                .target(name: "ISO 9945 Kernel Lock"),
+                .target(name: "ISO 9945 Kernel Socket Address"),
+                .target(name: "ISO 9945 Kernel Socket"),
+                .target(name: "ISO 9945 Kernel Memory"),
+                .target(name: "ISO 9945 Kernel Signal"),
+                .target(name: "ISO 9945 Kernel Process"),
+                .target(name: "ISO 9945 Kernel Thread"),
+                .target(name: "ISO 9945 Kernel Terminal"),
+                .target(name: "ISO 9945 Kernel Environment"),
+                .target(name: "ISO 9945 Kernel Clock"),
+                .target(name: "ISO 9945 Kernel Time"),
+                .target(name: "ISO 9945 Kernel System"),
+                .target(name: "ISO 9945 Kernel Poll"),
+                .target(name: "ISO 9945 Kernel Identity"),
+            ]
+        ),
+
+        .target(
+            name: "ISO 9945 Loader",
+            dependencies: [
+                .target(name: "ISO 9945 Core"),
+                .target(
+                    name: "ISO 9945 Shims",
+                    condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux])
+                ),
+                .product(name: "Loader Vocabulary", package: "loader-vocabulary"),
+            ]
+        ),
+
+        .target(
+            name: "ISO 9945 Utility",
+            dependencies: [
+                .target(name: "ISO 9945 Core")
+            ]
+        ),
+
+        .testTarget(
+            name: "ISO 9945 Utility Tests",
+            dependencies: [
+                .target(name: "ISO 9945 Core"),
+                .target(name: "ISO 9945 Utility"),
+            ]
+        ),
+
+        .target(
+            name: "ISO 9945 Kernel Test Support",
+            dependencies: [
+                .target(name: "ISO 9945 Kernel"),
+                .product(
+                    name: "Cardinal Test Support",
+                    package: "cardinal"
+                ),
+                .product(name: "Path", package: "path"),
+                .product(name: "Error", package: "error"),
+                .product(name: "String", package: "string"),
+            ],
+            path: "Tests/Support",
+            exclude: ["Lock Helper", "POSIX Helper"]
+        ),
+
+        .testTarget(
+            name: "ISO 9945 Kernel Tests",
+            dependencies: [
+                .product(name: "Standard Library Extensions Span", package: "standard-library-extensions"),
+                .target(name: "ISO 9945 Kernel"),
+                .target(name: "ISO 9945 Glob"),
+                .target(name: "ISO 9945 Loader"),
+                .target(name: "ISO 9945 Kernel Test Support"),
+                .product(name: "Loader Vocabulary", package: "loader-vocabulary"),
+                .product(name: "Error", package: "error"),
+                .product(name: "Path", package: "path"),
+                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Memory", package: "memory"),
+                .product(name: "Time", package: "time"),
+            ]
+        ),
+    ] + testHelperTargets,
+    swiftLanguageModes: [.v6]
+)
+
+for target in package.targets where ![.system, .binary, .plugin, .macro].contains(target.type) {
+    target.swiftSettings =
+        (target.swiftSettings ?? []) + [
+            .strictMemorySafety(),
+            .enableUpcomingFeature("ExistentialAny"),
+            .enableUpcomingFeature("InternalImportsByDefault"),
+            .enableUpcomingFeature("MemberImportVisibility"),
+            .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+            .enableUpcomingFeature("InferIsolatedConformances"),
+            .enableExperimentalFeature("Lifetimes"),
+        ]
+}
