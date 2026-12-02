@@ -2,7 +2,7 @@ public import Binary
 
 extension ISO.`9945`.Kernel.File {
 
-    public typealias Size = Space::Magnitude<Space>.Value<Int64>
+    public typealias Size = Space::Space.Magnitude<Space>.Value<Int64>
 }
 
 extension ISO.`9945`.Kernel.File.Size {

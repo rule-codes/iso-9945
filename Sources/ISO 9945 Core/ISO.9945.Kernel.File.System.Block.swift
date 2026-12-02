@@ -7,7 +7,7 @@ extension ISO.`9945`.Kernel.File.System {
 
 extension ISO.`9945`.Kernel.File.System.Block {
 
-    public typealias Size = Space::Magnitude<ISO.`9945`.Kernel.File.System.Block>.Value<UInt64>
+    public typealias Size = Space::Space.Magnitude<ISO.`9945`.Kernel.File.System.Block>.Value<UInt64>
 }
 
 extension ISO.`9945`.Kernel.File.System.Block.Size {
