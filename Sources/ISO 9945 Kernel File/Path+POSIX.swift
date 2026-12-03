@@ -201,10 +201,6 @@ extension Path.`Protocol` where Self: ~Copyable {
 
 extension Path.Components: @retroactive Swift.BidirectionalCollection {
 
-    public typealias Element = ISO.`9945`.Filename
-
-    public typealias Index = Int
-
     @inlinable
     public var startIndex: Int { path._firstNonSeparator(from: 0) }
 
