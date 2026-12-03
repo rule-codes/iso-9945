@@ -50,17 +50,17 @@ extension Path.`Protocol` where Self: ~Copyable {
 
     /// The last component, or `nil` when the path has none (the root).
     @inlinable
-    public var lastComponent: Path.Component? {
+    public var lastComponent: ISO.`9945`.Filename? {
         let end = _lastNonSeparator(before: view.count)
         guard end > 0 else { return nil }
         let start = _lastSeparator(before: end).map { $0 + 1 } ?? 0
         let span = unsafe Swift::Span<Path.Char>(_unsafeStart: view.pointer + start, count: end - start)
-        return Path.Component(unchecked: span)
+        return ISO.`9945`.Filename(unchecked: span)
     }
 
     /// The path with `component` after it, joined by one separator.
     @inlinable
-    public borrowing func appending(_ component: Path.Component) -> Self {
+    public borrowing func appending(_ component: ISO.`9945`.Filename) -> Self {
         Self.joining(
             view,
             separator: endsWithSeparator ? nil : ISO.`9945`.Filename.separator,
@@ -70,8 +70,8 @@ extension Path.`Protocol` where Self: ~Copyable {
 
     /// The path with the component that `string` spells after it.
     @inlinable
-    public borrowing func appending(_ string: Swift::String) throws(Path.Component.Error) -> Self {
-        appending(try Path.Component(string))
+    public borrowing func appending(_ string: Swift::String) throws(ISO.`9945`.Filename.Error) -> Self {
+        appending(try ISO.`9945`.Filename(string))
     }
 
     /// `other` resolved against this path: `other` itself when it is absolute, otherwise both joined
@@ -138,7 +138,7 @@ extension Path.`Protocol` {
 
     /// `lhs` with `rhs` after it.
     @inlinable
-    public static func / (lhs: Self, rhs: Path.Component) -> Self {
+    public static func / (lhs: Self, rhs: ISO.`9945`.Filename) -> Self {
         lhs.appending(rhs)
     }
 
@@ -201,7 +201,7 @@ extension Path.`Protocol` where Self: ~Copyable {
 
 extension Path.Components: @retroactive Swift.BidirectionalCollection {
 
-    public typealias Element = Path.Component
+    public typealias Element = ISO.`9945`.Filename
 
     public typealias Index = Int
 
@@ -212,9 +212,9 @@ extension Path.Components: @retroactive Swift.BidirectionalCollection {
     public var endIndex: Int { path.count }
 
     @inlinable
-    public subscript(position: Int) -> Path.Component {
+    public subscript(position: Int) -> ISO.`9945`.Filename {
         let end = path._firstSeparator(from: position) ?? endIndex
-        return Path.Component(unchecked: path.content.extracting(position..<end))
+        return ISO.`9945`.Filename(unchecked: path.content.extracting(position..<end))
     }
 
     @inlinable

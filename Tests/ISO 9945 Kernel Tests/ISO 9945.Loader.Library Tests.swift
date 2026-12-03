@@ -1,5 +1,5 @@
 #if Loader
-    import ISO_9945_Core
+    import ISO_9945
     import ISO_9945_Loader
     import Loader_Vocabulary
     import Testing

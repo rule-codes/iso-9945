@@ -2,7 +2,7 @@
 
     public import Loader_Vocabulary
     import String
-    public import ISO_9945_Core
+    public import ISO_9945
 
     #if canImport(Darwin)
         internal import Darwin

@@ -23,11 +23,11 @@ extension `Path+POSIX Tests` {
         func `an interpolated literal spells a path, and runtime text a component by throwing`() throws {
             let name = "local"
             let path: Path = "/usr/\(name)/bin"
-            let component = try Path.Component("\(name).txt")
+            let component = try ISO.`9945`.Filename("\(name).txt")
             #expect(path == "/usr/local/bin")
             #expect(component == "local.txt")
             #expect(throws: ISO.`9945`.Filename.Error.containsPathSeparator) {
-                try Path.Component("\(name)/bin")
+                try ISO.`9945`.Filename("\(name)/bin")
             }
         }
 
@@ -114,7 +114,6 @@ extension `Path+POSIX Tests` {
             }
             let name: ISO.`9945`.Filename = "file.txt"
             #expect(name.count == 8)
-            #expect(Path.Component.self == ISO.`9945`.Filename.self)
         }
 
         @Test

@@ -1,4 +1,4 @@
-import ISO_9945_Core
+import ISO_9945
 import ISO_9945_Utility
 import Testing
 

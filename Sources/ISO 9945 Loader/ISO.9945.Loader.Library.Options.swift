@@ -1,5 +1,5 @@
 #if Loader
-    public import ISO_9945_Core
+    public import ISO_9945
     public import Loader_Vocabulary
 
     #if canImport(Darwin)

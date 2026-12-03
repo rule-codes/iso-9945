@@ -34,8 +34,8 @@ let package = Package(
         ),
 
         .library(
-            name: "ISO 9945 Core",
-            targets: ["ISO 9945 Core"]
+            name: "ISO 9945",
+            targets: ["ISO 9945"]
         ),
 
         .library(
@@ -236,7 +236,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Utility Coder",
             dependencies: [
-                .target(name: "ISO 9945 Core"),
+                .target(name: "ISO 9945"),
                 .target(name: "ISO 9945 Utility"),
                 .product(name: "Checkpoint", package: "checkpoint"),
                 .product(name: "Coder", package: "coder"),
@@ -249,7 +249,7 @@ let package = Package(
             name: "ISO 9945 Utility Coder Tests",
             dependencies: [
                 .target(name: "ISO 9945 Utility Coder"),
-                .target(name: "ISO 9945 Core"),
+                .target(name: "ISO 9945"),
                 .target(name: "ISO 9945 Utility"),
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Parser", package: "parser"),
@@ -258,7 +258,7 @@ let package = Package(
         ),
 
         .target(
-            name: "ISO 9945 Core",
+            name: "ISO 9945",
             dependencies: [
                 .product(name: "ISO", package: "iso"),
                 .product(name: "Memory", package: "memory"),
@@ -292,7 +292,7 @@ let package = Package(
             name: "ISO 9945 Kernel File",
             dependencies: [
                 .product(name: "Standard Library Extensions Span", package: "standard-library-extensions"),
-                .target(name: "ISO 9945 Core"),
+                .target(name: "ISO 9945"),
                 .target(
                     name: "ISO 9945 Shims",
                     condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux])
@@ -309,7 +309,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Directory",
             dependencies: [
-                .target(name: "ISO 9945 Core"),
+                .target(name: "ISO 9945"),
                 .product(name: "String", package: "string"),
             ]
         ),
@@ -317,7 +317,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Lock",
             dependencies: [
-                .target(name: "ISO 9945 Core"),
+                .target(name: "ISO 9945"),
                 .target(name: "ISO 9945 Kernel Clock"),
                 .target(name: "ISO 9945 Kernel System"),
                 .product(name: "Clock", package: "clock"),
@@ -331,7 +331,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Socket Address",
             dependencies: [
-                .target(name: "ISO 9945 Core")
+                .target(name: "ISO 9945")
             ]
         ),
 
@@ -339,7 +339,7 @@ let package = Package(
             name: "ISO 9945 Kernel Socket",
             dependencies: [
                 .product(name: "Standard Library Extensions Span", package: "standard-library-extensions"),
-                .target(name: "ISO 9945 Core"),
+                .target(name: "ISO 9945"),
                 .target(name: "ISO 9945 Kernel File"),
                 .target(name: "ISO 9945 Kernel Poll"),
                 .target(name: "ISO 9945 Kernel Socket Address"),
@@ -350,7 +350,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Memory",
             dependencies: [
-                .target(name: "ISO 9945 Core"),
+                .target(name: "ISO 9945"),
                 .target(
                     name: "ISO 9945 Shims",
                     condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux])
@@ -366,14 +366,14 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Signal",
             dependencies: [
-                .target(name: "ISO 9945 Core")
+                .target(name: "ISO 9945")
             ]
         ),
 
         .target(
             name: "ISO 9945 Kernel Process",
             dependencies: [
-                .target(name: "ISO 9945 Core"),
+                .target(name: "ISO 9945"),
                 .target(
                     name: "ISO 9945 Process Shims",
                     condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux])
@@ -385,14 +385,14 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Thread",
             dependencies: [
-                .target(name: "ISO 9945 Core")
+                .target(name: "ISO 9945")
             ]
         ),
 
         .target(
             name: "ISO 9945 Kernel Terminal",
             dependencies: [
-                .target(name: "ISO 9945 Core"),
+                .target(name: "ISO 9945"),
                 .target(
                     name: "ISO 9945 Shims",
                     condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux])
@@ -404,7 +404,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Environment",
             dependencies: [
-                .target(name: "ISO 9945 Core"),
+                .target(name: "ISO 9945"),
                 .product(name: "String", package: "string"),
             ]
         ),
@@ -412,7 +412,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Clock",
             dependencies: [
-                .target(name: "ISO 9945 Core"),
+                .target(name: "ISO 9945"),
                 .target(
                     name: "ISO 9945 Shims",
                     condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux])
@@ -424,7 +424,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Time",
             dependencies: [
-                .target(name: "ISO 9945 Core"),
+                .target(name: "ISO 9945"),
                 .product(name: "Time", package: "time"),
             ]
         ),
@@ -432,7 +432,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel System",
             dependencies: [
-                .target(name: "ISO 9945 Core"),
+                .target(name: "ISO 9945"),
                 .product(name: "CPU", package: "cpu"),
                 .product(name: "Random", package: "random"),
                 .product(name: "Cardinal", package: "cardinal"),
@@ -443,7 +443,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Identity",
             dependencies: [
-                .target(name: "ISO 9945 Core"),
+                .target(name: "ISO 9945"),
                 .product(name: "Tagged", package: "tagged"),
             ]
         ),
@@ -451,14 +451,14 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Poll",
             dependencies: [
-                .target(name: "ISO 9945 Core")
+                .target(name: "ISO 9945")
             ]
         ),
 
         .target(
             name: "ISO 9945 Glob",
             dependencies: [
-                .target(name: "ISO 9945 Core"),
+                .target(name: "ISO 9945"),
                 .target(
                     name: "ISO 9945 Shims",
                     condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux])
@@ -471,7 +471,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel",
             dependencies: [
-                .target(name: "ISO 9945 Core"),
+                .target(name: "ISO 9945"),
                 .target(name: "ISO 9945 Kernel File"),
                 .target(name: "ISO 9945 Kernel Directory"),
                 .target(name: "ISO 9945 Kernel Lock"),
@@ -494,7 +494,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Loader",
             dependencies: [
-                .target(name: "ISO 9945 Core"),
+                .target(name: "ISO 9945"),
                 .target(
                     name: "ISO 9945 Shims",
                     condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux])
@@ -506,14 +506,14 @@ let package = Package(
         .target(
             name: "ISO 9945 Utility",
             dependencies: [
-                .target(name: "ISO 9945 Core")
+                .target(name: "ISO 9945")
             ]
         ),
 
         .testTarget(
             name: "ISO 9945 Utility Tests",
             dependencies: [
-                .target(name: "ISO 9945 Core"),
+                .target(name: "ISO 9945"),
                 .target(name: "ISO 9945 Utility"),
             ]
         ),

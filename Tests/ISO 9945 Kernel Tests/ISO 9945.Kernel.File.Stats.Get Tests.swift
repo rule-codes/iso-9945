@@ -4,7 +4,7 @@ import Testing
 
 #if canImport(Darwin)
     import Darwin
-    @_spi(Syscall) import ISO_9945_Core
+    @_spi(Syscall) import ISO_9945
 
     extension ISO.`9945`.Kernel.File.Stats {
         @Suite

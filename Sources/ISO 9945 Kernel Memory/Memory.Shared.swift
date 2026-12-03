@@ -1,4 +1,4 @@
-@_spi(Syscall) import ISO_9945_Core
+@_spi(Syscall) import ISO_9945
 import Memory
 
 #if canImport(Darwin)
@@ -31,7 +31,10 @@ extension Memory.Shared {
             case (false, false): O_RDONLY
             }
 
-        let flags = accessMode | options.rawValue
+        var flags = accessMode
+        if options.contains(.create) { flags |= O_CREAT }
+        if options.contains(.exclusive) { flags |= O_EXCL }
+        if options.contains(.truncate) { flags |= O_TRUNC }
 
         #if canImport(Darwin)
 

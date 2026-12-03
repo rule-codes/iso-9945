@@ -3,7 +3,7 @@
     public import Coder
     public import Cursor
     public import Cursor
-    public import ISO_9945_Core
+    public import ISO_9945
     public import ISO_9945_Utility
     import Parser
     import Serializer

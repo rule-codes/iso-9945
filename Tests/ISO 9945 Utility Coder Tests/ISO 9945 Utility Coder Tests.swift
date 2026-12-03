@@ -1,6 +1,6 @@
 #if Coder
     import Coder
-    import ISO_9945_Core
+    import ISO_9945
     import ISO_9945_Utility
     import ISO_9945_Utility_Coder
     import Parser

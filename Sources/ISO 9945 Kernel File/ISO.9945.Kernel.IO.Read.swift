@@ -1,4 +1,4 @@
-@_spi(Syscall) import ISO_9945_Core
+@_spi(Syscall) import ISO_9945
 public import Standard_Library_Extensions_Span
 
 #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)

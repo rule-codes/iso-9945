@@ -20,12 +20,6 @@ extension ISO.`9945` {
     }
 }
 
-extension Path {
-
-    /// One component of a path: on POSIX, a ``ISO_9945/Filename``.
-    public typealias Component = ISO.`9945`.Filename
-}
-
 extension ISO.`9945`.Filename {
 
     /// The separator a filename may not contain.
@@ -128,7 +122,7 @@ extension ISO.`9945`.Filename: CustomStringConvertible, CustomDebugStringConvert
 
     public var description: Swift::String { string }
 
-    public var debugDescription: Swift::String { "Path.Component(\"\(string)\")" }
+    public var debugDescription: Swift::String { "ISO.`9945`.Filename(\"\(string)\")" }
 }
 
 extension ISO.`9945`.Filename: ExpressibleByStringLiteral {

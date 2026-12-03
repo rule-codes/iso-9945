@@ -1,4 +1,4 @@
-@_spi(Syscall) import ISO_9945_Core
+@_spi(Syscall) import ISO_9945
 import ISO_9945_Kernel
 import Memory
 import Path
