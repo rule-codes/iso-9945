@@ -186,16 +186,7 @@ let package = Package(
             url: "https://github.com/rule-codes/path",
             branch: "main"
         ),
-        .package(
-            url: "https://github.com/rule-codes/memory",
-            branch: "main",
-            traits: ["Lock", "Map", "Shared", "Cursor"]
-        ),
-        .package(
-            url: "https://github.com/rule-codes/memory-allocation",
-            branch: "main",
-            traits: ["MemorySmall", "MemoryAllocatorArena", "MemoryInline"]
-        ),
+        .package(url: "https://github.com/rule-codes/memory", branch: "main", traits: ["Lock", "Map", "Shared", "Cursor", "MemorySmall", "MemoryAllocatorArena", "MemoryInline"]),
         .package(
             url: "https://github.com/rule-codes/ascii",
             branch: "main",
@@ -264,7 +255,7 @@ let package = Package(
                 .product(name: "Memory", package: "memory"),
                 .product(
                     name: "Memory Allocation",
-                    package: "memory-allocation"
+                    package: "memory"
                 ),
                 .product(name: "Path", package: "path"),
                 .product(name: "Error", package: "error"),
@@ -323,7 +314,7 @@ let package = Package(
                 .product(name: "Clock", package: "clock"),
                 .product(
                     name: "Memory Allocation",
-                    package: "memory-allocation"
+                    package: "memory"
                 ),
             ]
         ),
@@ -358,7 +349,7 @@ let package = Package(
                 .product(name: "Memory", package: "memory"),
                 .product(
                     name: "Memory Allocation",
-                    package: "memory-allocation"
+                    package: "memory"
                 ),
             ]
         ),
