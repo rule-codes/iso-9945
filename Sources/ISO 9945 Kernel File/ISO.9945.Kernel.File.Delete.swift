@@ -23,9 +23,9 @@ extension ISO.`9945`.Kernel.File.Delete {
         #if canImport(Darwin)
             let result = unsafe Darwin.unlink(cPath)
         #elseif canImport(Musl)
-            let result = Musl.unlink(cPath)
+            let result = unsafe Musl.unlink(cPath)
         #elseif canImport(Glibc)
-            let result = Glibc.unlink(cPath)
+            let result = unsafe Glibc.unlink(cPath)
         #endif
 
         try Syscall.require(result, .equals(0), orThrow: Error.current())

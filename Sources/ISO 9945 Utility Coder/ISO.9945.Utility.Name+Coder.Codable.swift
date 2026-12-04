@@ -1,5 +1,5 @@
 #if Coder
-    public import Coder
+    internal import Coder
     public import ISO_9945
     public import ISO_9945_Utility
 

@@ -28,9 +28,9 @@ extension ISO.`9945`.Kernel.File.Attributes {
         #if canImport(Darwin)
             let result = unsafe Darwin.chmod(cPath, mode_t(permissions.rawValue))
         #elseif canImport(Musl)
-            let result = Musl.chmod(cPath, mode_t(permissions.rawValue))
+            let result = unsafe Musl.chmod(cPath, mode_t(permissions.rawValue))
         #elseif canImport(Glibc)
-            let result = Glibc.chmod(cPath, mode_t(permissions.rawValue))
+            let result = unsafe Glibc.chmod(cPath, mode_t(permissions.rawValue))
         #endif
 
         guard result == 0 else {
@@ -49,9 +49,9 @@ extension ISO.`9945`.Kernel.File.Attributes {
         #if canImport(Darwin)
             let result = Darwin.fchmod(fd, mode_t(permissions.rawValue))
         #elseif canImport(Musl)
-            let result = unsafe Musl.fchmod(fd, mode_t(permissions.rawValue))
+            let result = Musl.fchmod(fd, mode_t(permissions.rawValue))
         #elseif canImport(Glibc)
-            let result = unsafe Glibc.fchmod(fd, mode_t(permissions.rawValue))
+            let result = Glibc.fchmod(fd, mode_t(permissions.rawValue))
         #endif
 
         guard result == 0 else {

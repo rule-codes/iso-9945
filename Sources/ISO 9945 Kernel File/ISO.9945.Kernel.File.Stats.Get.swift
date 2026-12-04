@@ -71,7 +71,7 @@ extension ISO.`9945`.Kernel.File.Stats {
             }
         #elseif canImport(Glibc)
             var sb = Glibc.stat()
-            guard stat(path, &sb) == 0 else {
+            guard unsafe stat(path, &sb) == 0 else {
                 throw Error(posixErrno: errno)
             }
         #endif
@@ -103,12 +103,12 @@ extension ISO.`9945`.Kernel.File.Stats {
             }
         #elseif canImport(Musl)
             var sb = Musl.stat()
-            guard Musl.lstat(path, &sb) == 0 else {
+            guard unsafe Musl.lstat(path, &sb) == 0 else {
                 throw Error(posixErrno: errno)
             }
         #elseif canImport(Glibc)
             var sb = Glibc.stat()
-            guard Glibc.lstat(path, &sb) == 0 else {
+            guard unsafe Glibc.lstat(path, &sb) == 0 else {
                 throw Error(posixErrno: errno)
             }
         #endif

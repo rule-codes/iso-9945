@@ -46,7 +46,7 @@ extension ISO.`9945`.Kernel.Thread.Condition {
                 ts.tv_nsec = Int(attoseconds / 1_000_000_000)
                 let result = unsafe pthread_cond_timedwait_relative_np(&cond, mutexPtr, &ts)
             #else
-                clock_gettime(CLOCK_MONOTONIC, &ts)
+                unsafe clock_gettime(CLOCK_MONOTONIC, &ts)
                 ts.tv_sec += Int(seconds)
                 ts.tv_nsec += Int(attoseconds / 1_000_000_000)
                 if ts.tv_nsec >= 1_000_000_000 {

@@ -53,9 +53,9 @@ extension ISO.`9945`.Kernel.File.Times {
         #if canImport(Darwin)
             let result = unsafe Darwin.utimensat(AT_FDCWD, cPath, &times, flags)
         #elseif canImport(Musl)
-            let result = Musl.utimensat(AT_FDCWD, cPath, &times, flags)
+            let result = unsafe Musl.utimensat(AT_FDCWD, cPath, &times, flags)
         #elseif canImport(Glibc)
-            let result = Glibc.utimensat(AT_FDCWD, cPath, &times, flags)
+            let result = unsafe Glibc.utimensat(AT_FDCWD, cPath, &times, flags)
         #endif
 
         guard result == 0 else {

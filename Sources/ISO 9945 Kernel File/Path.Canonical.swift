@@ -18,9 +18,9 @@ extension Path.Canonical {
             #if canImport(Darwin)
                 let result = unsafe Darwin.realpath(unsafePath, nil)
             #elseif canImport(Musl)
-                let result = Musl.realpath(unsafePath, nil)
+                let result = unsafe Musl.realpath(unsafePath, nil)
             #elseif canImport(Glibc)
-                let result = Glibc.realpath(unsafePath, nil)
+                let result = unsafe Glibc.realpath(unsafePath, nil)
             #endif
 
             guard let result = unsafe result else {

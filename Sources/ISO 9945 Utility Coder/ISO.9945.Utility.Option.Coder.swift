@@ -1,7 +1,7 @@
 #if Coder
-    public import Checkpoint
-    public import Coder
-    public import Cursor
+    internal import Checkpoint
+    internal import Coder
+    internal import Cursor
     public import ISO_9945
     public import ISO_9945_Utility
     import Parser

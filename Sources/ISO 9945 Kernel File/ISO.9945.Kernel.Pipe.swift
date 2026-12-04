@@ -48,9 +48,9 @@ extension ISO.`9945`.Kernel.Pipe {
                 #if canImport(Darwin)
                     unsafe Darwin.pipe(fdPtr)
                 #elseif canImport(Musl)
-                    Musl.pipe(fdPtr)
+                    unsafe Musl.pipe(fdPtr)
                 #elseif canImport(Glibc)
-                    Glibc.pipe(fdPtr)
+                    unsafe Glibc.pipe(fdPtr)
                 #endif
             }
         }

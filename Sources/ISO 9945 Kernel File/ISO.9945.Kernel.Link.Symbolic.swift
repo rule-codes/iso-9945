@@ -21,9 +21,9 @@ extension ISO.`9945`.Kernel.Link.Symbolic {
         #if canImport(Darwin)
             let result = unsafe Darwin.symlink(cTarget, cLinkPath)
         #elseif canImport(Musl)
-            let result = Musl.symlink(cTarget, cLinkPath)
+            let result = unsafe Musl.symlink(cTarget, cLinkPath)
         #elseif canImport(Glibc)
-            let result = Glibc.symlink(cTarget, cLinkPath)
+            let result = unsafe Glibc.symlink(cTarget, cLinkPath)
         #endif
 
         guard result == 0 else {
@@ -45,9 +45,9 @@ extension ISO.`9945`.Kernel.Link.Symbolic {
         #if canImport(Darwin)
             let count = unsafe Darwin.readlink(cPath, base, buffer.count)
         #elseif canImport(Musl)
-            let count = Musl.readlink(cPath, base, buffer.count)
+            let count = unsafe Musl.readlink(cPath, base, buffer.count)
         #elseif canImport(Glibc)
-            let count = Glibc.readlink(cPath, base, buffer.count)
+            let count = unsafe Glibc.readlink(cPath, base, buffer.count)
         #endif
 
         guard count >= 0 else {

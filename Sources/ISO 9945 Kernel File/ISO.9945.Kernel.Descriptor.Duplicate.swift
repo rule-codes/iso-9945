@@ -14,9 +14,9 @@ extension ISO.`9945`.Kernel.Descriptor.Duplicate {
         #if canImport(Darwin)
             let result = Darwin.dup(fd)
         #elseif canImport(Musl)
-            let result = unsafe Musl.dup(fd)
+            let result = Musl.dup(fd)
         #elseif canImport(Glibc)
-            let result = unsafe Glibc.dup(fd)
+            let result = Glibc.dup(fd)
         #endif
 
         guard result >= 0 else {
@@ -33,9 +33,9 @@ extension ISO.`9945`.Kernel.Descriptor.Duplicate {
         #if canImport(Darwin)
             let result = Darwin.dup2(fd, newFd)
         #elseif canImport(Musl)
-            let result = unsafe Musl.dup2(fd, newFd)
+            let result = Musl.dup2(fd, newFd)
         #elseif canImport(Glibc)
-            let result = unsafe Glibc.dup2(fd, newFd)
+            let result = Glibc.dup2(fd, newFd)
         #endif
 
         guard result >= 0 else {

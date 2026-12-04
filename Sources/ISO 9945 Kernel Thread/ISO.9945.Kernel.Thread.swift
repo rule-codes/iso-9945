@@ -72,23 +72,23 @@ extension ISO.`9945`.Kernel.Thread {
 
             var thread: pthread_t = 0
 
-            let result = pthread_create(
+            let result = unsafe pthread_create(
                 &thread,
                 nil,
                 { ctx in
-                    guard let ctx else { return nil }
-                    let bodyPtr = ctx.assumingMemoryBound(to: (@Sendable () -> Void).self)
-                    let work = bodyPtr.move()
-                    bodyPtr.deallocate()
+                    guard let ctx = unsafe ctx else { return nil }
+                    let bodyPtr = unsafe ctx.assumingMemoryBound(to: (@Sendable () -> Void).self)
+                    let work = unsafe bodyPtr.move()
+                    unsafe bodyPtr.deallocate()
                     work()
                     return nil
                 },
-                context
+                unsafe context
             )
 
             guard result == 0 else {
-                context.deinitialize(count: 1)
-                context.deallocate()
+                unsafe context.deinitialize(count: 1)
+                unsafe context.deallocate()
                 throw .create(.posix(result))
             }
 

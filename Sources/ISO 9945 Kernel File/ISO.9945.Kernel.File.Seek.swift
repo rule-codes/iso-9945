@@ -20,9 +20,9 @@ extension ISO.`9945`.Kernel.File.Seek {
         #if canImport(Darwin)
             let result = Darwin.lseek(fd, offset, whence.rawValue)
         #elseif canImport(Musl)
-            let result = unsafe Musl.lseek(fd, off_t(offset), whence.rawValue)
+            let result = Musl.lseek(fd, off_t(offset), whence.rawValue)
         #elseif canImport(Glibc)
-            let result = unsafe Glibc.lseek(fd, off_t(offset), whence.rawValue)
+            let result = Glibc.lseek(fd, off_t(offset), whence.rawValue)
         #endif
 
         guard result >= 0 else {

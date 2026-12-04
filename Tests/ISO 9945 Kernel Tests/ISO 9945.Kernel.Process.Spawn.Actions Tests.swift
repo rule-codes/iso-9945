@@ -192,10 +192,10 @@
         func `an isolated spawn clears the signal mask`() throws {
             var blocked = sigset_t()
             var previous = sigset_t()
-            sigemptyset(&blocked)
-            sigaddset(&blocked, SIGUSR1)
-            pthread_sigmask(SIG_BLOCK, &blocked, &previous)
-            defer { pthread_sigmask(SIG_SETMASK, &previous, nil) }
+            unsafe sigemptyset(&blocked)
+            unsafe sigaddset(&blocked, SIGUSR1)
+            unsafe pthread_sigmask(SIG_BLOCK, &blocked, &previous)
+            defer { unsafe pthread_sigmask(SIG_SETMASK, &previous, nil) }
 
             let script = "kill -USR1 $$; exit 0"
             let actions = try ISO.`9945`.Kernel.Process.Spawn.Actions()

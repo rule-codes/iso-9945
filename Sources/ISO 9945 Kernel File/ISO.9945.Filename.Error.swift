@@ -1,4 +1,4 @@
-public import Binary
+internal import Binary
 
 extension ISO.`9945`.Filename {
     public enum Error: Swift::Error, Sendable, Equatable {
