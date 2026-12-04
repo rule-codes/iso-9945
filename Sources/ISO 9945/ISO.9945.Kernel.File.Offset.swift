@@ -16,7 +16,7 @@ extension ISO.`9945`.Kernel.File.Offset {
 extension ISO.`9945`.Kernel.File.Offset {
 
     @inlinable
-    public init(_ value: Int) {
+    public init(_ value: some BinaryInteger) {
         self.init(Int64(value))
     }
 }

@@ -22,12 +22,12 @@ extension ISO.`9945`.Kernel.File.Size {
 extension ISO.`9945`.Kernel.File.Size {
 
     @inlinable
-    public init(pages: Int, pageSize: UInt) {
-        self.init(Int64(pages) * Int64(pageSize))
+    public init(pages: Cardinal, pageSize: UInt) {
+        self.init(Int64(Int(clamping: pages)) * Int64(pageSize))
     }
 
     @inlinable
-    public init(_ value: Int) {
+    public init(_ value: some BinaryInteger) {
         self.init(Int64(value))
     }
 

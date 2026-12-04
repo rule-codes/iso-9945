@@ -10,7 +10,7 @@ extension ISO.`9945`.Kernel.Directory.Working {
 
     public static func current(
         into buffer: UnsafeMutableBufferPointer<CChar>
-    ) throws(ISO.`9945`.Kernel.Directory.Working.Error) -> Int {
+    ) throws(ISO.`9945`.Kernel.Directory.Working.Error) -> Cardinal {
         guard let base = buffer.baseAddress, buffer.count > 0 else {
             throw .invalidBuffer
         }
@@ -32,7 +32,7 @@ extension ISO.`9945`.Kernel.Directory.Working {
             length += 1
         }
 
-        return length
+        return Cardinal(UInt(length))
     }
 }
 

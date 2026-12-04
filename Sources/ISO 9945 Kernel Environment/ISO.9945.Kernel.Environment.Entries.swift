@@ -58,7 +58,7 @@ extension ISO.`9945`.Kernel.Environment.Entries {
         let basePtr = unsafe UnsafePointer<UInt8>(UnsafePointer(entry))
 
         return unsafe _overrideLifetime(
-            ISO.`9945`.Kernel.Environment.Entry(base: basePtr, separator: separator, length: length),
+            ISO.`9945`.Kernel.Environment.Entry(base: basePtr, separator: Cardinal(UInt(separator)), length: Cardinal(UInt(length))),
             copying: self
         )
     }
