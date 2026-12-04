@@ -16,7 +16,7 @@ extension `ISO.9945.Kernel.File.Stats Tests` {
 extension `ISO.9945.Kernel.File.Stats Tests`.Test.Unit {
     @Test
     func `Stat stores all fields`() {
-        let time = ISO.`9945`.Kernel.Time(secondsSinceUnixEpoch: 1000)
+        let time = Time::Time.Instant(secondsSinceUnixEpoch: 1000)
         let stat = ISO.`9945`.Kernel.File.Stats(
             size: 1024,
             type: .regular,
@@ -43,7 +43,7 @@ extension `ISO.9945.Kernel.File.Stats Tests`.Test.Unit {
 
     @Test
     func `Stat is Sendable`() {
-        let time = ISO.`9945`.Kernel.Time(secondsSinceUnixEpoch: 0)
+        let time = Time::Time.Instant(secondsSinceUnixEpoch: 0)
         let stat: any Sendable = ISO.`9945`.Kernel.File.Stats(
             size: 0,
             type: .regular,
@@ -62,7 +62,7 @@ extension `ISO.9945.Kernel.File.Stats Tests`.Test.Unit {
 
     @Test
     func `Stat is Equatable`() {
-        let time = ISO.`9945`.Kernel.Time(secondsSinceUnixEpoch: 0)
+        let time = Time::Time.Instant(secondsSinceUnixEpoch: 0)
         let a = ISO.`9945`.Kernel.File.Stats(
             size: 100,
             type: .regular,
@@ -148,7 +148,7 @@ extension `ISO.9945.Kernel.File.Stats Tests`.Test.Unit {
 extension `ISO.9945.Kernel.File.Stats Tests`.Test.`Edge Case` {
     @Test
     func `zero size file`() {
-        let time = ISO.`9945`.Kernel.Time(secondsSinceUnixEpoch: 0)
+        let time = Time::Time.Instant(secondsSinceUnixEpoch: 0)
         let stat = ISO.`9945`.Kernel.File.Stats(
             size: 0,
             type: .regular,
@@ -168,7 +168,7 @@ extension `ISO.9945.Kernel.File.Stats Tests`.Test.`Edge Case` {
 
     @Test
     func `maximum permissions`() {
-        let time = ISO.`9945`.Kernel.Time(secondsSinceUnixEpoch: 0)
+        let time = Time::Time.Instant(secondsSinceUnixEpoch: 0)
         let stat = ISO.`9945`.Kernel.File.Stats(
             size: 0,
             type: .regular,

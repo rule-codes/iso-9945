@@ -25,7 +25,7 @@ extension `Path+POSIX Tests` {
             let path: Path = "/usr/\(name)/bin"
             let component = try ISO.`9945`.Filename("\(name).txt")
             #expect(path == "/usr/local/bin")
-            #expect(component == "local.txt")
+            #expect(component.string == "local.txt")
             #expect(throws: ISO.`9945`.Filename.Error.containsPathSeparator) {
                 try ISO.`9945`.Filename("\(name)/bin")
             }
@@ -47,9 +47,9 @@ extension `Path+POSIX Tests` {
             let path: Path = "//usr///local/bin/"
             #expect(path.components.map(\.string) == ["usr", "local", "bin"])
             #expect(path.components.count == 3)
-            #expect(path.components.last == "bin")
+            #expect(path.components.last?.string == "bin")
             #expect(path.components.reversed().map(\.string) == ["bin", "local", "usr"])
-            #expect(path.lastComponent == "bin")
+            #expect(path.lastComponent?.string == "bin")
             let root: Path = "/"
             #expect(root.components.isEmpty)
             #expect(root.lastComponent == nil)
@@ -99,11 +99,11 @@ extension `Path+POSIX Tests` {
             #expect(parent?.string == "/usr")
             let small = try Path.Small<64>("/usr/local")
             #expect(small.parent?.string == "/usr")
-            #expect((small / "bin").string == "/usr/local/bin")
+            #expect((small / (try ISO.`9945`.Filename("bin"))).string == "/usr/local/bin")
         }
 
         @Test
-        func `filenames reject separators and control characters`() {
+        func `filenames reject separators and control characters`() throws {
             let texts: [(Swift.String, ISO.`9945`.Filename.Error)] = [
                 ("", .empty),
                 ("a/b", .containsPathSeparator),
@@ -112,7 +112,7 @@ extension `Path+POSIX Tests` {
             for (text, error) in texts {
                 #expect(throws: error) { _ = try ISO.`9945`.Filename(text) }
             }
-            let name: ISO.`9945`.Filename = "file.txt"
+            let name = try ISO.`9945`.Filename("file.txt")
             #expect(name.count == 8)
         }
 

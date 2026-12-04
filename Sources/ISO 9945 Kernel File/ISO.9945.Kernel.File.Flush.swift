@@ -102,10 +102,6 @@ extension ISO.`9945`.Kernel.File.Flush {
     #endif
 }
 
-extension ISO.`9945`.Kernel.File.Flush {
-    public typealias Error = ISO.`9945`.Kernel.File.Flush.Error
-}
-
 extension ISO.`9945`.Kernel.File.Flush.Error {
 
     internal static func current() -> Self {

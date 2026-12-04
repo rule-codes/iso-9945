@@ -27,7 +27,7 @@ extension ISO.`9945`.Kernel.Socket.Message.Header {
         get {
             unsafe Name(
                 pointer: cValue.msg_name,
-                length: ISO.`9945`.Kernel.Socket.Address.Length(cValue.msg_namelen)
+                length: ISO.`9945`.Kernel.Socket.Address.Length(UInt(cValue.msg_namelen))
             )
         }
         set {

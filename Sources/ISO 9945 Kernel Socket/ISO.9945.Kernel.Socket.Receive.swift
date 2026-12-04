@@ -116,7 +116,7 @@ extension ISO.`9945`.Kernel.Socket.Receive {
 
             return (
                 count: count, address: storage,
-                addressLength: ISO.`9945`.Kernel.Socket.Address.Length(addrLen)
+                addressLength: ISO.`9945`.Kernel.Socket.Address.Length(UInt(addrLen))
             )
         }
     }

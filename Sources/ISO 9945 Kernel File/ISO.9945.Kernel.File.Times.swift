@@ -11,8 +11,8 @@
 extension ISO.`9945`.Kernel.File.Times {
 
     public static func set(
-        access accessTime: ISO.`9945`.Kernel.Time,
-        modification modificationTime: ISO.`9945`.Kernel.Time,
+        access accessTime: Time::Time.Instant,
+        modification modificationTime: Time::Time.Instant,
         at path: borrowing Path.Borrowed,
         followSymlinks: Bool = true
     ) throws(Error) {
@@ -28,8 +28,8 @@ extension ISO.`9945`.Kernel.File.Times {
 
     @usableFromInline
     internal static func _set(
-        access accessTime: ISO.`9945`.Kernel.Time,
-        modification modificationTime: ISO.`9945`.Kernel.Time,
+        access accessTime: Time::Time.Instant,
+        modification modificationTime: Time::Time.Instant,
         path: UnsafePointer<Path.Char>,
         followSymlinks: Bool = true
     ) throws(Error) {
@@ -68,8 +68,8 @@ extension ISO.`9945`.Kernel.File.Times {
 
     @_spi(Syscall)
     public static func set(
-        access accessTime: ISO.`9945`.Kernel.Time,
-        modification modificationTime: ISO.`9945`.Kernel.Time,
+        access accessTime: Time::Time.Instant,
+        modification modificationTime: Time::Time.Instant,
         fd: Int32
     ) throws(Error) {
         guard let accessSeconds = time_t(exactly: accessTime.secondsSinceUnixEpoch),
@@ -103,8 +103,8 @@ extension ISO.`9945`.Kernel.File.Times {
 extension ISO.`9945`.Kernel.File.Times {
 
     public static func set(
-        access accessTime: ISO.`9945`.Kernel.Time,
-        modification modificationTime: ISO.`9945`.Kernel.Time,
+        access accessTime: Time::Time.Instant,
+        modification modificationTime: Time::Time.Instant,
         on descriptor: borrowing ISO.`9945`.Kernel.Descriptor
     ) throws(Error) {
         try set(

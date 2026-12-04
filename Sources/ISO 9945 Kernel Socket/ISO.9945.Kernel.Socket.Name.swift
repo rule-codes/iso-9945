@@ -54,7 +54,7 @@ extension ISO.`9945`.Kernel.Socket.Name {
             throw ISO.`9945`.Kernel.Socket.Error.current()
         }
 
-        return (address: storage, length: ISO.`9945`.Kernel.Socket.Address.Length(addrLen))
+        return (address: storage, length: ISO.`9945`.Kernel.Socket.Address.Length(UInt(addrLen)))
     }
 
     internal static func peer(
@@ -75,6 +75,6 @@ extension ISO.`9945`.Kernel.Socket.Name {
             throw ISO.`9945`.Kernel.Socket.Error.current()
         }
 
-        return (address: storage, length: ISO.`9945`.Kernel.Socket.Address.Length(addrLen))
+        return (address: storage, length: ISO.`9945`.Kernel.Socket.Address.Length(UInt(addrLen)))
     }
 }

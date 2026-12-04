@@ -16,19 +16,19 @@ extension ISO.`9945`.Kernel.IO.Write {
             return 0
         }
         #if canImport(Darwin)
-            return try Syscall.require(
+            return try ISO.`9945`.Kernel.Syscall.require(
                 unsafe Darwin.write(stream.rawValue, baseAddress, buffer.count),
                 .nonNegative,
                 orThrow: Error.current()
             )
         #elseif canImport(Musl)
-            return try Syscall.require(
+            return try ISO.`9945`.Kernel.Syscall.require(
                 unsafe Musl.write(stream.rawValue, baseAddress, buffer.count),
                 .nonNegative,
                 orThrow: Error.current()
             )
         #elseif canImport(Glibc)
-            return try Syscall.require(
+            return try ISO.`9945`.Kernel.Syscall.require(
                 unsafe Glibc.write(stream.rawValue, baseAddress, buffer.count),
                 .nonNegative,
                 orThrow: Error.current()

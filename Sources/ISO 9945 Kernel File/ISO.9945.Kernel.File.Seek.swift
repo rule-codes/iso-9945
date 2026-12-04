@@ -64,10 +64,6 @@ extension ISO.`9945`.Kernel.File.Seek.Whence {
     public static let end = Self(rawValue: SEEK_END)
 }
 
-extension ISO.`9945`.Kernel.File.Seek {
-    public typealias Error = ISO.`9945`.Kernel.File.Seek.Error
-}
-
 extension ISO.`9945`.Kernel.File.Seek.Error {
 
     internal static func current() -> Self {

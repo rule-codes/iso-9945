@@ -40,7 +40,7 @@ extension ISO.`9945`.Kernel.Socket.Accept {
         return Result(
             descriptor: ISO.`9945`.Kernel.Descriptor(_raw: acceptedFd),
             address: storage,
-            length: ISO.`9945`.Kernel.Socket.Address.Length(addrLen)
+            length: ISO.`9945`.Kernel.Socket.Address.Length(UInt(addrLen))
         )
     }
 }

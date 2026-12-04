@@ -67,10 +67,6 @@ extension ISO.`9945`.Kernel.Pipe {
 
 }
 
-extension ISO.`9945`.Kernel.Pipe {
-    public typealias Error = ISO.`9945`.Kernel.Pipe.Error
-}
-
 extension ISO.`9945`.Kernel.Pipe.Error {
 
     internal static func current() -> Self {

@@ -33,10 +33,6 @@ extension ISO.`9945`.Kernel.Directory.Remove {
     }
 }
 
-extension ISO.`9945`.Kernel.Directory.Remove {
-    public typealias Error = ISO.`9945`.Kernel.Directory.Remove.Error
-}
-
 extension ISO.`9945`.Kernel.Directory.Remove.Error {
 
     internal static func current() -> Self {

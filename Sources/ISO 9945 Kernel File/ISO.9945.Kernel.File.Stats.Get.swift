@@ -131,17 +131,17 @@ extension ISO.`9945`.Kernel.File.Stats.Error {
     extension ISO.`9945`.Kernel.File.Stats {
 
         internal init(from sb: Darwin.stat) {
-            let atime = ISO.`9945`.Kernel.Time(
+            let atime = Time::Time.Instant(
                 _unchecked: (),
                 secondsSinceUnixEpoch: Int64(sb.st_atimespec.tv_sec),
                 nanosecondFraction: Int32(sb.st_atimespec.tv_nsec)
             )
-            let mtime = ISO.`9945`.Kernel.Time(
+            let mtime = Time::Time.Instant(
                 _unchecked: (),
                 secondsSinceUnixEpoch: Int64(sb.st_mtimespec.tv_sec),
                 nanosecondFraction: Int32(sb.st_mtimespec.tv_nsec)
             )
-            let ctime = ISO.`9945`.Kernel.Time(
+            let ctime = Time::Time.Instant(
                 _unchecked: (),
                 secondsSinceUnixEpoch: Int64(sb.st_ctimespec.tv_sec),
                 nanosecondFraction: Int32(sb.st_ctimespec.tv_nsec)
@@ -168,17 +168,17 @@ extension ISO.`9945`.Kernel.File.Stats.Error {
     extension ISO.`9945`.Kernel.File.Stats {
 
         internal init(from sb: Glibc.stat) {
-            let atime = ISO.`9945`.Kernel.Time(
+            let atime = Time::Time.Instant(
                 _unchecked: (),
                 secondsSinceUnixEpoch: Int64(sb.st_atim.tv_sec),
                 nanosecondFraction: Int32(sb.st_atim.tv_nsec)
             )
-            let mtime = ISO.`9945`.Kernel.Time(
+            let mtime = Time::Time.Instant(
                 _unchecked: (),
                 secondsSinceUnixEpoch: Int64(sb.st_mtim.tv_sec),
                 nanosecondFraction: Int32(sb.st_mtim.tv_nsec)
             )
-            let ctime = ISO.`9945`.Kernel.Time(
+            let ctime = Time::Time.Instant(
                 _unchecked: (),
                 secondsSinceUnixEpoch: Int64(sb.st_ctim.tv_sec),
                 nanosecondFraction: Int32(sb.st_ctim.tv_nsec)
@@ -205,17 +205,17 @@ extension ISO.`9945`.Kernel.File.Stats.Error {
     extension ISO.`9945`.Kernel.File.Stats {
 
         internal init(from sb: Musl.stat) {
-            let atime = ISO.`9945`.Kernel.Time(
+            let atime = Time::Time.Instant(
                 _unchecked: (),
                 secondsSinceUnixEpoch: Int64(sb.st_atim.tv_sec),
                 nanosecondFraction: Int32(sb.st_atim.tv_nsec)
             )
-            let mtime = ISO.`9945`.Kernel.Time(
+            let mtime = Time::Time.Instant(
                 _unchecked: (),
                 secondsSinceUnixEpoch: Int64(sb.st_mtim.tv_sec),
                 nanosecondFraction: Int32(sb.st_mtim.tv_nsec)
             )
-            let ctime = ISO.`9945`.Kernel.Time(
+            let ctime = Time::Time.Instant(
                 _unchecked: (),
                 secondsSinceUnixEpoch: Int64(sb.st_ctim.tv_sec),
                 nanosecondFraction: Int32(sb.st_ctim.tv_nsec)

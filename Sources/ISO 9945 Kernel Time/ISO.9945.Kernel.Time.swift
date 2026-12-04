@@ -6,9 +6,9 @@
     internal import Musl
 #endif
 
-extension ISO.`9945`.Kernel.Time {
+extension Time::Time.Instant {
 
-    public static func realtime() -> ISO.`9945`.Kernel.Time {
+    public static func realtime() -> Time::Time.Instant {
         #if canImport(Darwin)
             var ts = Darwin.timespec()
         #elseif canImport(Musl)
@@ -17,7 +17,7 @@ extension ISO.`9945`.Kernel.Time {
             var ts = Glibc.timespec()
         #endif
         unsafe clock_gettime(CLOCK_REALTIME, &ts)
-        return ISO.`9945`.Kernel.Time(
+        return Time::Time.Instant(
             _unchecked: (),
             secondsSinceUnixEpoch: Int64(ts.tv_sec),
             nanosecondFraction: Int32(ts.tv_nsec)

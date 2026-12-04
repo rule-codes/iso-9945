@@ -9,8 +9,6 @@
 #endif
 
 extension ISO.`9945`.Kernel.Directory {
-    public typealias Entry = ISO.`9945`.Kernel.Directory.Entry
-    public typealias Error = ISO.`9945`.Kernel.Directory.Error
 
     @unsafe
     public static func open(at path: UnsafePointer<Path.Char>) throws(Error) -> Stream {

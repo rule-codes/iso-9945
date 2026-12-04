@@ -23,20 +23,20 @@ extension ISO.`9945`.Kernel.IO.Read {
             return 0
         }
         #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
-            return try Syscall.require(
+            return try ISO.`9945`.Kernel.Syscall.require(
                 unsafe Darwin.read(fd, baseAddress, buffer.count),
                 .nonNegative,
                 orThrow: Error.current()
             )
         #elseif os(Linux)
             #if canImport(Musl)
-                return try Syscall.require(
+                return try ISO.`9945`.Kernel.Syscall.require(
                     unsafe Musl.read(fd, baseAddress, buffer.count),
                     .nonNegative,
                     orThrow: Error.current()
                 )
             #else
-                return try Syscall.require(
+                return try ISO.`9945`.Kernel.Syscall.require(
                     unsafe Glibc.read(fd, baseAddress, buffer.count),
                     .nonNegative,
                     orThrow: Error.current()
@@ -56,20 +56,20 @@ extension ISO.`9945`.Kernel.IO.Read {
             return 0
         }
         #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
-            return try Syscall.require(
+            return try ISO.`9945`.Kernel.Syscall.require(
                 unsafe Darwin.pread(fd, baseAddress, buffer.count, off_t(offset.underlying)),
                 .nonNegative,
                 orThrow: Error.current()
             )
         #elseif os(Linux)
             #if canImport(Musl)
-                return try Syscall.require(
+                return try ISO.`9945`.Kernel.Syscall.require(
                     unsafe Musl.pread(fd, baseAddress, buffer.count, off_t(offset.underlying)),
                     .nonNegative,
                     orThrow: Error.current()
                 )
             #else
-                return try Syscall.require(
+                return try ISO.`9945`.Kernel.Syscall.require(
                     unsafe Glibc.pread(fd, baseAddress, buffer.count, off_t(offset.underlying)),
                     .nonNegative,
                     orThrow: Error.current()

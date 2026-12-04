@@ -91,10 +91,6 @@ extension ISO.`9945`.Kernel.Link {
     }
 }
 
-extension ISO.`9945`.Kernel.Link {
-    public typealias Error = ISO.`9945`.Kernel.Link.Error
-}
-
 extension ISO.`9945`.Kernel.Link.Error {
 
     internal static func current() -> Self {

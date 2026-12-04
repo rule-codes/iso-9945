@@ -28,7 +28,7 @@ extension `ISO 9945.Kernel.Time Tests`.`Kernel Time Tests`.Unit {
     @Test
     func `POSIX.1-2024 clock_gettime CLOCK_REALTIME reading lies between two direct readings`() {
         let before = Self.clockRealtimeSeconds()
-        let instant = ISO.`9945`.Kernel.Time.realtime()
+        let instant = Time::Time.Instant.realtime()
         let after = Self.clockRealtimeSeconds()
         #expect(instant.secondsSinceUnixEpoch >= before)
         #expect(instant.secondsSinceUnixEpoch <= after)
@@ -36,7 +36,7 @@ extension `ISO 9945.Kernel.Time Tests`.`Kernel Time Tests`.Unit {
 
     @Test
     func `POSIX.1-2024 CLOCK_REALTIME nanosecond fraction is within zero to one second`() {
-        let instant = ISO.`9945`.Kernel.Time.realtime()
+        let instant = Time::Time.Instant.realtime()
         #expect(instant.nanosecondFraction >= 0)
         #expect(instant.nanosecondFraction < 1_000_000_000)
     }

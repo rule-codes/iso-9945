@@ -83,10 +83,6 @@ extension ISO.`9945`.Kernel.Directory.Create {
     }
 }
 
-extension ISO.`9945`.Kernel.Directory.Create {
-    public typealias Error = ISO.`9945`.Kernel.Directory.Create.Error
-}
-
 extension ISO.`9945`.Kernel.Directory.Create.Error {
 
     internal static func current() -> Self {

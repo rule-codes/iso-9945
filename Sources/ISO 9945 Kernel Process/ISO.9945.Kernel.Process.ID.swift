@@ -6,10 +6,6 @@
     internal import Musl
 #endif
 
-extension ISO.`9945`.Kernel.Process {
-    public typealias ID = ISO.`9945`.Kernel.Process.ID
-}
-
 extension ISO.`9945`.Kernel.Process.ID {
 
     public static var current: Self {

@@ -197,10 +197,6 @@ extension ISO.`9945`.Kernel.Link.Symbolic {
     }
 }
 
-extension ISO.`9945`.Kernel.Link.Symbolic {
-    public typealias Error = ISO.`9945`.Kernel.Link.Symbolic.Error
-}
-
 extension ISO.`9945`.Kernel.Link.Symbolic.Error {
 
     internal static func currentCreate() -> Self {
