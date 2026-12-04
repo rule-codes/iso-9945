@@ -93,7 +93,7 @@ extension ISO.`9945`.Kernel.Socket.Receive {
             ) in
 
             var storage = ISO.`9945`.Kernel.Socket.Address.Storage()
-            var addrLen = socklen_t(ISO.`9945`.Kernel.Socket.Address.Storage.size.underlying.rawValue)
+            var addrLen = socklen_t(ISO.`9945`.Kernel.Socket.Address.Storage.size)
 
             var zero: UInt8 = 0
             let count = withUnsafeMutablePointer(to: &zero) { fallback in

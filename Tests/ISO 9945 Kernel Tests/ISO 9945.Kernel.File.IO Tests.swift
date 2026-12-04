@@ -72,9 +72,9 @@ extension `ISO 9945.Kernel.File.IO Tests` {
 
                 defer {
                     do {
-                    try ISO.`9945`.Kernel.File.Delete.delete(path)
-                } catch {
-                }
+                        try ISO.`9945`.Kernel.File.Delete.delete(path)
+                    } catch {
+                    }
                 }
 
                 let written = try testData.withUnsafeBytes { buffer in
@@ -107,9 +107,9 @@ extension `ISO 9945.Kernel.File.IO Tests` {
 
                 defer {
                     do {
-                    try ISO.`9945`.Kernel.File.Delete.delete(path)
-                } catch {
-                }
+                        try ISO.`9945`.Kernel.File.Delete.delete(path)
+                    } catch {
+                    }
                 }
 
                 var buffer = [UInt8](repeating: 0, count: 100)

@@ -61,7 +61,7 @@ extension ISO.`9945`.Kernel.Socket.Bind {
             return unsafe platformBind(
                 fd,
                 sockaddrPtr,
-                socklen_t(length.underlying.rawValue)
+                socklen_t(length)
             )
         }
 

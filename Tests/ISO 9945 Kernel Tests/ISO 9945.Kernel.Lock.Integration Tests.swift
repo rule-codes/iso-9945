@@ -31,10 +31,10 @@ private enum LockTestHelper {
 
         do throws(Path.String.Error<ISO.`9945`.Kernel.Process.Error>) {
             return try unsafe Path.scope.array(allArgs, envp) {
-                    (
-                        argvPtr: UnsafePointer<UnsafePointer<Path.Char>?>,
-                        envpPtr: UnsafePointer<UnsafePointer<Path.Char>?>
-                    ) throws(ISO.`9945`.Kernel.Process.Error) -> ISO.`9945`.Kernel.Process.ID in
+                (
+                    argvPtr: UnsafePointer<UnsafePointer<Path.Char>?>,
+                    envpPtr: UnsafePointer<UnsafePointer<Path.Char>?>
+                ) throws(ISO.`9945`.Kernel.Process.Error) -> ISO.`9945`.Kernel.Process.ID in
                 try unsafe ISO.`9945`.Kernel.Process.Spawn.spawn(
                     path: argvPtr[0]!,
                     argv: argvPtr,

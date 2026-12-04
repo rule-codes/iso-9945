@@ -32,7 +32,7 @@ extension ISO.`9945`.Kernel.Socket.Message.Header {
         }
         set {
             unsafe cValue.msg_name = newValue.pointer
-            unsafe cValue.msg_namelen = socklen_t(newValue.length.underlying.rawValue)
+            unsafe cValue.msg_namelen = socklen_t(newValue.length)
         }
     }
 

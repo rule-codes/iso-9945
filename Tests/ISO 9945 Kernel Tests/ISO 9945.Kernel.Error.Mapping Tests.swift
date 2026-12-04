@@ -15,8 +15,52 @@ import Testing
     import Musl
 #endif
 
-@Suite
-struct `Path.Resolution.Error Mapping Tests` {
+enum `Path.Resolution.Error Tests` {}
+
+extension `Path.Resolution.Error Tests` {
+    @Suite
+    struct Test {
+        @Suite struct Unit {}
+    }
+}
+
+enum `ISO.9945.Kernel.Descriptor.Validity.Error Tests` {}
+
+extension `ISO.9945.Kernel.Descriptor.Validity.Error Tests` {
+    @Suite
+    struct Test {
+        @Suite struct Unit {}
+    }
+}
+
+enum `Memory.Allocation.Error Tests` {}
+
+extension `Memory.Allocation.Error Tests` {
+    @Suite
+    struct Test {
+        @Suite struct Unit {}
+    }
+}
+
+enum `ISO.9945.Kernel.IO.Error Tests` {}
+
+extension `ISO.9945.Kernel.IO.Error Tests` {
+    @Suite
+    struct Test {
+        @Suite struct Unit {}
+    }
+}
+
+enum `Error.Error Tests` {}
+
+extension `Error.Error Tests` {
+    @Suite
+    struct Test {
+        @Suite struct Unit {}
+    }
+}
+
+extension `Path.Resolution.Error Tests`.Test.Unit {
     @Test
     func `notFound from ENOENT`() {
         let error = Path.Resolution.Error(code: .posix(ENOENT))
@@ -48,8 +92,7 @@ struct `Path.Resolution.Error Mapping Tests` {
     }
 }
 
-@Suite
-struct `ISO.9945.Kernel.Permission.Error Mapping Tests` {
+extension `ISO.9945.Kernel.Permission.Error Tests`.Test.Unit {
     @Test
     func `denied from EACCES`() {
         let error = ISO.`9945`.Kernel.Permission.Error(code: .posix(EACCES))
@@ -75,8 +118,7 @@ struct `ISO.9945.Kernel.Permission.Error Mapping Tests` {
     }
 }
 
-@Suite
-struct `ISO.9945.Kernel.Descriptor.Validity.Error Mapping Tests` {
+extension `ISO.9945.Kernel.Descriptor.Validity.Error Tests`.Test.Unit {
     @Test
     func `invalid from EBADF`() {
         let error = ISO.`9945`.Kernel.Descriptor.Validity.Error(code: .posix(EBADF))
@@ -102,8 +144,7 @@ struct `ISO.9945.Kernel.Descriptor.Validity.Error Mapping Tests` {
     }
 }
 
-@Suite
-struct `ISO.9945.Kernel.IO.Blocking.Error Mapping Tests` {
+extension `ISO.9945.Kernel.IO.Blocking.Error Tests`.Test.Unit {
     @Test
     func `wouldBlock from EAGAIN`() {
         let error = ISO.`9945`.Kernel.IO.Blocking.Error(code: .posix(EAGAIN))
@@ -117,8 +158,7 @@ struct `ISO.9945.Kernel.IO.Blocking.Error Mapping Tests` {
     }
 }
 
-@Suite
-struct `ISO.9945.Kernel.Storage.Error Mapping Tests` {
+extension `ISO.9945.Kernel.Storage.Error Tests`.Test.Unit {
     @Test
     func `exhausted from ENOSPC`() {
         let error = ISO.`9945`.Kernel.Storage.Error(code: .posix(ENOSPC))
@@ -138,8 +178,7 @@ struct `ISO.9945.Kernel.Storage.Error Mapping Tests` {
     }
 }
 
-@Suite
-struct `Memory.Allocation.Error Mapping Tests` {
+extension `Memory.Allocation.Error Tests`.Test.Unit {
     @Test
     func `exhausted from ENOMEM`() {
         let error = Memory.Allocation.Error(code: .posix(ENOMEM))
@@ -153,8 +192,7 @@ struct `Memory.Allocation.Error Mapping Tests` {
     }
 }
 
-@Suite
-struct `ISO.9945.Kernel.IO.Error Mapping Tests` {
+extension `ISO.9945.Kernel.IO.Error Tests`.Test.Unit {
     @Test
     func `hardware from EIO`() {
         let error = ISO.`9945`.Kernel.IO.Error(code: .posix(EIO))
@@ -180,8 +218,7 @@ struct `ISO.9945.Kernel.IO.Error Mapping Tests` {
     }
 }
 
-@Suite
-struct `Error.Error Mapping Tests` {
+extension `Error.Error Tests`.Test.Unit {
     @Test
     func `creates error from errno code`() {
         let error = Error::Error(code: .posix(EINTR))

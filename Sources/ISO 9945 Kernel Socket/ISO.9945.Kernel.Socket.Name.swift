@@ -43,7 +43,7 @@ extension ISO.`9945`.Kernel.Socket.Name {
         length: ISO.`9945`.Kernel.Socket.Address.Length
     ) {
         var storage = ISO.`9945`.Kernel.Socket.Address.Storage()
-        var addrLen = socklen_t(ISO.`9945`.Kernel.Socket.Address.Storage.size.underlying.rawValue)
+        var addrLen = socklen_t(ISO.`9945`.Kernel.Socket.Address.Storage.size)
 
         let rc = unsafe storage.withUnsafeMutableBytes { ptr, _ in
             let sockaddrPtr = unsafe ptr.assumingMemoryBound(to: sockaddr.self)
@@ -64,7 +64,7 @@ extension ISO.`9945`.Kernel.Socket.Name {
         length: ISO.`9945`.Kernel.Socket.Address.Length
     ) {
         var storage = ISO.`9945`.Kernel.Socket.Address.Storage()
-        var addrLen = socklen_t(ISO.`9945`.Kernel.Socket.Address.Storage.size.underlying.rawValue)
+        var addrLen = socklen_t(ISO.`9945`.Kernel.Socket.Address.Storage.size)
 
         let rc = unsafe storage.withUnsafeMutableBytes { ptr, _ in
             let sockaddrPtr = unsafe ptr.assumingMemoryBound(to: sockaddr.self)
