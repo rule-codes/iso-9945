@@ -66,7 +66,7 @@ extension `ISO.9945.Kernel.Environment Tests`.Test.Unit {
         try unsafe ISO.`9945`.Kernel.Environment.set(name, to: "original")
         defer { unsafe try? ISO.`9945`.Kernel.Environment.unset(name) }
 
-        try unsafe ISO.`9945`.Kernel.Environment.set(name, to: "replacement", overwrite: false)
+        try unsafe ISO.`9945`.Kernel.Environment.set(name, to: "replacement", existing: .kept)
         guard let value = unsafe ISO.`9945`.Kernel.Environment.get(name) else {
             Issue.record("expected the variable to remain set")
             return

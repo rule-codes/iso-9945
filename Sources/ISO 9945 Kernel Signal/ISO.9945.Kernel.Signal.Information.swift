@@ -9,6 +9,8 @@
 extension ISO.`9945`.Kernel.Signal {
 
     @safe
+    // swift-linter:disable:next unchecked sendable without reason
+    // REASON: a copy of C's siginfo_t, immutable to other threads once copied; its pointer fields (si_addr, si_value) are addresses the kernel reports, and this type never reads through them.
     public struct Information: @unchecked Sendable {
         internal var cValue: siginfo_t
 

@@ -3,6 +3,7 @@ extension ISO.`9945`.Kernel.Socket.Message.Header {
     @safe
     public struct Name {
 
+        @unsafe
         public var pointer: UnsafeMutableRawPointer?
 
         public var length: ISO.`9945`.Kernel.Socket.Address.Length

@@ -55,16 +55,25 @@ extension ISO.`9945`.Kernel.Environment {
     public static func set(
         _ name: UnsafePointer<String.Char>,
         to value: UnsafePointer<String.Char>,
-        overwrite: Bool = true
+        existing: ISO.`9945`.Kernel.Environment.Existing = .replaced
     ) throws(ISO.`9945`.Kernel.Environment.Error) {
 
         try unsafe validate(name: name)
         let cName = unsafe UnsafePointer<CChar>(name)
         let cValue = unsafe UnsafePointer<CChar>(value)
-        let result = unsafe setenv(cName, cValue, overwrite ? 1 : 0)
+        let result = unsafe setenv(cName, cValue, existing == .replaced ? 1 : 0)
         guard result == 0 else {
             throw .current()
         }
+    }
+
+    @available(*, deprecated, message: "rewrite: set($0, to: $1, existing: $2 ? .replaced : .kept)")
+    public static func set(
+        _ name: UnsafePointer<String.Char>,
+        to value: UnsafePointer<String.Char>,
+        overwrite: Bool
+    ) throws(ISO.`9945`.Kernel.Environment.Error) {
+        try unsafe set(name, to: value, existing: overwrite ? .replaced : .kept)
     }
 
     public static func unset(

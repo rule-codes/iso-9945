@@ -9,6 +9,8 @@
 extension ISO.`9945`.Kernel.Thread {
 
     @safe
+    // swift-linter:disable:next unchecked sendable without reason
+    // REASON: the only stored field is a pthread_cond_t, which POSIX defines for use by several threads; it is read and written only through pthread_cond_* calls, which synchronize, and only after init.
     public final class Condition: @unchecked Sendable {
         private var cond: pthread_cond_t
 

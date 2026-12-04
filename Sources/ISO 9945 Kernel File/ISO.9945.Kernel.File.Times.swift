@@ -14,16 +14,31 @@ extension ISO.`9945`.Kernel.File.Times {
         access accessTime: Time::Time.Instant,
         modification modificationTime: Time::Time.Instant,
         at path: borrowing Path.Borrowed,
-        followSymlinks: Bool = true
+        symbolicLink: ISO.`9945`.Kernel.Link.Symbolic.Following = .followed
     ) throws(Error) {
         try unsafe path.withUnsafePointer { cString throws(Error) in
             try unsafe _set(
                 access: accessTime,
                 modification: modificationTime,
                 path: cString,
-                followSymlinks: followSymlinks
+                followSymlinks: symbolicLink == .followed
             )
         }
+    }
+
+    @available(*, deprecated, message: "rewrite: set(access: $0, modification: $1, at: $2, symbolicLink: $3 ? .followed : .unfollowed)")
+    public static func set(
+        access accessTime: Time::Time.Instant,
+        modification modificationTime: Time::Time.Instant,
+        at path: borrowing Path.Borrowed,
+        followSymlinks: Bool
+    ) throws(Error) {
+        try set(
+            access: accessTime,
+            modification: modificationTime,
+            at: path,
+            symbolicLink: followSymlinks ? .followed : .unfollowed
+        )
     }
 
     @usableFromInline

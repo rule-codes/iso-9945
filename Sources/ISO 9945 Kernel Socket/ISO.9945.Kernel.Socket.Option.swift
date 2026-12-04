@@ -44,9 +44,19 @@ extension ISO.`9945`.Kernel.Socket.Option {
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         level: Level,
         name: Name,
+        to setting: Setting
+    ) throws(ISO.`9945`.Kernel.Socket.Error) {
+        try set(fd: descriptor._rawValue, level: level, name: name.rawValue, enabled: setting == .enabled)
+    }
+
+    @available(*, deprecated, message: "rewrite: set($0, level: $1, name: $2, to: $3 ? .enabled : .disabled)")
+    public static func set(
+        _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
+        level: Level,
+        name: Name,
         enabled: Bool
     ) throws(ISO.`9945`.Kernel.Socket.Error) {
-        try set(fd: descriptor._rawValue, level: level, name: name.rawValue, enabled: enabled)
+        try set(descriptor, level: level, name: name, to: enabled ? .enabled : .disabled)
     }
 }
 

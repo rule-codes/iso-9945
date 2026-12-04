@@ -8,6 +8,8 @@
 
 extension ISO.`9945`.Kernel.Thread {
 
+    // swift-linter:disable:next unchecked sendable without reason
+    // REASON: the only stored field is a pthread_key_t, set once in init and not changed after; pthread_getspecific and pthread_setspecific are thread-safe and act on the calling thread's own value.
     public final class Key: @unchecked Sendable {
         private var key: pthread_key_t
 
@@ -49,6 +51,7 @@ extension ISO.`9945`.Kernel.Thread {
 
 extension ISO.`9945`.Kernel.Thread.Key {
 
+    @unsafe
     public var value: UnsafeMutableRawPointer? {
         get {
             unsafe pthread_getspecific(key)

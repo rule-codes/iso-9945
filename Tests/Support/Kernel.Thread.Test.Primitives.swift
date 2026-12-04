@@ -23,10 +23,16 @@ public final class Gate: @unchecked Sendable {
     private let condition: ISO.`9945`.Kernel.Thread.Condition
     private var isOpen: Bool
 
-    public init(open: Bool = false) {
+    public init() {
         self.mutex = .init()
         self.condition = .init()
-        self.isOpen = open
+        self.isOpen = false
+    }
+
+    @available(*, deprecated, message: "Write Gate(), then call open() if the gate starts open.")
+    public convenience init(open: Bool) {
+        self.init()
+        if open { self.open() }
     }
 
     public func open() {
