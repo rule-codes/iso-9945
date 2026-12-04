@@ -517,9 +517,6 @@ let package = Package(
                     name: "Cardinal Test Support",
                     package: "cardinal"
                 ),
-                .product(name: "Path", package: "path"),
-                .product(name: "Error", package: "error"),
-                .product(name: "String", package: "string"),
             ],
             path: "Tests/Support",
             exclude: ["Lock Helper", "POSIX Helper"]
