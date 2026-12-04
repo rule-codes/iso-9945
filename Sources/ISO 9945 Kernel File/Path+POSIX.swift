@@ -30,7 +30,7 @@ extension Path.`Protocol` where Self: ~Copyable {
     /// Whether the last code unit is a separator.
     @inlinable
     public var endsWithSeparator: Bool {
-        unsafe view.count > 0 && view.pointer[view.count - 1] == ISO.`9945`.Filename.separator
+        unsafe UnsafeBufferPointer(start: view.pointer, count: view.count).last == ISO.`9945`.Filename.separator
     }
 }
 

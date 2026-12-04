@@ -11,7 +11,7 @@
     @testable import ISO_9945_Kernel
 
     @Suite
-    struct ISO9945KernelProcessSpawnActionsTests {
+    struct `ISO.9945.Kernel.Process.Spawn.Actions Tests` {
 
         @Test
         func `Actions() succeeds and deinit cleans up`() throws {

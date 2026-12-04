@@ -94,7 +94,7 @@
 
                 case (true, .some(let argument)):
                     buffer.append("\(ISO.`9945`.Utility.Option.delimiter)\(option.name)")
-                    buffer.append(argument.rawValue)
+                    buffer.append(argument.description)
                 }
             }
         }

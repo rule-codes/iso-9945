@@ -35,11 +35,11 @@
             into buffer: inout [Swift::String]
         ) throws(ISO.`9945`.Utility.Name.Coder.Error) {
             do throws(ISO.`9945`.Utility.Name.Error) {
-                try ISO.`9945`.Utility.Name.validate(output.rawValue)
+                try ISO.`9945`.Utility.Name.validate(output.description)
             } catch {
                 throw .invalid(error)
             }
-            buffer.append(output.rawValue)
+            buffer.append(output.description)
         }
     }
 #endif

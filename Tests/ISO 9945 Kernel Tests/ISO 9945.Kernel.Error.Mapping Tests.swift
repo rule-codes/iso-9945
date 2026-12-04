@@ -16,7 +16,7 @@ import Testing
 #endif
 
 @Suite
-struct PathResolutionErrorMappingTests {
+struct `Path.Resolution.Error Mapping Tests` {
     @Test
     func `notFound from ENOENT`() {
         let error = Path.Resolution.Error(code: .posix(ENOENT))
@@ -49,7 +49,7 @@ struct PathResolutionErrorMappingTests {
 }
 
 @Suite
-struct PermissionErrorMappingTests {
+struct `ISO.9945.Kernel.Permission.Error Mapping Tests` {
     @Test
     func `denied from EACCES`() {
         let error = ISO.`9945`.Kernel.Permission.Error(code: .posix(EACCES))
@@ -76,7 +76,7 @@ struct PermissionErrorMappingTests {
 }
 
 @Suite
-struct DescriptorValidityErrorMappingTests {
+struct `ISO.9945.Kernel.Descriptor.Validity.Error Mapping Tests` {
     @Test
     func `invalid from EBADF`() {
         let error = ISO.`9945`.Kernel.Descriptor.Validity.Error(code: .posix(EBADF))
@@ -103,7 +103,7 @@ struct DescriptorValidityErrorMappingTests {
 }
 
 @Suite
-struct IOBlockingErrorMappingTests {
+struct `ISO.9945.Kernel.IO.Blocking.Error Mapping Tests` {
     @Test
     func `wouldBlock from EAGAIN`() {
         let error = ISO.`9945`.Kernel.IO.Blocking.Error(code: .posix(EAGAIN))
@@ -118,7 +118,7 @@ struct IOBlockingErrorMappingTests {
 }
 
 @Suite
-struct StorageErrorMappingTests {
+struct `ISO.9945.Kernel.Storage.Error Mapping Tests` {
     @Test
     func `exhausted from ENOSPC`() {
         let error = ISO.`9945`.Kernel.Storage.Error(code: .posix(ENOSPC))
@@ -139,7 +139,7 @@ struct StorageErrorMappingTests {
 }
 
 @Suite
-struct MemoryAllocationErrorMappingTests {
+struct `Memory.Allocation.Error Mapping Tests` {
     @Test
     func `exhausted from ENOMEM`() {
         let error = Memory.Allocation.Error(code: .posix(ENOMEM))
@@ -154,7 +154,7 @@ struct MemoryAllocationErrorMappingTests {
 }
 
 @Suite
-struct IOErrorMappingTests {
+struct `ISO.9945.Kernel.IO.Error Mapping Tests` {
     @Test
     func `hardware from EIO`() {
         let error = ISO.`9945`.Kernel.IO.Error(code: .posix(EIO))
@@ -181,7 +181,7 @@ struct IOErrorMappingTests {
 }
 
 @Suite
-struct KernelErrorTests {
+struct `Error.Error Mapping Tests` {
     @Test
     func `creates error from errno code`() {
         let error = Error::Error(code: .posix(EINTR))

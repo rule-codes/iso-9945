@@ -140,7 +140,7 @@ extension `Memory.Map Tests`.Test.`Edge Case` {
 
     @Test
     func `map with zero length throws invalid length error`() {
-        do {
+        do throws(Memory.Map.Error) {
             _ = try Memory.Map.Anonymous.map(length: .zero)
             Issue.record("Expected error to be thrown")
         } catch {

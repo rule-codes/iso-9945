@@ -61,7 +61,7 @@ extension `ISO 9945.Kernel.Thread.Yield Tests` {
                 init(iterations: Int) { self.iterations = iterations }
             }
 
-            for i in 0..<threadCount {
+            try (0..<threadCount).forEach { i in
                 let context = Context(iterations: iterations)
                 let contextPtr = unsafe Unmanaged.passRetained(context).toOpaque()
 

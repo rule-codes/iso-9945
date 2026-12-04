@@ -27,27 +27,35 @@
             }
         }
 
-        static func spawn(_ args: Swift::String...) throws -> ISO.`9945`.Kernel.Process.ID {
+        static func spawn(_ args: Swift::String...) throws(TestExecutable.Failure) -> ISO.`9945`.Kernel.Process.ID {
             try spawn(args)
         }
 
-        static func spawn(_ args: [Swift::String]) throws -> ISO.`9945`.Kernel.Process.ID {
+        static func spawn(_ args: [Swift::String]) throws(TestExecutable.Failure) -> ISO.`9945`.Kernel.Process.ID {
             guard let path = executablePath() else {
-                throw TestExecutable.NotFound(name: "iso-9945-test-helper")
+                throw .notFound(TestExecutable.NotFound(name: "iso-9945-test-helper"))
             }
             let allArgs = [path] + args
             let envp: [Swift::String] = []
 
-            return try unsafe Path.scope.array(allArgs, envp) { argvPtr, envpPtr in
+            do throws(Path.String.Error<ISO.`9945`.Kernel.Process.Error>) {
+                return try unsafe Path.scope.array(allArgs, envp) {
+                    (
+                        argvPtr: UnsafePointer<UnsafePointer<Path.Char>?>,
+                        envpPtr: UnsafePointer<UnsafePointer<Path.Char>?>
+                    ) throws(ISO.`9945`.Kernel.Process.Error) -> ISO.`9945`.Kernel.Process.ID in
 
-                guard let path = unsafe argvPtr[0] else {
-                    preconditionFailure("argv always contains the executable path")
+                    guard let path = unsafe argvPtr[0] else {
+                        preconditionFailure("argv always contains the executable path")
+                    }
+                    return try unsafe ISO.`9945`.Kernel.Process.Spawn.spawn(
+                        path: path,
+                        argv: argvPtr,
+                        envp: envpPtr
+                    )
                 }
-                return try unsafe ISO.`9945`.Kernel.Process.Spawn.spawn(
-                    path: path,
-                    argv: argvPtr,
-                    envp: envpPtr
-                )
+            } catch {
+                throw .spawn(error)
             }
         }
 

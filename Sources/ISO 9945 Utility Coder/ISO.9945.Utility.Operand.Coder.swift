@@ -30,7 +30,7 @@
             _ output: ISO.`9945`.Utility.Operand,
             into buffer: inout [Swift::String]
         ) throws(ISO.`9945`.Utility.Operand.Coder.Error) {
-            buffer.append(output.rawValue)
+            buffer.append(output.description)
         }
     }
 #endif

@@ -9,11 +9,7 @@
 extension ISO.`9945`.Kernel.Thread {
 
     @safe
-    // swift-linter:disable:next unchecked sendable noncopyable
-    // REASON: pthread_t is an integer on Linux but a pointer on Darwin, where plain Sendable does not compile.
-    // swift-linter:disable:next unchecked sendable without reason
-    // REASON: the only stored field is a pthread_t, a `let` set in init; POSIX lets any thread join or detach a thread by its ID.
-    public struct Handle: ~Copyable, @unchecked Sendable {
+    public struct Handle: ~Copyable {
         internal let rawValue: pthread_t
 
         internal init(rawValue: pthread_t) {
@@ -25,6 +21,14 @@ extension ISO.`9945`.Kernel.Thread {
         }
     }
 }
+
+#if canImport(Darwin)
+    // swift-linter:disable:next unchecked sendable without reason
+    // REASON: on Darwin pthread_t is a pointer, so plain Sendable does not compile; the only stored field is that pthread_t, a `let` set in init, and POSIX lets any thread join or detach a thread by its ID.
+    extension ISO.`9945`.Kernel.Thread.Handle: @unchecked Sendable {}
+#else
+    extension ISO.`9945`.Kernel.Thread.Handle: Sendable {}
+#endif
 
 extension ISO.`9945`.Kernel.Thread.Handle {
 

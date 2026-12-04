@@ -22,30 +22,54 @@
                 ISO.`9945`.Kernel.Process.Exit.now(1)
             }
 
-            do {
-                try Path.scope(path) { kernelPath in
-
-                    let fd = try ISO.`9945`.Kernel.File.Open.open(
-                        path: kernelPath,
-                        mode: .readWrite,
-                        options: [],
-                        permissions: 0
-                    )
-
-                    try ISO.`9945`.Kernel.Lock.lock(fd: fd._rawValue, range: .file, kind: .exclusive)
-                    defer { try? ISO.`9945`.Kernel.Lock.unlock(fd: fd._rawValue, range: .file) }
-
-                    print("LOCKED")
-
-                    _ = ISO.`9945`.Kernel.Thread.sleep(.milliseconds(milliseconds))
+            let failure: Swift::String?
+            do throws(Path.String.Conversion.Error) {
+                failure = try Path.scope(path) { (kernelPath: borrowing Path.Borrowed) -> Swift::String? in
+                    do throws(ISO.`9945`.Kernel.File.Open.Error) {
+                        let fd = try ISO.`9945`.Kernel.File.Open.open(
+                            path: kernelPath,
+                            mode: .readWrite,
+                            options: [],
+                            permissions: 0
+                        )
+                        return hold(fd, forMilliseconds: milliseconds)
+                    } catch {
+                        return "\(error)"
+                    }
                 }
-
-                print("RELEASED")
-                ISO.`9945`.Kernel.Process.Exit.now(0)
             } catch {
-                print("Error: \(error)")
+                failure = "\(error)"
+            }
+
+            if let failure {
+                print("Error: \(failure)")
                 ISO.`9945`.Kernel.Process.Exit.now(1)
             }
+            print("RELEASED")
+            ISO.`9945`.Kernel.Process.Exit.now(0)
+        }
+
+        /// Locks `fd` exclusively, holds the lock for `milliseconds`, then unlocks; returns the failure, if any.
+        private static func hold(
+            _ fd: borrowing ISO.`9945`.Kernel.Descriptor,
+            forMilliseconds milliseconds: Int
+        ) -> Swift::String? {
+            do throws(ISO.`9945`.Kernel.Lock.Error) {
+                try ISO.`9945`.Kernel.Lock.lock(fd: fd._rawValue, range: .file, kind: .exclusive)
+            } catch {
+                return "\(error)"
+            }
+            defer {
+                do {
+                    try ISO.`9945`.Kernel.Lock.unlock(fd: fd._rawValue, range: .file)
+                } catch {
+                }
+            }
+
+            print("LOCKED")
+
+            _ = ISO.`9945`.Kernel.Thread.sleep(.milliseconds(milliseconds))
+            return nil
         }
     }
 

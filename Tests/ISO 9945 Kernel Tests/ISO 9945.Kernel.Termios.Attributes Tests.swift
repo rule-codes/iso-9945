@@ -93,7 +93,7 @@ extension `ISO.9945.Kernel.Termios.Attributes Tests`.Test.`Edge Case` {
             close(fds[0])
             close(fds[1])
         }
-        do {
+        do throws(Error::Error) {
             _ = try ISO.`9945`.Kernel.Termios.Attributes.get(fd: fds[0])
             Issue.record("tcgetattr on a pipe succeeded")
         } catch {

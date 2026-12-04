@@ -73,7 +73,10 @@
 
             #expect(child.rawValue > 0)
 
-            _ = try? ISO.`9945`.Kernel.Process.Wait.wait(.process(child))
+            do {
+                _ = try ISO.`9945`.Kernel.Process.Wait.wait(.process(child))
+            } catch {
+            }
         }
 
         @Test

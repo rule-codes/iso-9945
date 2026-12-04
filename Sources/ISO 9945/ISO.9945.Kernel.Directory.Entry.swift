@@ -40,7 +40,7 @@ extension ISO.`9945`.Kernel.Directory.Entry {
             guard let base = buffer.baseAddress else {
                 preconditionFailure("A non-empty name buffer has a base address")
             }
-            let view = unsafe Path.Borrowed(base, count: buffer.count - 1)
+            let view = unsafe Path.Borrowed(base, count: buffer.endIndex - 1)
             do throws(E) {
                 return .success(try body(view))
             } catch {

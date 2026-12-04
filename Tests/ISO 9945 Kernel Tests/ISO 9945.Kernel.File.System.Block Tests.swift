@@ -125,8 +125,8 @@ extension `ISO.9945.Kernel.File.System.Block Tests`.Test.`Edge Case` {
             ISO.`9945`.Kernel.File.System.Block.Size(4096),
         ]
 
-        (0..<(sizes.count - 1)).forEach { i in
-            #expect(sizes[i] < sizes[i + 1])
+        zip(sizes, sizes.dropFirst()).forEach { smaller, larger in
+            #expect(smaller < larger)
         }
     }
 }

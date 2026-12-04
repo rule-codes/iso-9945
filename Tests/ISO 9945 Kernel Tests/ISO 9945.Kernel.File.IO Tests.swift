@@ -29,7 +29,10 @@ extension `ISO 9945.Kernel.File.IO Tests` {
 
                 try ISO.`9945`.Kernel.Close.close(fd)
 
-                try? ISO.`9945`.Kernel.File.Delete.delete(path)
+                do {
+                    try ISO.`9945`.Kernel.File.Delete.delete(path)
+                } catch {
+                }
             }
         }
 
@@ -68,7 +71,10 @@ extension `ISO 9945.Kernel.File.IO Tests` {
                 )
 
                 defer {
-                    try? ISO.`9945`.Kernel.File.Delete.delete(path)
+                    do {
+                    try ISO.`9945`.Kernel.File.Delete.delete(path)
+                } catch {
+                }
                 }
 
                 let written = try testData.withUnsafeBytes { buffer in
@@ -100,7 +106,10 @@ extension `ISO 9945.Kernel.File.IO Tests` {
                 )
 
                 defer {
-                    try? ISO.`9945`.Kernel.File.Delete.delete(path)
+                    do {
+                    try ISO.`9945`.Kernel.File.Delete.delete(path)
+                } catch {
+                }
                 }
 
                 var buffer = [UInt8](repeating: 0, count: 100)
