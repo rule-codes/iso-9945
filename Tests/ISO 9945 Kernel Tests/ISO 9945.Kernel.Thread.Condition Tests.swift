@@ -247,7 +247,7 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
 
             var threads: [pthread_t?] = unsafe Array(repeating: nil, count: threadCount)
 
-            for i in 0..<threadCount {
+            (0..<threadCount).forEach { i in
                 let contextPtr = unsafe Unmanaged.passRetained(context).toOpaque()
                 let rc = unsafe pthread_create(
                     &threads[i],
