@@ -24,7 +24,7 @@ extension Memory.Map {
         }
 
         let result = unsafe mmap(
-            addr.map { UnsafeMutableRawPointer($0) },
+            addr.map { unsafe UnsafeMutableRawPointer($0) },
             byteCount,
             protection.rawValue,
             flags.rawValue,

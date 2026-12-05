@@ -64,6 +64,10 @@ extension ISO.`9945`.Kernel.Thread.Mutex {
 extension ISO.`9945`.Kernel.Thread.Mutex {
 
     func withUnsafeMutablePointer<T>(_ body: (UnsafeMutablePointer<pthread_mutex_t>) -> T) -> T {
-        unsafe Swift::withUnsafeMutablePointer(to: &mutex, body)
+        #if canImport(Darwin)
+            Swift::withUnsafeMutablePointer(to: &mutex, body)
+        #else
+            unsafe Swift::withUnsafeMutablePointer(to: &mutex, body)
+        #endif
     }
 }

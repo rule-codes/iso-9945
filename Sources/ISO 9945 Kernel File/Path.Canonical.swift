@@ -62,7 +62,7 @@ extension Path.Canonical {
             defer { unsafe free(result) }
 
             let u8Ptr = unsafe UnsafePointer<UInt8>(result)
-            let view = unsafe String.Borrowed(u8Ptr, count: String.length(of: u8Ptr))
+            let view = unsafe String.Borrowed(u8Ptr, count: String.count(of: u8Ptr))
             return body(view)
         }
     }

@@ -17,7 +17,7 @@ import Testing
         @Test
         func `a descriptor whose device number is negative stats without trapping`() throws {
             // Darwin's dev_t is a signed Int32, and fstat reports a socket's device as -1.
-            let raw = unsafe Darwin.socket(AF_UNIX, SOCK_STREAM, 0)
+            let raw = Darwin.socket(AF_UNIX, SOCK_STREAM, 0)
             try #require(raw >= 0)
             let socket = ISO.`9945`.Kernel.Descriptor(_rawValue: raw)
 

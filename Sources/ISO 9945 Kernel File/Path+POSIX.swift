@@ -45,7 +45,7 @@ extension Path.`Protocol` where Self: ~Copyable {
             if view.count == 1 { return nil }
             return prefix(1)
         }
-        return prefix(separator)
+        return prefix(Cardinal(UInt(separator)))
     }
 
     /// The last component, or `nil` when the path has none (the root).
@@ -128,9 +128,9 @@ extension Path.`Protocol` where Self: ~Copyable {
         let path = own.path
         let start = index
         let count = path._lastNonSeparator(before: path.count) - start
-        return unsafe Self(count: count) { base in
+        return unsafe Self.init(count: Cardinal(UInt(count)), initializingWith: { base in
             unsafe base.initialize(from: path.view.pointer + start, count: count)
-        }
+        })
     }
 }
 

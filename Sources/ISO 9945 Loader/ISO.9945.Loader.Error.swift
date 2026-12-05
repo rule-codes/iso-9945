@@ -20,7 +20,7 @@
                 let u8Ptr = unsafe UnsafePointer<UInt8>(cstr)
                 let view = unsafe String::String.Borrowed(
                     u8Ptr,
-                    count: String::String.length(of: u8Ptr)
+                    count: String::String.count(of: u8Ptr)
                 )
                 return unsafe Loader.Message(copying: view)
             }

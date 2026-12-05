@@ -42,7 +42,7 @@ extension ISO.`9945`.Kernel.Environment {
         }
 
         let u8Ptr = unsafe UnsafePointer<UInt8>(valuePtr)
-        let view = unsafe String.Borrowed(u8Ptr, count: String.length(of: u8Ptr))
+        let view = unsafe String.Borrowed(u8Ptr, count: String.count(of: u8Ptr))
         return body(view)
     }
 

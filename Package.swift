@@ -293,7 +293,7 @@ let package = Package(
                 .product(name: "Pair", package: "pair"),
                 .product(name: "String", package: "string"),
                 .product(name: "Tagged", package: "tagged"),
-                .product(name: "ISO 9899 Core", package: "iso-9899"),
+                .product(name: "ISO 9899", package: "iso-9899"),
             ]
         ),
 
