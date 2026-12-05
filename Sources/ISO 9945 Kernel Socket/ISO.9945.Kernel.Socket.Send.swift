@@ -96,7 +96,7 @@ extension ISO.`9945`.Kernel.Socket.Send {
                         buffer.count,
                         options.rawValue,
                         sockaddrPtr,
-                        socklen_t(addressLength.underlying.rawValue)
+                        socklen_t(addressLength)
                     )
                 }
             }

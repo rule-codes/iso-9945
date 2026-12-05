@@ -18,11 +18,11 @@ extension ISO.`9945`.Kernel.File {
 
         public let linkCount: ISO.`9945`.Kernel.Link.Count
 
-        public let accessTime: ISO.`9945`.Kernel.Time
+        public let accessTime: Time::Time.Instant
 
-        public let modificationTime: ISO.`9945`.Kernel.Time
+        public let modificationTime: Time::Time.Instant
 
-        public let changeTime: ISO.`9945`.Kernel.Time
+        public let changeTime: Time::Time.Instant
 
         @inlinable
         public init(
@@ -34,9 +34,9 @@ extension ISO.`9945`.Kernel.File {
             inode: ISO.`9945`.Kernel.Inode,
             device: ISO.`9945`.Kernel.Device,
             linkCount: ISO.`9945`.Kernel.Link.Count,
-            accessTime: ISO.`9945`.Kernel.Time,
-            modificationTime: ISO.`9945`.Kernel.Time,
-            changeTime: ISO.`9945`.Kernel.Time
+            accessTime: Time::Time.Instant,
+            modificationTime: Time::Time.Instant,
+            changeTime: Time::Time.Instant
         ) {
             self.size = size
             self.type = type

@@ -1,3 +1,6 @@
+import ISO_9945_Kernel
+import Path
+
 #if canImport(Darwin)
     import Darwin
 #elseif canImport(Glibc)
@@ -5,6 +8,12 @@
 #endif
 
 enum TestExecutable {
+
+    /// Why a test-support executable did not start.
+    enum Failure: Swift::Error {
+        case notFound(NotFound)
+        case spawn(Path.String.Error<ISO.`9945`.Kernel.Process.Error>)
+    }
 
     struct NotFound: Swift::Error, CustomStringConvertible {
         let name: Swift::String
@@ -70,7 +79,7 @@ enum TestExecutable {
             return unsafe Swift::String(cString: name)
         #elseif canImport(Glibc)
             var buffer = [CChar](repeating: 0, count: 4096)
-            let written = unsafe readlink("/proc/self/exe", &buffer, buffer.count - 1)
+            let written = unsafe readlink("/proc/self/exe", &buffer, buffer.endIndex - 1)
             guard written > 0 else { return nil }
             buffer[written] = 0
             return Self.string(fromNulTerminated: buffer)
@@ -81,7 +90,7 @@ enum TestExecutable {
 
     private static func string(fromNulTerminated buffer: [CChar]) -> Swift::String {
         buffer.withUnsafeBufferPointer { pointer in
-            guard let base = unsafe pointer.baseAddress else {
+            guard let base = pointer.baseAddress else {
                 preconditionFailure("A NUL-terminated buffer is non-empty")
             }
             return unsafe Swift::String(cString: base)

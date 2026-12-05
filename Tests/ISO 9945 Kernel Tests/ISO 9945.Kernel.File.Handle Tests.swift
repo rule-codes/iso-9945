@@ -18,8 +18,11 @@ extension `ISO.9945.Kernel.File.Handle Tests` {
 }
 
 private func cleanup(path: Swift::String) {
-    try? Path.scope(path) { p in
-        try ISO.`9945`.Kernel.File.Delete.delete(p)
+    do {
+        try Path.scope(path) { p in
+            try ISO.`9945`.Kernel.File.Delete.delete(p)
+        }
+    } catch {
     }
 }
 

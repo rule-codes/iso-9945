@@ -1,6 +1,12 @@
-public enum Syscall {}
+extension ISO.`9945`.Kernel {
 
-extension Syscall {
+    public enum Syscall {}
+}
+
+@available(*, deprecated, message: "Use ISO.`9945`.Kernel.Syscall.")
+public typealias Syscall = ISO.`9945`.Kernel.Syscall
+
+extension ISO.`9945`.Kernel.Syscall {
 
     @discardableResult
     @inlinable

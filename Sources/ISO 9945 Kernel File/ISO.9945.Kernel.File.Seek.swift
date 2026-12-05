@@ -20,9 +20,9 @@ extension ISO.`9945`.Kernel.File.Seek {
         #if canImport(Darwin)
             let result = Darwin.lseek(fd, offset, whence.rawValue)
         #elseif canImport(Musl)
-            let result = unsafe Musl.lseek(fd, off_t(offset), whence.rawValue)
+            let result = Musl.lseek(fd, off_t(offset), whence.rawValue)
         #elseif canImport(Glibc)
-            let result = unsafe Glibc.lseek(fd, off_t(offset), whence.rawValue)
+            let result = Glibc.lseek(fd, off_t(offset), whence.rawValue)
         #endif
 
         guard result >= 0 else {
@@ -62,10 +62,6 @@ extension ISO.`9945`.Kernel.File.Seek.Whence {
     public static let current = Self(rawValue: SEEK_CUR)
 
     public static let end = Self(rawValue: SEEK_END)
-}
-
-extension ISO.`9945`.Kernel.File.Seek {
-    public typealias Error = ISO.`9945`.Kernel.File.Seek.Error
 }
 
 extension ISO.`9945`.Kernel.File.Seek.Error {

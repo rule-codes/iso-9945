@@ -63,7 +63,7 @@ extension ISO.`9945`.Kernel.Socket.Connect {
             return unsafe platformConnect(
                 fd,
                 sockaddrPtr,
-                socklen_t(length.underlying.rawValue)
+                socklen_t(length)
             )
         }
 

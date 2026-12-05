@@ -176,7 +176,7 @@
 
             _ = try ISO.`9945`.Kernel.Process.Wait.wait(.process(child))
 
-            do {
+            do throws(ISO.`9945`.Kernel.Process.Error) {
                 _ = try ISO.`9945`.Kernel.Process.Wait.wait(.process(child))
                 Issue.record("Expected ECHILD error")
             } catch {

@@ -517,9 +517,6 @@ let package = Package(
                     name: "Cardinal",
                     package: "cardinal"
                 ),
-                .product(name: "Path", package: "path"),
-                .product(name: "Error", package: "error"),
-                .product(name: "String", package: "string"),
             ],
             path: "Tests/Support",
             exclude: ["Lock Helper", "POSIX Helper"]
@@ -555,5 +552,6 @@ for target in package.targets where ![.system, .binary, .plugin, .macro].contain
             .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
             .enableUpcomingFeature("InferIsolatedConformances"),
             .enableExperimentalFeature("Lifetimes"),
+            .treatAllWarnings(as: .error),
         ]
 }

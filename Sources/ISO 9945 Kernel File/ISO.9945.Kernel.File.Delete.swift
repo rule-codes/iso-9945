@@ -23,12 +23,12 @@ extension ISO.`9945`.Kernel.File.Delete {
         #if canImport(Darwin)
             let result = unsafe Darwin.unlink(cPath)
         #elseif canImport(Musl)
-            let result = Musl.unlink(cPath)
+            let result = unsafe Musl.unlink(cPath)
         #elseif canImport(Glibc)
-            let result = Glibc.unlink(cPath)
+            let result = unsafe Glibc.unlink(cPath)
         #endif
 
-        try Syscall.require(result, .equals(0), orThrow: Error.current())
+        try ISO.`9945`.Kernel.Syscall.require(result, .equals(0), orThrow: Error.current())
     }
 }
 
@@ -50,7 +50,7 @@ extension ISO.`9945`.Kernel.File.Delete {
             let result = unsafe Glibc.unlinkat(fd, cPath, flags)
         #endif
 
-        try Syscall.require(result, .equals(0), orThrow: Error.current())
+        try ISO.`9945`.Kernel.Syscall.require(result, .equals(0), orThrow: Error.current())
     }
 }
 
@@ -64,10 +64,6 @@ extension ISO.`9945`.Kernel.File.Delete {
     ) throws(Error) {
         try unsafe delete(fd: descriptor._rawValue, path: path, flags: flags)
     }
-}
-
-extension ISO.`9945`.Kernel.File.Delete {
-    public typealias Error = ISO.`9945`.Kernel.File.Delete.Error
 }
 
 extension ISO.`9945`.Kernel.File.Delete.Error {

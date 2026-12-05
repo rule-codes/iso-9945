@@ -66,12 +66,12 @@ extension ISO.`9945`.Kernel.Process.Spawn {
         argv: UnsafePointer<UnsafePointer<CChar>?>,
         envp: UnsafePointer<UnsafePointer<CChar>?>,
         actions: borrowing Actions,
-        isolated: Bool = false
+        isolation: Isolation = .inherited
     ) throws(ISO.`9945`.Kernel.Process.Error) -> ISO.`9945`.Kernel.Process.ID {
         var pid: pid_t = 0
 
         let rc =
-            isolated
+            isolation == .isolated
             ? unsafe swift_posix_spawn_isolated(&pid, path, actions._handle, argv, envp)
             : unsafe swift_posix_spawn(&pid, path, actions._handle, nil, argv, envp)
 
@@ -88,7 +88,7 @@ extension ISO.`9945`.Kernel.Process.Spawn {
         argv: UnsafePointer<UnsafePointer<Path.Char>?>,
         envp: UnsafePointer<UnsafePointer<Path.Char>?>,
         actions: borrowing Actions,
-        isolated: Bool = false
+        isolation: Isolation = .inherited
     ) throws(ISO.`9945`.Kernel.Process.Error) -> ISO.`9945`.Kernel.Process.ID {
         let pathCChar = unsafe UnsafePointer<CChar>(path)
         let argvCChar = unsafe UnsafeRawPointer(argv).assumingMemoryBound(
@@ -103,7 +103,47 @@ extension ISO.`9945`.Kernel.Process.Spawn {
             argv: argvCChar,
             envp: envpCChar,
             actions: actions,
-            isolated: isolated
+            isolation: isolation
+        )
+    }
+}
+
+extension ISO.`9945`.Kernel.Process.Spawn {
+
+    @unsafe
+    @_spi(Syscall)
+    @available(*, deprecated, message: "rewrite: spawn(path: $0, argv: $1, envp: $2, actions: $3, isolation: $4 ? .isolated : .inherited)")
+    public static func spawn(
+        path: UnsafePointer<CChar>,
+        argv: UnsafePointer<UnsafePointer<CChar>?>,
+        envp: UnsafePointer<UnsafePointer<CChar>?>,
+        actions: borrowing Actions,
+        isolated: Bool
+    ) throws(ISO.`9945`.Kernel.Process.Error) -> ISO.`9945`.Kernel.Process.ID {
+        try unsafe spawn(
+            path: path,
+            argv: argv,
+            envp: envp,
+            actions: actions,
+            isolation: isolated ? .isolated : .inherited
+        )
+    }
+
+    @unsafe
+    @available(*, deprecated, message: "rewrite: spawn(path: $0, argv: $1, envp: $2, actions: $3, isolation: $4 ? .isolated : .inherited)")
+    public static func spawn(
+        path: UnsafePointer<Path.Char>,
+        argv: UnsafePointer<UnsafePointer<Path.Char>?>,
+        envp: UnsafePointer<UnsafePointer<Path.Char>?>,
+        actions: borrowing Actions,
+        isolated: Bool
+    ) throws(ISO.`9945`.Kernel.Process.Error) -> ISO.`9945`.Kernel.Process.ID {
+        try unsafe spawn(
+            path: path,
+            argv: argv,
+            envp: envp,
+            actions: actions,
+            isolation: isolated ? .isolated : .inherited
         )
     }
 }

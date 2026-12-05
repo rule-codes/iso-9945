@@ -69,7 +69,7 @@
                 }
             }
 
-            do {
+            do throws(Path.String.Error<ISO.`9945`.Kernel.Process.Error>) {
                 _ = try doSpawn()
                 Issue.record("Expected spawn to throw for invalid path")
             } catch {

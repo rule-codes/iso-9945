@@ -22,20 +22,20 @@ extension ISO.`9945`.Kernel.File.Control {
                 throw Error.current()
             }
         #elseif canImport(Musl)
-            let flags = unsafe Musl.fcntl(fd, F_GETFL)
+            let flags = Musl.fcntl(fd, F_GETFL)
             guard flags >= 0 else {
                 throw Error.current()
             }
-            let result = unsafe Musl.fcntl(fd, F_SETFL, flags | O_NONBLOCK)
+            let result = Musl.fcntl(fd, F_SETFL, flags | O_NONBLOCK)
             guard result >= 0 else {
                 throw Error.current()
             }
         #elseif canImport(Glibc)
-            let flags = unsafe Glibc.fcntl(fd, F_GETFL)
+            let flags = Glibc.fcntl(fd, F_GETFL)
             guard flags >= 0 else {
                 throw Error.current()
             }
-            let result = unsafe Glibc.fcntl(fd, F_SETFL, flags | O_NONBLOCK)
+            let result = Glibc.fcntl(fd, F_SETFL, flags | O_NONBLOCK)
             guard result >= 0 else {
                 throw Error.current()
             }
@@ -58,20 +58,20 @@ extension ISO.`9945`.Kernel.File.Control {
                 throw Error.current()
             }
         #elseif canImport(Musl)
-            let flags = unsafe Musl.fcntl(fd, F_GETFL)
+            let flags = Musl.fcntl(fd, F_GETFL)
             guard flags >= 0 else {
                 throw Error.current()
             }
-            let result = unsafe Musl.fcntl(fd, F_SETFL, flags & ~O_NONBLOCK)
+            let result = Musl.fcntl(fd, F_SETFL, flags & ~O_NONBLOCK)
             guard result >= 0 else {
                 throw Error.current()
             }
         #elseif canImport(Glibc)
-            let flags = unsafe Glibc.fcntl(fd, F_GETFL)
+            let flags = Glibc.fcntl(fd, F_GETFL)
             guard flags >= 0 else {
                 throw Error.current()
             }
-            let result = unsafe Glibc.fcntl(fd, F_SETFL, flags & ~O_NONBLOCK)
+            let result = Glibc.fcntl(fd, F_SETFL, flags & ~O_NONBLOCK)
             guard result >= 0 else {
                 throw Error.current()
             }

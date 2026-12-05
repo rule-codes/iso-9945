@@ -53,7 +53,7 @@ extension `Memory.Map.Anonymous Tests`.Test.Unit {
         let pageSize = Memory.Address.Count(Memory.Page.size.underlying.rawValue)
         let region = try Memory.Map.Anonymous.map(
             length: pageSize,
-            shared: true
+            sharing: .shared
         )
         defer { try? Memory.Map.unmap(region) }
 

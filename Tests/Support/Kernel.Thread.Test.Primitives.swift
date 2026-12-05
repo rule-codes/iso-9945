@@ -2,7 +2,7 @@ import Error
 import ISO_9945_Kernel
 import Path
 
-public final class LockedBox<T>: @unchecked Sendable {
+public final class LockedBox<T> {
     private var value: T
     private let lock: ISO.`9945`.Kernel.Thread.Mutex
 
@@ -11,22 +11,30 @@ public final class LockedBox<T>: @unchecked Sendable {
         self.lock = .init()
     }
 
-    public func withLock<R>(_ body: (inout T) throws -> R) rethrows -> R {
+    public func withLock<R, E: Swift::Error>(_ body: (inout T) throws(E) -> R) throws(E) -> R {
         lock.lock()
         defer { lock.unlock() }
         return try body(&value)
     }
 }
 
+extension LockedBox: @unchecked Sendable where T: Sendable {}
+
 public final class Gate: @unchecked Sendable {
     private let mutex: ISO.`9945`.Kernel.Thread.Mutex
     private let condition: ISO.`9945`.Kernel.Thread.Condition
     private var isOpen: Bool
 
-    public init(open: Bool = false) {
+    public init() {
         self.mutex = .init()
         self.condition = .init()
-        self.isOpen = open
+        self.isOpen = false
+    }
+
+    @available(*, deprecated, message: "Write Gate(), then call open() if the gate starts open.")
+    public convenience init(open: Bool) {
+        self.init()
+        if open { self.open() }
     }
 
     public func open() {

@@ -33,9 +33,9 @@ extension ISO.`9945`.Kernel.Link {
         #if canImport(Darwin)
             let result = unsafe Darwin.link(cExistingPath, cLinkPath)
         #elseif canImport(Musl)
-            let result = Musl.link(cExistingPath, cLinkPath)
+            let result = unsafe Musl.link(cExistingPath, cLinkPath)
         #elseif canImport(Glibc)
-            let result = Glibc.link(cExistingPath, cLinkPath)
+            let result = unsafe Glibc.link(cExistingPath, cLinkPath)
         #endif
 
         guard result == 0 else {
@@ -89,10 +89,6 @@ extension ISO.`9945`.Kernel.Link {
             flags: flags
         )
     }
-}
-
-extension ISO.`9945`.Kernel.Link {
-    public typealias Error = ISO.`9945`.Kernel.Link.Error
 }
 
 extension ISO.`9945`.Kernel.Link.Error {

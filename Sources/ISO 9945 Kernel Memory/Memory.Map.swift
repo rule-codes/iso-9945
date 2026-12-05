@@ -19,9 +19,7 @@ extension Memory.Map {
         fd: Int32 = -1,
         offset: ISO.`9945`.Kernel.File.Offset = .zero
     ) throws(Error) -> Memory.Address {
-        guard length.underlying.rawValue > 0,
-            let byteCount = Int(exactly: length.underlying.rawValue)
-        else {
+        guard let byteCount = Int(exactly: length), byteCount > 0 else {
             throw .invalid(.length)
         }
 
@@ -66,9 +64,7 @@ extension Memory.Map {
         addr: Memory.Address,
         length: Memory.Address.Count
     ) throws(Error) {
-        guard length.underlying.rawValue > 0,
-            let byteCount = Int(exactly: length.underlying.rawValue)
-        else {
+        guard let byteCount = Int(exactly: length), byteCount > 0 else {
             throw .invalid(.length)
         }
         guard unsafe munmap(UnsafeMutableRawPointer(addr), byteCount) == 0 else {
@@ -85,9 +81,7 @@ extension Memory.Map {
         length: Memory.Address.Count,
         flags: Sync.Options = .sync
     ) throws(Error) {
-        guard length.underlying.rawValue > 0,
-            let byteCount = Int(exactly: length.underlying.rawValue)
-        else {
+        guard let byteCount = Int(exactly: length), byteCount > 0 else {
             throw .invalid(.length)
         }
         guard unsafe msync(UnsafeMutableRawPointer(addr), byteCount, flags.rawValue) == 0 else {
@@ -100,9 +94,7 @@ extension Memory.Map {
         length: Memory.Address.Count,
         protection: Protection
     ) throws(Error) {
-        guard length.underlying.rawValue > 0,
-            let byteCount = Int(exactly: length.underlying.rawValue)
-        else {
+        guard let byteCount = Int(exactly: length), byteCount > 0 else {
             throw .invalid(.length)
         }
         guard unsafe mprotect(UnsafeMutableRawPointer(addr), byteCount, protection.rawValue) == 0 else {
@@ -116,7 +108,7 @@ extension Memory.Map {
         advice: Advice
     ) {
 
-        guard let byteCount = Int(exactly: length.underlying.rawValue) else {
+        guard let byteCount = Int(exactly: length) else {
             return
         }
         unsafe _ = madvise(UnsafeMutableRawPointer(addr), byteCount, advice.rawValue)

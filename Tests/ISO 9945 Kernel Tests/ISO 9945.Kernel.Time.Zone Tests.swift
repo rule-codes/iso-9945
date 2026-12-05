@@ -33,7 +33,7 @@ extension `ISO 9945.Kernel.Time.Zone Tests`.`Kernel Time Zone Tests`.Unit {
     @Test
     func `POSIX.1-2024 localtime_r in a zone without an offset gives UTC`() {
         Self.with(zone: "UTC0") {
-            let zone = Time.Zone.Rule.local.offset(at: ISO.`9945`.Kernel.Time.realtime())
+            let zone = Time.Zone.Rule.local.offset(at: Time::Time.Instant.realtime())
             #expect(zone.isUTC)
         }
     }
@@ -41,7 +41,7 @@ extension `ISO 9945.Kernel.Time.Zone Tests`.`Kernel Time Zone Tests`.Unit {
     @Test
     func `POSIX.1-2024 localtime_r gives the offset east of UTC, the inverse of the TZ sign`() {
         Self.with(zone: "XXX-2") {
-            let zone = Time.Zone.Rule.local.offset(at: ISO.`9945`.Kernel.Time.realtime())
+            let zone = Time.Zone.Rule.local.offset(at: Time::Time.Instant.realtime())
             #expect(zone.hours == 2)
             #expect(zone.minutes == 0)
         }
@@ -50,7 +50,7 @@ extension `ISO 9945.Kernel.Time.Zone Tests`.`Kernel Time Zone Tests`.Unit {
     @Test
     func `POSIX.1-2024 localtime_r reads TZ again when it changes`() {
         Self.with(zone: "XXX+5:30") {
-            let zone = Time.Zone.Rule.local.offset(at: ISO.`9945`.Kernel.Time.realtime())
+            let zone = Time.Zone.Rule.local.offset(at: Time::Time.Instant.realtime())
             #expect(zone.hours == -5)
             #expect(zone.minutes == 30)
         }

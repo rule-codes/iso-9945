@@ -1,5 +1,5 @@
 #if Coder
-    public import Coder
+    internal import Coder
     public import ISO_9945
     public import ISO_9945_Utility
     import Parser
@@ -14,20 +14,23 @@
         {
 
             public init() {}
+        }
+    }
 
-            public borrowing func parse(
-                _ input: inout ArraySlice<Swift::String>
-            ) throws(ISO.`9945`.Utility.Operand.Coder.Error) -> ISO.`9945`.Utility.Operand {
-                guard let word = input.popFirst() else { throw .absent }
-                return .init(word)
-            }
+    extension ISO.`9945`.Utility.Operand.Coder {
 
-            public borrowing func serialize(
-                _ output: ISO.`9945`.Utility.Operand,
-                into buffer: inout [Swift::String]
-            ) throws(ISO.`9945`.Utility.Operand.Coder.Error) {
-                buffer.append(output.rawValue)
-            }
+        public borrowing func parse(
+            _ input: inout ArraySlice<Swift::String>
+        ) throws(ISO.`9945`.Utility.Operand.Coder.Error) -> ISO.`9945`.Utility.Operand {
+            guard let word = input.popFirst() else { throw .absent }
+            return .init(word)
+        }
+
+        public borrowing func serialize(
+            _ output: ISO.`9945`.Utility.Operand,
+            into buffer: inout [Swift::String]
+        ) throws(ISO.`9945`.Utility.Operand.Coder.Error) {
+            buffer.append(output.description)
         }
     }
 #endif

@@ -44,7 +44,7 @@ extension ISO.`9945`.Kernel.Socket.Address.Info {
         return unsafe lhs.address.withUnsafeBytes { left, leftCapacity in
             unsafe rhs.address.withUnsafeBytes { right, rightCapacity in
                 let count = Int(min(leftCapacity, rightCapacity))
-                let length = Int(lhs.length.underlying.rawValue)
+                let length = Int(clamping: lhs.length)
                 guard length <= count else { return false }
                 return unsafe UnsafeRawBufferPointer(start: left, count: length)
                     .elementsEqual(unsafe UnsafeRawBufferPointer(start: right, count: length))

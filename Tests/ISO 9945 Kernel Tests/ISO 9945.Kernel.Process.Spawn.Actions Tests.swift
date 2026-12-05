@@ -11,7 +11,7 @@
     @testable import ISO_9945_Kernel
 
     @Suite
-    struct ISO9945KernelProcessSpawnActionsTests {
+    struct `ISO.9945.Kernel.Process.Spawn.Actions Tests` {
 
         @Test
         func `Actions() succeeds and deinit cleans up`() throws {
@@ -154,7 +154,7 @@
         private func shellExitCode(
             _ script: Swift::String,
             actions: borrowing ISO.`9945`.Kernel.Process.Spawn.Actions,
-            isolated: Bool
+            isolation: ISO.`9945`.Kernel.Process.Spawn.Isolation
         ) throws -> Int32? {
             let argv: [Swift::String] = ["/bin/sh", "-c", script]
             let envp: [Swift::String] = []
@@ -168,7 +168,7 @@
                     argv: argvPtr,
                     envp: envpPtr,
                     actions: actions,
-                    isolated: isolated
+                    isolation: isolation
                 )
             }
             let result = try ISO.`9945`.Kernel.Process.Wait.wait(.process(pid))
@@ -181,26 +181,26 @@
             let script = "[ -e /dev/fd/\(pipe.read._raw) ]"
 
             let plain = try ISO.`9945`.Kernel.Process.Spawn.Actions()
-            #expect(try shellExitCode(script, actions: plain, isolated: false) == 0)
+            #expect(try shellExitCode(script, actions: plain, isolation: .inherited) == 0)
 
             var actions = try ISO.`9945`.Kernel.Process.Spawn.Actions()
             guard try actions.isolate() else { return }
-            #expect(try shellExitCode(script, actions: actions, isolated: true) == 1)
+            #expect(try shellExitCode(script, actions: actions, isolation: .isolated) == 1)
         }
 
         @Test
         func `an isolated spawn clears the signal mask`() throws {
             var blocked = sigset_t()
             var previous = sigset_t()
-            sigemptyset(&blocked)
-            sigaddset(&blocked, SIGUSR1)
-            pthread_sigmask(SIG_BLOCK, &blocked, &previous)
-            defer { pthread_sigmask(SIG_SETMASK, &previous, nil) }
+            unsafe sigemptyset(&blocked)
+            unsafe sigaddset(&blocked, SIGUSR1)
+            unsafe pthread_sigmask(SIG_BLOCK, &blocked, &previous)
+            defer { unsafe pthread_sigmask(SIG_SETMASK, &previous, nil) }
 
             let script = "kill -USR1 $$; exit 0"
             let actions = try ISO.`9945`.Kernel.Process.Spawn.Actions()
-            #expect(try shellExitCode(script, actions: actions, isolated: false) == 0)
-            #expect(try shellExitCode(script, actions: actions, isolated: true) == nil)
+            #expect(try shellExitCode(script, actions: actions, isolation: .inherited) == 0)
+            #expect(try shellExitCode(script, actions: actions, isolation: .isolated) == nil)
         }
     }
 

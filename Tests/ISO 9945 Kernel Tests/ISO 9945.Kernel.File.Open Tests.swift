@@ -162,8 +162,11 @@ extension `ISO.9945.Kernel.File.Open Tests`.Test.Unit {
         }
 
         var extra = Array("_extra".utf8)
-        _ = try? extra.withUnsafeMutableBytes { ptr in
-            try unsafe ISO.`9945`.Kernel.IO.Write.write(appendFd, from: UnsafeRawBufferPointer(ptr))
+        do {
+            _ = try extra.withUnsafeMutableBytes { ptr in
+                try unsafe ISO.`9945`.Kernel.IO.Write.write(appendFd, from: UnsafeRawBufferPointer(ptr))
+            }
+        } catch {
         }
 
         let readFd = try Path.scope(path) { p in

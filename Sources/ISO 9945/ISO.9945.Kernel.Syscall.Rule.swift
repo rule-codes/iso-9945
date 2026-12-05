@@ -1,4 +1,4 @@
-extension Syscall {
+extension ISO.`9945`.Kernel.Syscall {
 
     public struct Rule<T>: Sendable {
         @usableFromInline
@@ -11,12 +11,12 @@ extension Syscall {
     }
 }
 
-extension Syscall.Rule where T == Int {
+extension ISO.`9945`.Kernel.Syscall.Rule where T == Int {
 
     public static var nonNegative: Self { .init { $0 >= 0 } }
 }
 
-extension Syscall.Rule where T: Equatable & Sendable {
+extension ISO.`9945`.Kernel.Syscall.Rule where T: Equatable & Sendable {
 
     @inlinable
     public static func equals(_ expected: T) -> Self {
@@ -29,15 +29,15 @@ extension Syscall.Rule where T: Equatable & Sendable {
     }
 }
 
-extension Syscall.Rule where T == Bool {
+extension ISO.`9945`.Kernel.Syscall.Rule where T == Bool {
 
     public static var isTrue: Self { .init { $0 } }
 }
 
-extension Syscall.Rule {
+extension ISO.`9945`.Kernel.Syscall.Rule {
 
     @inlinable
-    public static func notNil<U>() -> Syscall.Rule<U?> {
+    public static func notNil<U>() -> ISO.`9945`.Kernel.Syscall.Rule<U?> {
         .init { $0 != nil }
     }
 }

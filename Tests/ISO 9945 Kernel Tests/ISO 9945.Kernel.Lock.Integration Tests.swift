@@ -22,19 +22,27 @@ private enum LockTestHelper {
     static func spawn(
         lockingFile filePath: Swift::String,
         forMilliseconds milliseconds: Int
-    ) throws -> ISO.`9945`.Kernel.Process.ID {
+    ) throws(TestExecutable.Failure) -> ISO.`9945`.Kernel.Process.ID {
         guard let helperPath = executablePath() else {
-            throw TestExecutable.NotFound(name: "iso-9945-lock-helper")
+            throw .notFound(TestExecutable.NotFound(name: "iso-9945-lock-helper"))
         }
         let allArgs = [helperPath, filePath, "\(milliseconds)"]
         let envp: [Swift::String] = []
 
-        return try unsafe Path.scope.array(allArgs, envp) { argvPtr, envpPtr in
-            try unsafe ISO.`9945`.Kernel.Process.Spawn.spawn(
-                path: argvPtr[0]!,
-                argv: argvPtr,
-                envp: envpPtr
-            )
+        do throws(Path.String.Error<ISO.`9945`.Kernel.Process.Error>) {
+            return try unsafe Path.scope.array(allArgs, envp) {
+                (
+                    argvPtr: UnsafePointer<UnsafePointer<Path.Char>?>,
+                    envpPtr: UnsafePointer<UnsafePointer<Path.Char>?>
+                ) throws(ISO.`9945`.Kernel.Process.Error) -> ISO.`9945`.Kernel.Process.ID in
+                try unsafe ISO.`9945`.Kernel.Process.Spawn.spawn(
+                    path: argvPtr[0]!,
+                    argv: argvPtr,
+                    envp: envpPtr
+                )
+            }
+        } catch {
+            throw .spawn(error)
         }
     }
 
@@ -52,7 +60,10 @@ private enum LockTestHelper {
                     kind: .exclusive
                 )
 
-                try? ISO.`9945`.Kernel.Lock.unlock(fd: fd._rawValue, range: .file)
+                do {
+                    try ISO.`9945`.Kernel.Lock.unlock(fd: fd._rawValue, range: .file)
+                } catch {
+                }
 
                 _ = ISO.`9945`.Kernel.Thread.sleep(.milliseconds(5))
             } catch {
@@ -64,23 +75,18 @@ private enum LockTestHelper {
     }
 }
 
-private func makeLockTestFile(prefix: Swift::String) throws -> Swift::String {
+private func makeLockTestFile(prefix: Swift::String) throws(Path.String.Error<ISO.`9945`.Kernel.File.Open.Error>) -> Swift::String {
     let path = KernelIOTest.makeTempPath(prefix: prefix)
-    do {
-
-        let fd = try KernelIOTest.open(at: path)
-
-        let data = [UInt8](repeating: 0x78, count: 1024)
-        _ = try data.withUnsafeBytes { buffer in
-            try unsafe ISO.`9945`.Kernel.IO.Write.write(fd, from: buffer)
-        }
-
-    }
+    let fd = try KernelIOTest.open(at: path)
+    KernelIOTest.write(Swift::String(repeating: "x", count: 1024), to: fd)
     return path
 }
 
-private func openLockTestFile(_ path: Swift::String) throws -> ISO.`9945`.Kernel.Descriptor {
-    try Path.scope(path) { p in
+private func openLockTestFile(
+    _ path: Swift::String
+) throws(Path.String.Error<ISO.`9945`.Kernel.File.Open.Error>) -> ISO.`9945`.Kernel.Descriptor {
+    try Path.scope(path) {
+        (p: borrowing Path.Borrowed) throws(ISO.`9945`.Kernel.File.Open.Error) -> ISO.`9945`.Kernel.Descriptor in
         try ISO.`9945`.Kernel.File.Open.open(
             path: p,
             mode: .readWrite,
@@ -186,7 +192,10 @@ extension `ISO 9945.Kernel.Lock.Integration Tests`.`POSIX Lock Integration` {
             )
         }
 
-        _ = try? ISO.`9945`.Kernel.Process.Wait.wait(.process(helper))
+        do {
+            _ = try ISO.`9945`.Kernel.Process.Wait.wait(.process(helper))
+        } catch {
+        }
     }
 }
 

@@ -4,7 +4,7 @@ extension ISO.`9945`.Kernel.File.Handle {
 
     public borrowing func write(
         from buffer: UnsafeRawBufferPointer
-    ) throws(Either<ISO.`9945`.Kernel.File.Handle.Error, Interrupt>) -> Int {
+    ) throws(Either<ISO.`9945`.Kernel.File.Handle.Error, ISO.`9945`.Kernel.Interrupt>) -> Int {
         do throws(ISO.`9945`.Kernel.IO.Write.Error) {
             return try unsafe ISO.`9945`.Kernel.IO.Write.write(descriptor, from: buffer)
         } catch {
@@ -18,7 +18,7 @@ extension ISO.`9945`.Kernel.File.Handle {
     public borrowing func pwrite(
         from buffer: UnsafeRawBufferPointer,
         at offset: ISO.`9945`.Kernel.File.Offset
-    ) throws(Either<ISO.`9945`.Kernel.File.Handle.Error, Interrupt>) -> Int {
+    ) throws(Either<ISO.`9945`.Kernel.File.Handle.Error, ISO.`9945`.Kernel.Interrupt>) -> Int {
         do throws(ISO.`9945`.Kernel.IO.Write.Error) {
             return try unsafe ISO.`9945`.Kernel.IO.Write.pwrite(descriptor, from: buffer, at: offset)
         } catch {
@@ -34,7 +34,7 @@ extension ISO.`9945`.Kernel.File.Handle {
 
     public borrowing func write(
         from span: Swift::Span<Byte>
-    ) throws(Either<ISO.`9945`.Kernel.File.Handle.Error, Interrupt>) -> Int {
+    ) throws(Either<ISO.`9945`.Kernel.File.Handle.Error, ISO.`9945`.Kernel.Interrupt>) -> Int {
         do throws(ISO.`9945`.Kernel.IO.Write.Error) {
             return try ISO.`9945`.Kernel.IO.Write.write(descriptor, from: span)
         } catch {
@@ -48,7 +48,7 @@ extension ISO.`9945`.Kernel.File.Handle {
     public borrowing func pwrite(
         from span: Swift::Span<Byte>,
         at offset: ISO.`9945`.Kernel.File.Offset
-    ) throws(Either<ISO.`9945`.Kernel.File.Handle.Error, Interrupt>) -> Int {
+    ) throws(Either<ISO.`9945`.Kernel.File.Handle.Error, ISO.`9945`.Kernel.Interrupt>) -> Int {
         do throws(ISO.`9945`.Kernel.IO.Write.Error) {
             return try ISO.`9945`.Kernel.IO.Write.pwrite(descriptor, from: span, at: offset)
         } catch {

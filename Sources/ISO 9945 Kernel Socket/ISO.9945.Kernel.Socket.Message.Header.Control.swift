@@ -3,6 +3,7 @@ extension ISO.`9945`.Kernel.Socket.Message.Header {
     @safe
     public struct Control {
 
+        @unsafe
         public var pointer: UnsafeMutableRawBufferPointer?
 
         @unsafe

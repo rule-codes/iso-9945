@@ -26,7 +26,7 @@ extension ISO.`9945`.Kernel.Socket.Accept {
 
     internal static func accept(fd: Int32) throws(ISO.`9945`.Kernel.Socket.Error) -> Result {
         var storage = ISO.`9945`.Kernel.Socket.Address.Storage()
-        var addrLen = socklen_t(ISO.`9945`.Kernel.Socket.Address.Storage.size.underlying.rawValue)
+        var addrLen = socklen_t(ISO.`9945`.Kernel.Socket.Address.Storage.size)
 
         let acceptedFd = unsafe storage.withUnsafeMutableBytes { ptr, _ in
             let sockaddrPtr = unsafe ptr.assumingMemoryBound(to: sockaddr.self)
@@ -40,7 +40,7 @@ extension ISO.`9945`.Kernel.Socket.Accept {
         return Result(
             descriptor: ISO.`9945`.Kernel.Descriptor(_raw: acceptedFd),
             address: storage,
-            length: ISO.`9945`.Kernel.Socket.Address.Length(addrLen)
+            length: ISO.`9945`.Kernel.Socket.Address.Length(UInt(addrLen))
         )
     }
 }

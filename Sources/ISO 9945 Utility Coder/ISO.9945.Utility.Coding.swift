@@ -2,8 +2,8 @@
     public import Coder
     public import ISO_9945
     public import ISO_9945_Utility
-    public import Parser
-    public import Serializer
+    internal import Parser
+    internal import Serializer
 
     extension ISO.`9945`.Utility {
 

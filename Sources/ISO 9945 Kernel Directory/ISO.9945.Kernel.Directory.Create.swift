@@ -33,9 +33,9 @@ extension ISO.`9945`.Kernel.Directory.Create {
         #if canImport(Darwin)
             let result = unsafe Darwin.mkdir(cPath, mode_t(permissions.rawValue))
         #elseif canImport(Musl)
-            let result = Musl.mkdir(cPath, mode_t(permissions.rawValue))
+            let result = unsafe Musl.mkdir(cPath, mode_t(permissions.rawValue))
         #elseif canImport(Glibc)
-            let result = Glibc.mkdir(cPath, mode_t(permissions.rawValue))
+            let result = unsafe Glibc.mkdir(cPath, mode_t(permissions.rawValue))
         #endif
 
         guard result == 0 else {
@@ -56,9 +56,9 @@ extension ISO.`9945`.Kernel.Directory.Create {
         #if canImport(Darwin)
             return unsafe Darwin.mkdirat(descriptor, cPath, mode_t(permissions.rawValue))
         #elseif canImport(Musl)
-            return Musl.mkdirat(descriptor, cPath, mode_t(permissions.rawValue))
+            return unsafe Musl.mkdirat(descriptor, cPath, mode_t(permissions.rawValue))
         #elseif canImport(Glibc)
-            return Glibc.mkdirat(descriptor, cPath, mode_t(permissions.rawValue))
+            return unsafe Glibc.mkdirat(descriptor, cPath, mode_t(permissions.rawValue))
         #else
             #error(
                 "ISO.9945.Kernel.Directory.Create.mkdirat: unsupported platform (no Darwin, Glibc, or Musl)"
@@ -81,10 +81,6 @@ extension ISO.`9945`.Kernel.Directory.Create {
             }
         }
     }
-}
-
-extension ISO.`9945`.Kernel.Directory.Create {
-    public typealias Error = ISO.`9945`.Kernel.Directory.Create.Error
 }
 
 extension ISO.`9945`.Kernel.Directory.Create.Error {

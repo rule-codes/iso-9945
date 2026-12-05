@@ -46,10 +46,10 @@ extension ISO.`9945`.Filename {
     @inlinable
     public init(_ string: Swift::String) throws(Error) {
         guard !string.isEmpty else { throw .empty }
-        for scalar in string.unicodeScalars {
-            if scalar.value == 0 { throw .containsInteriorNUL }
-            if scalar == "/" { throw .containsPathSeparator }
-            if scalar.value < 0x20 || scalar.value == 0x7F { throw .containsControlCharacters }
+        for byte in string.utf8 {
+            if byte == 0 { throw .containsInteriorNUL }
+            if byte == UInt8(ascii: "/") { throw .containsPathSeparator }
+            if byte < 0x20 || byte == 0x7F { throw .containsControlCharacters }
         }
         do throws(Path.Error) {
             self.init(_units: try Path.Small<256>(validating: string))
@@ -123,18 +123,6 @@ extension ISO.`9945`.Filename: CustomStringConvertible, CustomDebugStringConvert
     public var description: Swift::String { string }
 
     public var debugDescription: Swift::String { "ISO.`9945`.Filename(\"\(string)\")" }
-}
-
-extension ISO.`9945`.Filename: ExpressibleByStringLiteral {
-
-    @inlinable
-    public init(stringLiteral value: Swift::String) {
-        do {
-            try self.init(value)
-        } catch {
-            fatalError("Invalid path component literal: \(value) (\(error))")
-        }
-    }
 }
 
 extension ISO.`9945`.Filename: Binary.Serializable {

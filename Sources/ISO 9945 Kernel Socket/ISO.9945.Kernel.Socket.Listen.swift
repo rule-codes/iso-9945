@@ -47,9 +47,9 @@ private func platformListen(_ fd: Int32, _ backlog: Int32) -> Int32 {
     #if canImport(Darwin)
         Darwin.listen(fd, backlog)
     #elseif canImport(Glibc)
-        unsafe Glibc.listen(fd, backlog)
+        Glibc.listen(fd, backlog)
     #elseif canImport(Musl)
-        unsafe Musl.listen(fd, backlog)
+        Musl.listen(fd, backlog)
     #elseif canImport(Android)
         unsafe Android.listen(fd, backlog)
     #else

@@ -9,8 +9,11 @@ public enum KernelIOTest {
         KernelIOTest.Temporary.filePath(prefix: prefix)
     }
 
-    public static func open(at path: Swift::String) throws -> ISO.`9945`.Kernel.Descriptor {
-        try Path.scope(path) { p in
+    public static func open(
+        at path: Swift::String
+    ) throws(Path.String.Error<ISO.`9945`.Kernel.File.Open.Error>) -> ISO.`9945`.Kernel.Descriptor {
+        try Path.scope(path) {
+            (p: borrowing Path.Borrowed) throws(ISO.`9945`.Kernel.File.Open.Error) -> ISO.`9945`.Kernel.Descriptor in
             try ISO.`9945`.Kernel.File.Open.open(
                 path: p,
                 mode: .readWrite,
@@ -25,14 +28,20 @@ public enum KernelIOTest {
         to fd: borrowing ISO.`9945`.Kernel.Descriptor
     ) {
         var bytes = Array(content.utf8)
-        _ = try? bytes.withUnsafeMutableBytes { ptr in
-            try unsafe ISO.`9945`.Kernel.IO.Write.write(fd, from: UnsafeRawBufferPointer(ptr))
+        do {
+            _ = try bytes.withUnsafeMutableBytes { ptr in
+                try unsafe ISO.`9945`.Kernel.IO.Write.write(fd, from: UnsafeRawBufferPointer(ptr))
+            }
+        } catch {
         }
     }
 
     public static func cleanup(path: Swift::String) {
-        try? Path.scope(path) { p in
-            try ISO.`9945`.Kernel.File.Delete.delete(p)
+        do {
+            try Path.scope(path) { p in
+                try ISO.`9945`.Kernel.File.Delete.delete(p)
+            }
+        } catch {
         }
     }
 }

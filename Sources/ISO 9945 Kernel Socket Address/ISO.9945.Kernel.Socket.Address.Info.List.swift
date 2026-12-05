@@ -81,7 +81,7 @@ extension ISO.`9945`.Kernel.Socket.Address.Info.List {
                     kind: ISO.`9945`.Kernel.Socket.Kind(rawValue: value.ai_socktype),
                     protocol: value.ai_protocol,
                     address: Self.address(of: value),
-                    length: ISO.`9945`.Kernel.Socket.Address.Length(UInt32(value.ai_addrlen)),
+                    length: ISO.`9945`.Kernel.Socket.Address.Length(UInt(value.ai_addrlen)),
                     canonical: value.ai_canonname.map { unsafe String(cString: $0) }
                 )
             )

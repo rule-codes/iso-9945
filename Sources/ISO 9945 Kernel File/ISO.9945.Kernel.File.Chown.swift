@@ -30,9 +30,9 @@ extension ISO.`9945`.Kernel.File.Chown {
         #if canImport(Darwin)
             let result = unsafe Darwin.chown(cPath, uid.underlying, gid.underlying)
         #elseif canImport(Musl)
-            let result = Musl.chown(cPath, uid.underlying, gid.underlying)
+            let result = unsafe Musl.chown(cPath, uid.underlying, gid.underlying)
         #elseif canImport(Glibc)
-            let result = Glibc.chown(cPath, uid.underlying, gid.underlying)
+            let result = unsafe Glibc.chown(cPath, uid.underlying, gid.underlying)
         #endif
 
         guard result == 0 else {
@@ -60,9 +60,9 @@ extension ISO.`9945`.Kernel.File.Chown {
         #if canImport(Darwin)
             let result = unsafe Darwin.lchown(cPath, uid.underlying, gid.underlying)
         #elseif canImport(Musl)
-            let result = Musl.lchown(cPath, uid.underlying, gid.underlying)
+            let result = unsafe Musl.lchown(cPath, uid.underlying, gid.underlying)
         #elseif canImport(Glibc)
-            let result = Glibc.lchown(cPath, uid.underlying, gid.underlying)
+            let result = unsafe Glibc.lchown(cPath, uid.underlying, gid.underlying)
         #endif
 
         guard result == 0 else {
@@ -82,9 +82,9 @@ extension ISO.`9945`.Kernel.File.Chown {
         #if canImport(Darwin)
             let result = Darwin.fchown(fd, uid.underlying, gid.underlying)
         #elseif canImport(Musl)
-            let result = unsafe Musl.fchown(fd, uid.underlying, gid.underlying)
+            let result = Musl.fchown(fd, uid.underlying, gid.underlying)
         #elseif canImport(Glibc)
-            let result = unsafe Glibc.fchown(fd, uid.underlying, gid.underlying)
+            let result = Glibc.fchown(fd, uid.underlying, gid.underlying)
         #endif
 
         guard result == 0 else {

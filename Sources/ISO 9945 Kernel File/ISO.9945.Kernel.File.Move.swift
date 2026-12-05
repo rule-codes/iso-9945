@@ -87,10 +87,6 @@ extension ISO.`9945`.Kernel.File.Move {
     }
 }
 
-extension ISO.`9945`.Kernel.File.Move {
-    public typealias Error = ISO.`9945`.Kernel.File.Move.Error
-}
-
 extension ISO.`9945`.Kernel.File.Move.Error {
 
     internal static func current() -> Self {

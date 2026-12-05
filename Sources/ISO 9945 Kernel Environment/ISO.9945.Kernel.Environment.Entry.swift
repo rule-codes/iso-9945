@@ -19,13 +19,29 @@ extension ISO.`9945`.Kernel.Environment {
         @unsafe
         public init(
             base: UnsafePointer<String.Char>,
-            separator: Int,
-            length: Int
+            separator: Cardinal,
+            length: Cardinal
         ) {
             unsafe (self._base = base)
-            self._separator = separator
-            self._length = length
+            self._separator = Int(bitPattern: separator)
+            self._length = Int(bitPattern: length)
         }
+    }
+}
+
+extension ISO.`9945`.Kernel.Environment.Entry {
+
+    @_spi(Syscall)
+    @inlinable
+    @_lifetime(borrow base)
+    @unsafe
+    @available(*, deprecated, message: "rewrite: Entry(base: $0, separator: Cardinal(UInt($1)), length: Cardinal(UInt($2)))")
+    public init(
+        base: UnsafePointer<String.Char>,
+        separator: Int,
+        length: Int
+    ) {
+        unsafe self.init(base: base, separator: Cardinal(UInt(separator)), length: Cardinal(UInt(length)))
     }
 }
 

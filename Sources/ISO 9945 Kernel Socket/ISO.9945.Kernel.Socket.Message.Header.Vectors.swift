@@ -5,6 +5,7 @@ extension ISO.`9945`.Kernel.Socket.Message.Header {
     @safe
     public struct Vectors {
 
+        @unsafe
         public var pointer: UnsafeMutablePointer<ISO.`9945`.Kernel.IO.Vector.Segment>?
 
         public var count: Int

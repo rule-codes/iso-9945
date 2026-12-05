@@ -11,25 +11,40 @@
 extension ISO.`9945`.Kernel.File.Times {
 
     public static func set(
-        access accessTime: ISO.`9945`.Kernel.Time,
-        modification modificationTime: ISO.`9945`.Kernel.Time,
+        access accessTime: Time::Time.Instant,
+        modification modificationTime: Time::Time.Instant,
         at path: borrowing Path.Borrowed,
-        followSymlinks: Bool = true
+        symbolicLink: ISO.`9945`.Kernel.Link.Symbolic.Following = .followed
     ) throws(Error) {
         try unsafe path.withUnsafePointer { cString throws(Error) in
             try unsafe _set(
                 access: accessTime,
                 modification: modificationTime,
                 path: cString,
-                followSymlinks: followSymlinks
+                followSymlinks: symbolicLink == .followed
             )
         }
     }
 
+    @available(*, deprecated, message: "rewrite: set(access: $0, modification: $1, at: $2, symbolicLink: $3 ? .followed : .unfollowed)")
+    public static func set(
+        access accessTime: Time::Time.Instant,
+        modification modificationTime: Time::Time.Instant,
+        at path: borrowing Path.Borrowed,
+        followSymlinks: Bool
+    ) throws(Error) {
+        try set(
+            access: accessTime,
+            modification: modificationTime,
+            at: path,
+            symbolicLink: followSymlinks ? .followed : .unfollowed
+        )
+    }
+
     @usableFromInline
     internal static func _set(
-        access accessTime: ISO.`9945`.Kernel.Time,
-        modification modificationTime: ISO.`9945`.Kernel.Time,
+        access accessTime: Time::Time.Instant,
+        modification modificationTime: Time::Time.Instant,
         path: UnsafePointer<Path.Char>,
         followSymlinks: Bool = true
     ) throws(Error) {
@@ -53,9 +68,9 @@ extension ISO.`9945`.Kernel.File.Times {
         #if canImport(Darwin)
             let result = unsafe Darwin.utimensat(AT_FDCWD, cPath, &times, flags)
         #elseif canImport(Musl)
-            let result = Musl.utimensat(AT_FDCWD, cPath, &times, flags)
+            let result = unsafe Musl.utimensat(AT_FDCWD, cPath, &times, flags)
         #elseif canImport(Glibc)
-            let result = Glibc.utimensat(AT_FDCWD, cPath, &times, flags)
+            let result = unsafe Glibc.utimensat(AT_FDCWD, cPath, &times, flags)
         #endif
 
         guard result == 0 else {
@@ -68,8 +83,8 @@ extension ISO.`9945`.Kernel.File.Times {
 
     @_spi(Syscall)
     public static func set(
-        access accessTime: ISO.`9945`.Kernel.Time,
-        modification modificationTime: ISO.`9945`.Kernel.Time,
+        access accessTime: Time::Time.Instant,
+        modification modificationTime: Time::Time.Instant,
         fd: Int32
     ) throws(Error) {
         guard let accessSeconds = time_t(exactly: accessTime.seconds),
@@ -103,8 +118,8 @@ extension ISO.`9945`.Kernel.File.Times {
 extension ISO.`9945`.Kernel.File.Times {
 
     public static func set(
-        access accessTime: ISO.`9945`.Kernel.Time,
-        modification modificationTime: ISO.`9945`.Kernel.Time,
+        access accessTime: Time::Time.Instant,
+        modification modificationTime: Time::Time.Instant,
         on descriptor: borrowing ISO.`9945`.Kernel.Descriptor
     ) throws(Error) {
         try set(

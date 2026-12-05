@@ -9,11 +9,17 @@
 extension ISO.`9945`.Kernel.Thread {
 
     @safe
+    // swift-linter:disable:next unchecked sendable without reason
+    // REASON: the only stored field is a pthread_mutex_t, which POSIX defines for use by several threads; it is read and written only through pthread_mutex_* calls, which synchronize, and only after init.
     public final class Mutex: @unchecked Sendable {
         private var mutex: pthread_mutex_t
 
         public init() {
-            self.mutex = pthread_mutex_t()
+            #if canImport(Darwin)
+                self.mutex = pthread_mutex_t()
+            #else
+                unsafe self.mutex = pthread_mutex_t()
+            #endif
             var attr = pthread_mutexattr_t()
             unsafe pthread_mutexattr_init(&attr)
             let result = unsafe pthread_mutex_init(&self.mutex, &attr)
@@ -58,6 +64,6 @@ extension ISO.`9945`.Kernel.Thread.Mutex {
 extension ISO.`9945`.Kernel.Thread.Mutex {
 
     func withUnsafeMutablePointer<T>(_ body: (UnsafeMutablePointer<pthread_mutex_t>) -> T) -> T {
-        Swift::withUnsafeMutablePointer(to: &mutex, body)
+        unsafe Swift::withUnsafeMutablePointer(to: &mutex, body)
     }
 }
