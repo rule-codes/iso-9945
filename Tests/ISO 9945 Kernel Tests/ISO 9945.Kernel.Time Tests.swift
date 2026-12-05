@@ -30,14 +30,14 @@ extension `ISO 9945.Kernel.Time Tests`.`Kernel Time Tests`.Unit {
         let before = Self.clockRealtimeSeconds()
         let instant = ISO.`9945`.Kernel.Time.realtime()
         let after = Self.clockRealtimeSeconds()
-        #expect(instant.secondsSinceUnixEpoch >= before)
-        #expect(instant.secondsSinceUnixEpoch <= after)
+        #expect(instant.seconds >= before)
+        #expect(instant.seconds <= after)
     }
 
     @Test
     func `POSIX.1-2024 CLOCK_REALTIME nanosecond fraction is within zero to one second`() {
         let instant = ISO.`9945`.Kernel.Time.realtime()
-        #expect(instant.nanosecondFraction >= 0)
-        #expect(instant.nanosecondFraction < 1_000_000_000)
+        #expect(instant.nanoseconds >= 0)
+        #expect(instant.nanoseconds < 1_000_000_000)
     }
 }

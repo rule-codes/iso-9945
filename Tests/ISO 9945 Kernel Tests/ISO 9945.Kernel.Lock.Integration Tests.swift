@@ -40,7 +40,7 @@ private enum LockTestHelper {
 
     static func waitForContention(
         on fd: borrowing ISO.`9945`.Kernel.Descriptor,
-        timeout: Duration = .milliseconds(2000)
+        timeout: Swift.Duration = .milliseconds(2000)
     ) -> Bool {
         let deadline = Clock.Continuous.Instant(offset: Clock.Continuous.now.offset + timeout)
         while Clock.Continuous.now < deadline {

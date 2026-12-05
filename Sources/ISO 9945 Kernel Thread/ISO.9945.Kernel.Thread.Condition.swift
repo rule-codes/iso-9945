@@ -37,7 +37,7 @@ extension ISO.`9945`.Kernel.Thread.Condition {
         }
     }
 
-    public func wait(mutex: ISO.`9945`.Kernel.Thread.Mutex, timeout: Duration) -> Bool {
+    public func wait(mutex: ISO.`9945`.Kernel.Thread.Mutex, timeout: Swift.Duration) -> Bool {
         unsafe mutex.withUnsafeMutablePointer { mutexPtr in
             let (seconds, attoseconds) = timeout.components
             var ts = timespec()

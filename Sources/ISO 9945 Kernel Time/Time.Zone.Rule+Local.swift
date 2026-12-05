@@ -15,7 +15,7 @@ extension Time.Zone.Rule {
     /// once.
     public static let local = Self { instant in
         tzset()
-        var seconds = time_t(instant.secondsSinceUnixEpoch)
+        var seconds = time_t(instant.seconds)
         #if canImport(Darwin)
             var broken = unsafe Darwin.tm()
         #elseif canImport(Musl)

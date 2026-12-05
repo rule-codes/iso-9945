@@ -18,7 +18,7 @@ extension ISO.`9945`.Kernel.Lock {
                 self = .bytes(start: offset, end: .max)
                 return
             }
-            let roundedEnd = ISO.`9945`.Kernel.File.Offset(granularity.underlying.alignUp(sum))
+            let roundedEnd = ISO.`9945`.Kernel.File.Offset(granularity.underlying.align(up: sum))
             self = .bytes(start: offset, end: roundedEnd)
         }
     }

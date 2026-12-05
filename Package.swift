@@ -514,7 +514,7 @@ let package = Package(
             dependencies: [
                 .target(name: "ISO 9945 Kernel"),
                 .product(
-                    name: "Cardinal Test Support",
+                    name: "Cardinal",
                     package: "cardinal"
                 ),
                 .product(name: "Path", package: "path"),

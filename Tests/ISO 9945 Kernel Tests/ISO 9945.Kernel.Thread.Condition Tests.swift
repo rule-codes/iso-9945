@@ -76,7 +76,7 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
         let clock = ContinuousClock()
 
         mutex.lock()
-        var elapsed = Duration.zero
+        var elapsed = Swift.Duration.zero
         for _ in 0..<10 {
             let start = clock.now
             let wasSignaled = condition.wait(mutex: mutex, timeout: .milliseconds(50))

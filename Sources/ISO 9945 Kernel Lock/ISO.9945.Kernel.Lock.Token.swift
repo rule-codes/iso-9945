@@ -83,8 +83,8 @@ extension ISO.`9945`.Kernel.Lock.Token {
         kind: ISO.`9945`.Kernel.Lock.Kind,
         deadline: Clock.Continuous.Instant
     ) throws(ISO.`9945`.Kernel.Lock.Error) {
-        var backoff: Duration = .milliseconds(1)
-        let maxBackoff: Duration = .milliseconds(100)
+        var backoff: Swift.Duration = .milliseconds(1)
+        let maxBackoff: Swift.Duration = .milliseconds(100)
 
         while true {
 
@@ -124,7 +124,7 @@ extension ISO.`9945`.Kernel.Lock.Token {
         }
     }
 
-    private static func sleep(_ duration: Duration) {
+    private static func sleep(_ duration: Swift.Duration) {
         let (seconds, attoseconds) = duration.components
         let nanoseconds = UInt64(seconds) * 1_000_000_000 + UInt64(attoseconds) / 1_000_000_000
 

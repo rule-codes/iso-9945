@@ -33,8 +33,8 @@ extension ISO.`9945`.Kernel.File.Times {
         path: UnsafePointer<Path.Char>,
         followSymlinks: Bool = true
     ) throws(Error) {
-        guard let accessSeconds = time_t(exactly: accessTime.secondsSinceUnixEpoch),
-            let modificationSeconds = time_t(exactly: modificationTime.secondsSinceUnixEpoch)
+        guard let accessSeconds = time_t(exactly: accessTime.seconds),
+            let modificationSeconds = time_t(exactly: modificationTime.seconds)
         else {
             throw Error.unrepresentable
         }
@@ -43,10 +43,10 @@ extension ISO.`9945`.Kernel.File.Times {
         var times = [timespec](repeating: timespec(), count: 2)
 
         times[0].tv_sec = accessSeconds
-        times[0].tv_nsec = Int(accessTime.nanosecondFraction)
+        times[0].tv_nsec = Int(accessTime.nanoseconds)
 
         times[1].tv_sec = modificationSeconds
-        times[1].tv_nsec = Int(modificationTime.nanosecondFraction)
+        times[1].tv_nsec = Int(modificationTime.nanoseconds)
 
         let flags: Int32 = followSymlinks ? 0 : AT_SYMLINK_NOFOLLOW
 
@@ -72,8 +72,8 @@ extension ISO.`9945`.Kernel.File.Times {
         modification modificationTime: ISO.`9945`.Kernel.Time,
         fd: Int32
     ) throws(Error) {
-        guard let accessSeconds = time_t(exactly: accessTime.secondsSinceUnixEpoch),
-            let modificationSeconds = time_t(exactly: modificationTime.secondsSinceUnixEpoch)
+        guard let accessSeconds = time_t(exactly: accessTime.seconds),
+            let modificationSeconds = time_t(exactly: modificationTime.seconds)
         else {
             throw Error.unrepresentable
         }
@@ -81,10 +81,10 @@ extension ISO.`9945`.Kernel.File.Times {
         var times = [timespec](repeating: timespec(), count: 2)
 
         times[0].tv_sec = accessSeconds
-        times[0].tv_nsec = Int(accessTime.nanosecondFraction)
+        times[0].tv_nsec = Int(accessTime.nanoseconds)
 
         times[1].tv_sec = modificationSeconds
-        times[1].tv_nsec = Int(modificationTime.nanosecondFraction)
+        times[1].tv_nsec = Int(modificationTime.nanoseconds)
 
         #if canImport(Darwin)
             let result = unsafe Darwin.futimens(fd, &times)

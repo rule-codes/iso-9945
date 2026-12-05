@@ -58,7 +58,7 @@
         /// limit passes with nothing to report.
         static func wait(
             _ child: ISO.`9945`.Kernel.Process.ID,
-            within limit: Duration = .seconds(10),
+            within limit: Swift.Duration = .seconds(10),
             options: ISO.`9945`.Kernel.Process.Wait.Options = []
         ) throws(ISO.`9945`.Kernel.Process.Error) -> ISO.`9945`.Kernel.Process.Wait.Result? {
             let clock = ContinuousClock()
