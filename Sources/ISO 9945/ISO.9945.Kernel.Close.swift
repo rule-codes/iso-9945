@@ -27,7 +27,7 @@ extension ISO.`9945`.Kernel.Close {
         #elseif canImport(Glibc)
             result = Glibc.close(raw)
         #elseif canImport(Musl)
-            result = unsafe Musl.close(raw)
+            result = Musl.close(raw)
         #endif
         if result == -1 {
             throw .platform(Error::Error(code: .posix(errno)))

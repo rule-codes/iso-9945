@@ -24,7 +24,7 @@ extension ISO.`9945`.Kernel {
             #elseif canImport(Glibc)
                 _ = Glibc.close(_raw)
             #elseif canImport(Musl)
-                _ = unsafe Musl.close(_raw)
+                _ = Musl.close(_raw)
             #endif
         }
     }
