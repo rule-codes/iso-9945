@@ -1,5 +1,5 @@
 import Error
-public import ISO_9945_Kernel
+public import ISO_9945
 @_spi(Syscall) import ISO_9945_Kernel_File
 import Path
 

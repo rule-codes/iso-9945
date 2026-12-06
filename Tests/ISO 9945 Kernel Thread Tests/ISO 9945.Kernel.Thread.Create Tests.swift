@@ -1,0 +1,90 @@
+import Error
+import ISO_9945_Kernel_Test_Support
+import Path
+import Synchronization
+import Tagged
+import Testing
+
+enum `ISO.9945.Kernel.Thread Tests` {}
+
+extension `ISO.9945.Kernel.Thread Tests` {
+    @Suite
+    struct Test {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+        @Suite struct Integration {}
+    }
+}
+
+extension `ISO.9945.Kernel.Thread Tests`.Test.Unit {
+    @Test
+    func `create spawns thread that executes body`() throws {
+        let executed = Atomic<Bool>(false)
+        let handle = try ISO.`9945`.Kernel.Thread.create {
+            executed.store(true, ordering: .releasing)
+        }
+        try handle.join()
+        #expect(executed.load(ordering: .acquiring) == true)
+    }
+
+    @Test
+    func `Handle.join waits for thread completion`() throws {
+        let completed = Atomic<Bool>(false)
+        let handle = try ISO.`9945`.Kernel.Thread.create {
+
+            for _ in 0..<1000 {
+                _ = 1 + 1
+            }
+            completed.store(true, ordering: .releasing)
+        }
+
+        try handle.join()
+        #expect(completed.load(ordering: .acquiring) == true)
+    }
+
+    @Test
+    func `Handle.isCurrent returns false from main thread`() throws {
+        let handle = try ISO.`9945`.Kernel.Thread.create {
+
+        }
+
+        #expect(handle.isCurrent == false)
+
+        try handle.join()
+    }
+}
+
+extension `ISO.9945.Kernel.Thread Tests`.Test.Integration {
+    @Test
+    func `multiple threads can execute concurrently`() throws {
+        let counter = Atomic<Int>(0)
+        let numThreads = 4
+
+        for _ in 0..<numThreads {
+            let handle = try ISO.`9945`.Kernel.Thread.create {
+                counter.wrappingAdd(1, ordering: .relaxed)
+            }
+            try handle.join()
+        }
+
+        #expect(counter.load(ordering: .acquiring) == numThreads)
+    }
+
+    @Test
+    func `thread detach allows independent execution`() throws {
+        let started = Atomic<Bool>(false)
+
+        let handle = try ISO.`9945`.Kernel.Thread.create {
+            started.store(true, ordering: .releasing)
+        }
+
+        try handle.detach()
+
+        var iterations = 0
+        while !started.load(ordering: .acquiring) && iterations < 1000 {
+            ISO.`9945`.Kernel.Thread.yield()
+            iterations += 1
+        }
+
+    }
+}

@@ -1,0 +1,98 @@
+import ISO_9945_Kernel_Test_Support
+import Tagged
+import Testing
+
+enum `ISO.9945.Kernel.Device Tests` {}
+
+extension `ISO.9945.Kernel.Device Tests` {
+    @Suite
+    struct Test {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
+}
+
+extension `ISO.9945.Kernel.Device Tests`.Test.Unit {
+
+    @Test
+    func `Device from rawValue`() {
+        let device = ISO.`9945`.Kernel.Device(rawValue: 42)
+        #expect(device.rawValue == 42)
+    }
+
+    @Test
+    func `Device from UInt64`() {
+        let device = ISO.`9945`.Kernel.Device(100)
+        #expect(device.rawValue == 100)
+    }
+}
+
+extension `ISO.9945.Kernel.Device Tests`.Test.Unit {
+    @Test
+    func `Device from integer literal`() {
+        let device: ISO.`9945`.Kernel.Device = 256
+        #expect(device.rawValue == 256)
+    }
+}
+
+extension `ISO.9945.Kernel.Device Tests`.Test.Unit {
+    @Test
+    func `Device is Sendable`() {
+        let value: any Sendable = ISO.`9945`.Kernel.Device(0)
+        #expect(value is ISO.`9945`.Kernel.Device)
+    }
+
+    @Test
+    func `Device is Equatable`() {
+        let a = ISO.`9945`.Kernel.Device(100)
+        let b = ISO.`9945`.Kernel.Device(100)
+        let c = ISO.`9945`.Kernel.Device(200)
+        #expect(a == b)
+        #expect(a != c)
+    }
+
+    @Test
+    func `Device is Hashable`() {
+        var set = Set<ISO.`9945`.Kernel.Device>()
+        set.insert(ISO.`9945`.Kernel.Device(1))
+        set.insert(ISO.`9945`.Kernel.Device(2))
+        set.insert(ISO.`9945`.Kernel.Device(1))
+        #expect(set.count == 2)
+    }
+}
+
+extension `ISO.9945.Kernel.Device Tests`.Test.`Edge Case` {
+    @Test
+    func `Device zero`() {
+        let device = ISO.`9945`.Kernel.Device(0)
+        #expect(device.rawValue == 0)
+    }
+
+    @Test
+    func `Device max value`() {
+        let device = ISO.`9945`.Kernel.Device(UInt64.max)
+        #expect(device.rawValue == UInt64.max)
+    }
+
+    @Test
+    func `Device rawValue roundtrip`() {
+        for value: UInt64 in [0, 1, 100, 0xDEAD_BEEF, UInt64.max] {
+            let device = ISO.`9945`.Kernel.Device(rawValue: value)
+            #expect(device.rawValue == value)
+        }
+    }
+
+    @Test
+    func `major and minor roundtrip through the platform encoding`() {
+
+        let pairs: [(UInt32, UInt32)] = [(0, 0), (1, 3), (8, 0), (254, 255), (200, 0x123456)]
+        for (major, minor) in pairs {
+            let device = ISO.`9945`.Kernel.Device(
+                major: ISO.`9945`.Kernel.Device.Major(rawValue: major),
+                minor: ISO.`9945`.Kernel.Device.Minor(rawValue: minor)
+            )
+            #expect(device.major.rawValue == major)
+            #expect(device.minor.rawValue == minor)
+        }
+    }
+}

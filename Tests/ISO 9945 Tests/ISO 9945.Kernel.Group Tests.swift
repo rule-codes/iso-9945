@@ -1,0 +1,73 @@
+import Error
+import ISO_9945_Kernel_Test_Support
+import Path
+import Tagged
+import Testing
+
+enum `ISO.9945.Kernel.Group Tests` {}
+
+extension `ISO.9945.Kernel.Group Tests` {
+    @Suite
+    struct Test {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
+}
+
+extension `ISO.9945.Kernel.Group Tests`.Test.Unit {
+    @Test
+    func `Group.ID from literal`() {
+        let gid: ISO.`9945`.Kernel.Group.ID = 100
+        #expect(gid == 100)
+    }
+
+    @Test
+    func `Group.ID root constant`() {
+        let root = ISO.`9945`.Kernel.Group.ID.root
+        #expect(root == 0)
+    }
+}
+
+extension `ISO.9945.Kernel.Group Tests`.Test.Unit {
+    @Test
+    func `Group.ID is Sendable`() {
+        let value: any Sendable = ISO.`9945`.Kernel.Group.ID.root
+        #expect(value is ISO.`9945`.Kernel.Group.ID)
+    }
+
+    @Test
+    func `Group.ID is Equatable`() {
+        let a: ISO.`9945`.Kernel.Group.ID = 100
+        let b: ISO.`9945`.Kernel.Group.ID = 100
+        let c: ISO.`9945`.Kernel.Group.ID = 200
+        #expect(a == b)
+        #expect(a != c)
+    }
+
+    @Test
+    func `Group.ID is Hashable`() {
+        let g1: ISO.`9945`.Kernel.Group.ID = 1
+        let g2: ISO.`9945`.Kernel.Group.ID = 2
+        var set = Set<ISO.`9945`.Kernel.Group.ID>()
+        set.insert(g1)
+        set.insert(g2)
+        set.insert(g1)
+        #expect(set.count == 2)
+    }
+}
+
+extension `ISO.9945.Kernel.Group Tests`.Test.`Edge Case` {
+    @Test
+    func `Group.ID zero is root`() {
+        let gid: ISO.`9945`.Kernel.Group.ID = 0
+        #expect(gid == .root)
+    }
+
+    @Test
+    func `Group.ID rawValue roundtrip`() {
+        for value: UInt32 in [0, 1, 100, 1000, UInt32.max] {
+            let gid = ISO.`9945`.Kernel.Group.ID(_unchecked: value)
+            #expect(gid.underlying == value)
+        }
+    }
+}

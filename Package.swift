@@ -11,7 +11,10 @@ let testHelperTargets: [Target] = [
     .executableTarget(
         name: "iso-9945-lock-helper",
         dependencies: [
-            .target(name: "ISO 9945 Kernel")
+            .target(name: "ISO 9945 Kernel Lock"),
+            .target(name: "ISO 9945 Kernel File"),
+            .target(name: "ISO 9945 Kernel Process"),
+            .target(name: "ISO 9945 Kernel Thread"),
         ],
         path: "Tests/Support/Lock Helper"
     ),
@@ -27,11 +30,6 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-
-        .library(
-            name: "ISO 9945 Kernel",
-            targets: ["ISO 9945 Kernel"]
-        ),
 
         .library(
             name: "ISO 9945",
@@ -460,29 +458,6 @@ let package = Package(
         ),
 
         .target(
-            name: "ISO 9945 Kernel",
-            dependencies: [
-                .target(name: "ISO 9945"),
-                .target(name: "ISO 9945 Kernel File"),
-                .target(name: "ISO 9945 Kernel Directory"),
-                .target(name: "ISO 9945 Kernel Lock"),
-                .target(name: "ISO 9945 Kernel Socket Address"),
-                .target(name: "ISO 9945 Kernel Socket"),
-                .target(name: "ISO 9945 Kernel Memory"),
-                .target(name: "ISO 9945 Kernel Signal"),
-                .target(name: "ISO 9945 Kernel Process"),
-                .target(name: "ISO 9945 Kernel Thread"),
-                .target(name: "ISO 9945 Kernel Terminal"),
-                .target(name: "ISO 9945 Kernel Environment"),
-                .target(name: "ISO 9945 Kernel Clock"),
-                .target(name: "ISO 9945 Kernel Time"),
-                .target(name: "ISO 9945 Kernel System"),
-                .target(name: "ISO 9945 Kernel Poll"),
-                .target(name: "ISO 9945 Kernel Identity"),
-            ]
-        ),
-
-        .target(
             name: "ISO 9945 Loader",
             dependencies: [
                 .target(name: "ISO 9945"),
@@ -512,30 +487,171 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Test Support",
             dependencies: [
-                .target(name: "ISO 9945 Kernel"),
-                .product(
-                    name: "Cardinal",
-                    package: "cardinal"
-                ),
+                .target(name: "ISO 9945"),
+                .target(name: "ISO 9945 Kernel File"),
+                .target(name: "ISO 9945 Kernel Directory"),
+                .target(name: "ISO 9945 Kernel Lock"),
+                .target(name: "ISO 9945 Kernel Socket Address"),
+                .target(name: "ISO 9945 Kernel Socket"),
+                .target(name: "ISO 9945 Kernel Memory"),
+                .target(name: "ISO 9945 Kernel Signal"),
+                .target(name: "ISO 9945 Kernel Process"),
+                .target(name: "ISO 9945 Kernel Thread"),
+                .target(name: "ISO 9945 Kernel Terminal"),
+                .target(name: "ISO 9945 Kernel Environment"),
+                .target(name: "ISO 9945 Kernel Clock"),
+                .target(name: "ISO 9945 Kernel Time"),
+                .target(name: "ISO 9945 Kernel System"),
+                .target(name: "ISO 9945 Kernel Poll"),
+                .target(name: "ISO 9945 Kernel Identity"),
             ],
             path: "Tests/Support",
             exclude: ["Lock Helper", "POSIX Helper"]
         ),
 
         .testTarget(
-            name: "ISO 9945 Kernel Tests",
+            name: "ISO 9945 Tests",
             dependencies: [
-                .product(name: "Standard Library Extensions Span", package: "standard-library-extensions"),
-                .target(name: "ISO 9945 Kernel"),
-                .target(name: "ISO 9945 Glob"),
-                .target(name: "ISO 9945 Loader"),
+                .target(name: "ISO 9945"),
                 .target(name: "ISO 9945 Kernel Test Support"),
-                .product(name: "Loader Vocabulary", package: "loader-vocabulary"),
                 .product(name: "Error", package: "error"),
                 .product(name: "Path", package: "path"),
-                .product(name: "Tagged", package: "tagged"),
-                .product(name: "Memory", package: "memory"),
-                .product(name: "Time", package: "time"),
+            ]
+        ),
+        .testTarget(
+            name: "ISO 9945 Glob Tests",
+            dependencies: [
+                .target(name: "ISO 9945 Glob"),
+                .target(name: "ISO 9945 Kernel Test Support"),
+                .product(name: "Error", package: "error"),
+                .product(name: "Path", package: "path"),
+            ]
+        ),
+        .testTarget(
+            name: "ISO 9945 Kernel Clock Tests",
+            dependencies: [
+                .target(name: "ISO 9945 Kernel Clock"),
+                .target(name: "ISO 9945 Kernel Test Support"),
+                .product(name: "Error", package: "error"),
+                .product(name: "Path", package: "path"),
+            ]
+        ),
+        .testTarget(
+            name: "ISO 9945 Kernel Environment Tests",
+            dependencies: [
+                .target(name: "ISO 9945 Kernel Environment"),
+                .target(name: "ISO 9945 Kernel Test Support"),
+                .product(name: "Error", package: "error"),
+                .product(name: "Path", package: "path"),
+            ]
+        ),
+        .testTarget(
+            name: "ISO 9945 Kernel File Tests",
+            dependencies: [
+                .target(name: "ISO 9945 Kernel File"),
+                .target(name: "ISO 9945 Kernel Test Support"),
+                .product(name: "Error", package: "error"),
+                .product(name: "Path", package: "path"),
+            ]
+        ),
+        .testTarget(
+            name: "ISO 9945 Kernel Identity Tests",
+            dependencies: [
+                .target(name: "ISO 9945 Kernel Identity"),
+                .target(name: "ISO 9945 Kernel Test Support"),
+                .product(name: "Error", package: "error"),
+                .product(name: "Path", package: "path"),
+            ]
+        ),
+        .testTarget(
+            name: "ISO 9945 Kernel Lock Tests",
+            dependencies: [
+                .target(name: "ISO 9945 Kernel Lock"),
+                .target(name: "ISO 9945 Kernel Test Support"),
+                .product(name: "Error", package: "error"),
+                .product(name: "Path", package: "path"),
+            ]
+        ),
+        .testTarget(
+            name: "ISO 9945 Kernel Memory Tests",
+            dependencies: [
+                .target(name: "ISO 9945 Kernel Memory"),
+                .target(name: "ISO 9945 Kernel Test Support"),
+                .product(name: "Error", package: "error"),
+                .product(name: "Path", package: "path"),
+            ]
+        ),
+        .testTarget(
+            name: "ISO 9945 Kernel Process Tests",
+            dependencies: [
+                .target(name: "ISO 9945 Kernel Process"),
+                .target(name: "ISO 9945 Kernel Test Support"),
+                .product(name: "Error", package: "error"),
+                .product(name: "Path", package: "path"),
+            ]
+        ),
+        .testTarget(
+            name: "ISO 9945 Kernel Signal Tests",
+            dependencies: [
+                .target(name: "ISO 9945 Kernel Signal"),
+                .target(name: "ISO 9945 Kernel Test Support"),
+                .product(name: "Error", package: "error"),
+                .product(name: "Path", package: "path"),
+            ]
+        ),
+        .testTarget(
+            name: "ISO 9945 Kernel Socket Address Tests",
+            dependencies: [
+                .target(name: "ISO 9945 Kernel Socket Address"),
+                .target(name: "ISO 9945 Kernel Test Support"),
+                .product(name: "Error", package: "error"),
+                .product(name: "Path", package: "path"),
+            ]
+        ),
+        .testTarget(
+            name: "ISO 9945 Kernel System Tests",
+            dependencies: [
+                .target(name: "ISO 9945 Kernel System"),
+                .target(name: "ISO 9945 Kernel Test Support"),
+                .product(name: "Error", package: "error"),
+                .product(name: "Path", package: "path"),
+            ]
+        ),
+        .testTarget(
+            name: "ISO 9945 Kernel Terminal Tests",
+            dependencies: [
+                .target(name: "ISO 9945 Kernel Terminal"),
+                .target(name: "ISO 9945 Kernel Test Support"),
+                .product(name: "Error", package: "error"),
+                .product(name: "Path", package: "path"),
+            ]
+        ),
+        .testTarget(
+            name: "ISO 9945 Kernel Thread Tests",
+            dependencies: [
+                .target(name: "ISO 9945 Kernel Thread"),
+                .target(name: "ISO 9945 Kernel Test Support"),
+                .product(name: "Error", package: "error"),
+                .product(name: "Path", package: "path"),
+            ]
+        ),
+        .testTarget(
+            name: "ISO 9945 Kernel Time Tests",
+            dependencies: [
+                .target(name: "ISO 9945 Kernel Time"),
+                .target(name: "ISO 9945 Kernel Test Support"),
+                .product(name: "Error", package: "error"),
+                .product(name: "Path", package: "path"),
+            ]
+        ),
+        .testTarget(
+            name: "ISO 9945 Loader Tests",
+            dependencies: [
+                .target(name: "ISO 9945 Loader"),
+                .target(name: "ISO 9945 Kernel Test Support"),
+                .product(name: "Error", package: "error"),
+                .product(name: "Path", package: "path"),
+                .product(name: "Loader Vocabulary", package: "loader-vocabulary"),
             ]
         ),
     ] + testHelperTargets,

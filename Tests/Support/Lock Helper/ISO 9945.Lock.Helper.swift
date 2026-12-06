@@ -2,7 +2,9 @@
 
     import Path
     import Error
-    import ISO_9945_Kernel
+    import ISO_9945
+    import ISO_9945_Kernel_Process
+    import ISO_9945_Kernel_Thread
     @_spi(Syscall) import ISO_9945_Kernel_Lock
     @_spi(Syscall) import ISO_9945_Kernel_File
 
