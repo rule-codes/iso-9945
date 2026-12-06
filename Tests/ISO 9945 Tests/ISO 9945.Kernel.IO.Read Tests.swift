@@ -20,7 +20,7 @@ extension `ISO.9945.Kernel.IO.Read Tests`.Test.Unit {
     func `OutputSpan overload has the synchronous typed signature`() {
         let read:
             (borrowing ISO.`9945`.Kernel.Descriptor, inout Span<Byte>.Output) throws(ISO.`9945`
-                .Kernel.IO.Read.Error) -> Int = ISO.`9945`.Kernel.IO.Read.read
+                .Kernel.IO.Read.Error) -> Cardinal = ISO.`9945`.Kernel.IO.Read.read
         _ = read
     }
 

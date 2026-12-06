@@ -13,7 +13,7 @@ extension ISO.`9945`.Kernel.IO.Write {
     internal static func write(
         fd: Int32,
         from buffer: UnsafeRawBufferPointer
-    ) throws(Error) -> Int {
+    ) throws(Error) -> Cardinal {
         guard let baseAddress = buffer.baseAddress else {
             return 0
         }
@@ -26,18 +26,14 @@ extension ISO.`9945`.Kernel.IO.Write {
             let result = unsafe Glibc.write(fd, baseAddress, buffer.count)
         #endif
 
-        if result >= 0 {
-            return result
-        }
-
-        throw Error.current()
+        return try ISO.`9945`.Kernel.Syscall.count(result, orThrow: Error.current())
     }
 
     internal static func pwrite(
         fd: Int32,
         from buffer: UnsafeRawBufferPointer,
         at offset: ISO.`9945`.Kernel.File.Offset
-    ) throws(Error) -> Int {
+    ) throws(Error) -> Cardinal {
         guard let baseAddress = buffer.baseAddress else {
             return 0
         }
@@ -60,11 +56,7 @@ extension ISO.`9945`.Kernel.IO.Write {
             )
         #endif
 
-        if result >= 0 {
-            return result
-        }
-
-        throw Error.current()
+        return try ISO.`9945`.Kernel.Syscall.count(result, orThrow: Error.current())
     }
 }
 
@@ -74,7 +66,7 @@ extension ISO.`9945`.Kernel.IO.Write {
     public static func write(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         from buffer: UnsafeRawBufferPointer
-    ) throws(Error) -> Int {
+    ) throws(Error) -> Cardinal {
         guard descriptor.isValid else {
             throw .handle(.invalid)
         }
@@ -86,7 +78,7 @@ extension ISO.`9945`.Kernel.IO.Write {
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         from buffer: UnsafeRawBufferPointer,
         at offset: ISO.`9945`.Kernel.File.Offset
-    ) throws(Error) -> Int {
+    ) throws(Error) -> Cardinal {
         guard descriptor.isValid else {
             throw .handle(.invalid)
         }
@@ -100,8 +92,8 @@ extension ISO.`9945`.Kernel.IO.Write {
     public static func write(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         from span: Swift::Span<Byte>
-    ) throws(Error) -> Int {
-        try span.withUnsafeBytes { (buffer: UnsafeRawBufferPointer) throws(Error) -> Int in
+    ) throws(Error) -> Cardinal {
+        try span.withUnsafeBytes { (buffer: UnsafeRawBufferPointer) throws(Error) -> Cardinal in
             try unsafe write(descriptor, from: buffer)
         }
     }
@@ -111,8 +103,8 @@ extension ISO.`9945`.Kernel.IO.Write {
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         from span: Swift::Span<Byte>,
         at offset: ISO.`9945`.Kernel.File.Offset
-    ) throws(Error) -> Int {
-        try span.withUnsafeBytes { (buffer: UnsafeRawBufferPointer) throws(Error) -> Int in
+    ) throws(Error) -> Cardinal {
+        try span.withUnsafeBytes { (buffer: UnsafeRawBufferPointer) throws(Error) -> Cardinal in
             try unsafe pwrite(descriptor, from: buffer, at: offset)
         }
     }

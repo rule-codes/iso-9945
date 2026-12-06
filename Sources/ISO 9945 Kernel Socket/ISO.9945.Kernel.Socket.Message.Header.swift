@@ -42,14 +42,14 @@ extension ISO.`9945`.Kernel.Socket.Message.Header {
                 pointer: UnsafeMutableRawPointer(cValue.msg_iov)?.assumingMemoryBound(
                     to: ISO.`9945`.Kernel.IO.Vector.Segment.self
                 ),
-                count: Int(cValue.msg_iovlen)
+                count: Cardinal(UInt(cValue.msg_iovlen))
             )
         }
         set {
             unsafe cValue.msg_iov = UnsafeMutableRawPointer(newValue.pointer)?.assumingMemoryBound(
                 to: iovec.self
             )
-            unsafe cValue.msg_iovlen = numericCast(newValue.count)
+            unsafe cValue.msg_iovlen = numericCast(Int(bitPattern: newValue.count))
         }
     }
 

@@ -18,27 +18,24 @@ extension ISO.`9945`.Kernel.IO.Read {
     internal static func read(
         fd: Int32,
         into buffer: UnsafeMutableRawBufferPointer
-    ) throws(Error) -> Int {
+    ) throws(Error) -> Cardinal {
         guard let baseAddress = buffer.baseAddress else {
             return 0
         }
         #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
-            return try ISO.`9945`.Kernel.Syscall.require(
+            return try ISO.`9945`.Kernel.Syscall.count(
                 unsafe Darwin.read(fd, baseAddress, buffer.count),
-                .nonNegative,
                 orThrow: Error.current()
             )
         #elseif os(Linux)
             #if canImport(Musl)
-                return try ISO.`9945`.Kernel.Syscall.require(
+                return try ISO.`9945`.Kernel.Syscall.count(
                     unsafe Musl.read(fd, baseAddress, buffer.count),
-                    .nonNegative,
                     orThrow: Error.current()
                 )
             #else
-                return try ISO.`9945`.Kernel.Syscall.require(
+                return try ISO.`9945`.Kernel.Syscall.count(
                     unsafe Glibc.read(fd, baseAddress, buffer.count),
-                    .nonNegative,
                     orThrow: Error.current()
                 )
             #endif
@@ -51,27 +48,24 @@ extension ISO.`9945`.Kernel.IO.Read {
         fd: Int32,
         into buffer: UnsafeMutableRawBufferPointer,
         at offset: ISO.`9945`.Kernel.File.Offset
-    ) throws(Error) -> Int {
+    ) throws(Error) -> Cardinal {
         guard let baseAddress = buffer.baseAddress else {
             return 0
         }
         #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
-            return try ISO.`9945`.Kernel.Syscall.require(
+            return try ISO.`9945`.Kernel.Syscall.count(
                 unsafe Darwin.pread(fd, baseAddress, buffer.count, off_t(offset.underlying)),
-                .nonNegative,
                 orThrow: Error.current()
             )
         #elseif os(Linux)
             #if canImport(Musl)
-                return try ISO.`9945`.Kernel.Syscall.require(
+                return try ISO.`9945`.Kernel.Syscall.count(
                     unsafe Musl.pread(fd, baseAddress, buffer.count, off_t(offset.underlying)),
-                    .nonNegative,
                     orThrow: Error.current()
                 )
             #else
-                return try ISO.`9945`.Kernel.Syscall.require(
+                return try ISO.`9945`.Kernel.Syscall.count(
                     unsafe Glibc.pread(fd, baseAddress, buffer.count, off_t(offset.underlying)),
-                    .nonNegative,
                     orThrow: Error.current()
                 )
             #endif
@@ -87,7 +81,7 @@ extension ISO.`9945`.Kernel.IO.Read {
     public static func read(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         into buffer: UnsafeMutableRawBufferPointer
-    ) throws(Error) -> Int {
+    ) throws(Error) -> Cardinal {
         guard descriptor.isValid else {
             throw .handle(.invalid)
         }
@@ -99,7 +93,7 @@ extension ISO.`9945`.Kernel.IO.Read {
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         into buffer: UnsafeMutableRawBufferPointer,
         at offset: ISO.`9945`.Kernel.File.Offset
-    ) throws(Error) -> Int {
+    ) throws(Error) -> Cardinal {
         guard descriptor.isValid else {
             throw .handle(.invalid)
         }
@@ -113,18 +107,18 @@ extension ISO.`9945`.Kernel.IO.Read {
     public static func read(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         into output: inout Span<Byte>.Output
-    ) throws(Error) -> Int {
+    ) throws(Error) -> Cardinal {
         try unsafe output.withUnsafeMutableBufferPointer {
             (
                 buffer: UnsafeMutableBufferPointer<Byte>,
                 initializedCount: inout Int
-            ) throws(Error) -> Int in
+            ) throws(Error) -> Cardinal in
             let rawBuffer = UnsafeMutableRawBufferPointer(buffer)
             let count = try unsafe read(
                 descriptor,
                 into: UnsafeMutableRawBufferPointer(rebasing: rawBuffer[initializedCount...])
             )
-            initializedCount += count
+            initializedCount += Int(bitPattern: count)
             return count
         }
     }
@@ -133,9 +127,9 @@ extension ISO.`9945`.Kernel.IO.Read {
     public static func read(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         into span: inout Span<Byte>.Mutable
-    ) throws(Error) -> Int {
+    ) throws(Error) -> Cardinal {
         try span.withUnsafeMutableBytes {
-            (buffer: UnsafeMutableRawBufferPointer) throws(Error) -> Int in
+            (buffer: UnsafeMutableRawBufferPointer) throws(Error) -> Cardinal in
             try unsafe read(descriptor, into: buffer)
         }
     }
@@ -145,9 +139,9 @@ extension ISO.`9945`.Kernel.IO.Read {
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         into span: inout Span<Byte>.Mutable,
         at offset: ISO.`9945`.Kernel.File.Offset
-    ) throws(Error) -> Int {
+    ) throws(Error) -> Cardinal {
         try span.withUnsafeMutableBytes {
-            (buffer: UnsafeMutableRawBufferPointer) throws(Error) -> Int in
+            (buffer: UnsafeMutableRawBufferPointer) throws(Error) -> Cardinal in
             try unsafe pread(descriptor, into: buffer, at: offset)
         }
     }

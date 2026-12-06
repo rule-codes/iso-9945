@@ -27,7 +27,7 @@ extension ISO.`9945`.Kernel.IO.Vector {
     public static func read(
         fd: Int32,
         buffers: [Segment]
-    ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Int {
+    ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Cardinal {
 
         guard unsafe !buffers.isEmpty, unsafe buffers.count <= Self.iovMax else {
             throw .platform(Error::Error(code: .posix(EINVAL)))
@@ -40,11 +40,7 @@ extension ISO.`9945`.Kernel.IO.Vector {
             return unsafe readv(fd, base, Int32(buf.count))
         }
 
-        guard result >= 0 else {
-            throw ISO.`9945`.Kernel.IO.Read.Error.current()
-        }
-
-        return result
+        return try ISO.`9945`.Kernel.Syscall.count(result, orThrow: ISO.`9945`.Kernel.IO.Read.Error.current())
     }
 }
 
@@ -54,7 +50,7 @@ extension ISO.`9945`.Kernel.IO.Vector {
     public static func write(
         fd: Int32,
         buffers: [Segment]
-    ) throws(ISO.`9945`.Kernel.IO.Write.Error) -> Int {
+    ) throws(ISO.`9945`.Kernel.IO.Write.Error) -> Cardinal {
 
         guard unsafe !buffers.isEmpty, unsafe buffers.count <= Self.iovMax else {
             throw .platform(Error::Error(code: .posix(EINVAL)))
@@ -67,11 +63,7 @@ extension ISO.`9945`.Kernel.IO.Vector {
             return unsafe writev(fd, base, Int32(buf.count))
         }
 
-        guard result >= 0 else {
-            throw ISO.`9945`.Kernel.IO.Write.Error.current()
-        }
-
-        return result
+        return try ISO.`9945`.Kernel.Syscall.count(result, orThrow: ISO.`9945`.Kernel.IO.Write.Error.current())
     }
 }
 
@@ -80,7 +72,7 @@ extension ISO.`9945`.Kernel.IO.Vector {
     public static func read(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         buffers: [Segment]
-    ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Int {
+    ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Cardinal {
         guard descriptor.isValid else {
             throw .handle(.invalid)
         }
@@ -90,7 +82,7 @@ extension ISO.`9945`.Kernel.IO.Vector {
     public static func write(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         buffers: [Segment]
-    ) throws(ISO.`9945`.Kernel.IO.Write.Error) -> Int {
+    ) throws(ISO.`9945`.Kernel.IO.Write.Error) -> Cardinal {
         guard descriptor.isValid else {
             throw .handle(.invalid)
         }

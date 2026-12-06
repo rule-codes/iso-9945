@@ -23,7 +23,7 @@ extension ISO.`9945`.Kernel.Socket.Send {
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         from span: Swift::Span<Byte>,
         options: ISO.`9945`.Kernel.Socket.Message.Options = []
-    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Int {
+    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal {
         try send(fd: descriptor._rawValue, from: span, options: options)
     }
 
@@ -33,7 +33,7 @@ extension ISO.`9945`.Kernel.Socket.Send {
         address: ISO.`9945`.Kernel.Socket.Address.Storage,
         addressLength: ISO.`9945`.Kernel.Socket.Address.Length,
         options: ISO.`9945`.Kernel.Socket.Message.Options = []
-    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Int {
+    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal {
         try to(
             fd: descriptor._rawValue,
             from: span,
@@ -47,7 +47,7 @@ extension ISO.`9945`.Kernel.Socket.Send {
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         header: inout ISO.`9945`.Kernel.Socket.Message.Header,
         options: ISO.`9945`.Kernel.Socket.Message.Options = []
-    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Int {
+    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal {
         try message(fd: descriptor._rawValue, header: &header, options: options)
     }
 }
@@ -58,8 +58,8 @@ extension ISO.`9945`.Kernel.Socket.Send {
         fd: Int32,
         from span: Swift::Span<Byte>,
         options: ISO.`9945`.Kernel.Socket.Message.Options = []
-    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Int {
-        try span.withUnsafeBytes { buffer throws(ISO.`9945`.Kernel.Socket.Error) -> Int in
+    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal {
+        try span.withUnsafeBytes { buffer throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal in
 
             var zero: UInt8 = 0
             let result = withUnsafePointer(to: &zero) { fallback in
@@ -70,10 +70,7 @@ extension ISO.`9945`.Kernel.Socket.Send {
                     Int32(options)
                 )
             }
-            guard result >= 0 else {
-                throw ISO.`9945`.Kernel.Socket.Error.current()
-            }
-            return result
+            return try ISO.`9945`.Kernel.Syscall.count(result, orThrow: ISO.`9945`.Kernel.Socket.Error.current())
         }
     }
 
@@ -83,8 +80,8 @@ extension ISO.`9945`.Kernel.Socket.Send {
         address: ISO.`9945`.Kernel.Socket.Address.Storage,
         addressLength: ISO.`9945`.Kernel.Socket.Address.Length,
         options: ISO.`9945`.Kernel.Socket.Message.Options = []
-    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Int {
-        try span.withUnsafeBytes { buffer throws(ISO.`9945`.Kernel.Socket.Error) -> Int in
+    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal {
+        try span.withUnsafeBytes { buffer throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal in
 
             var zero: UInt8 = 0
             let result = withUnsafePointer(to: &zero) { fallback in
@@ -100,10 +97,7 @@ extension ISO.`9945`.Kernel.Socket.Send {
                     )
                 }
             }
-            guard result >= 0 else {
-                throw ISO.`9945`.Kernel.Socket.Error.current()
-            }
-            return result
+            return try ISO.`9945`.Kernel.Syscall.count(result, orThrow: ISO.`9945`.Kernel.Socket.Error.current())
         }
     }
 
@@ -111,18 +105,14 @@ extension ISO.`9945`.Kernel.Socket.Send {
         fd: Int32,
         header: inout ISO.`9945`.Kernel.Socket.Message.Header,
         options: ISO.`9945`.Kernel.Socket.Message.Options = []
-    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Int {
+    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal {
         let result = unsafe sendmsg(
             fd,
             &header.cValue,
             Int32(options)
         )
 
-        guard result >= 0 else {
-            throw ISO.`9945`.Kernel.Socket.Error.current()
-        }
-
-        return result
+        return try ISO.`9945`.Kernel.Syscall.count(result, orThrow: ISO.`9945`.Kernel.Socket.Error.current())
     }
 }
 

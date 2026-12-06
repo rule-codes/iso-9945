@@ -8,12 +8,12 @@ extension ISO.`9945`.Kernel.Socket.Message.Header {
         @unsafe
         public var pointer: UnsafeMutablePointer<ISO.`9945`.Kernel.IO.Vector.Segment>?
 
-        public var count: Int
+        public var count: Cardinal
 
         @unsafe
         public init(
             pointer: UnsafeMutablePointer<ISO.`9945`.Kernel.IO.Vector.Segment>? = nil,
-            count: Int = 0
+            count: Cardinal = 0
         ) {
             unsafe self.pointer = pointer
             self.count = count

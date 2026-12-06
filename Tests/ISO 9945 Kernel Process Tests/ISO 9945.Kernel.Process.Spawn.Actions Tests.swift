@@ -87,7 +87,7 @@
                 let n = try chunk.withUnsafeMutableBufferPointer {
                     (
                         raw: inout UnsafeMutableBufferPointer<UInt8>
-                    ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Int in
+                    ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Cardinal in
                     let buf = UnsafeMutableRawBufferPointer(raw)
                     return try unsafe ISO.`9945`.Kernel.IO.Read.read(readEnd, into: buf)
                 }
@@ -135,7 +135,7 @@
                 let n = try chunk.withUnsafeMutableBufferPointer {
                     (
                         raw: inout UnsafeMutableBufferPointer<UInt8>
-                    ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Int in
+                    ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Cardinal in
                     let buf = UnsafeMutableRawBufferPointer(raw)
                     return try unsafe ISO.`9945`.Kernel.IO.Read.read(readEnd, into: buf)
                 }

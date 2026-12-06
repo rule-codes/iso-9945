@@ -42,7 +42,7 @@
         /// The C handle `handle` stands for.
         @unsafe
         init(_ handle: Loader.Library.Handle) {
-            self = unsafe handle.rawValue
+            unsafe self = unsafe handle.rawValue
         }
     }
 #endif

@@ -26,7 +26,7 @@ extension ISO.`9945`.Kernel.Socket.Receive {
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         into span: inout Span<Byte>.Mutable,
         options: ISO.`9945`.Kernel.Socket.Message.Options = []
-    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Int {
+    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal {
         try receive(fd: descriptor._rawValue, into: &span, options: options)
     }
 
@@ -45,7 +45,7 @@ extension ISO.`9945`.Kernel.Socket.Receive {
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         header: inout ISO.`9945`.Kernel.Socket.Message.Header,
         options: ISO.`9945`.Kernel.Socket.Message.Options = []
-    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Int {
+    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal {
         try message(fd: descriptor._rawValue, header: &header, options: options)
     }
 }
@@ -56,9 +56,9 @@ extension ISO.`9945`.Kernel.Socket.Receive {
         fd: Int32,
         into span: inout Span<Byte>.Mutable,
         options: ISO.`9945`.Kernel.Socket.Message.Options = []
-    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Int {
+    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal {
         try span.withUnsafeMutableBytes {
-            (buffer: UnsafeMutableRawBufferPointer) throws(ISO.`9945`.Kernel.Socket.Error) -> Int in
+            (buffer: UnsafeMutableRawBufferPointer) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal in
 
             var zero: UInt8 = 0
             let result = withUnsafeMutablePointer(to: &zero) { fallback in
@@ -69,10 +69,7 @@ extension ISO.`9945`.Kernel.Socket.Receive {
                     Int32(options)
                 )
             }
-            guard result >= 0 else {
-                throw ISO.`9945`.Kernel.Socket.Error.current()
-            }
-            return result
+            return try ISO.`9945`.Kernel.Syscall.count(result, orThrow: ISO.`9945`.Kernel.Socket.Error.current())
         }
     }
 
@@ -125,18 +122,14 @@ extension ISO.`9945`.Kernel.Socket.Receive {
         fd: Int32,
         header: inout ISO.`9945`.Kernel.Socket.Message.Header,
         options: ISO.`9945`.Kernel.Socket.Message.Options = []
-    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Int {
+    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal {
         let result = unsafe recvmsg(
             fd,
             &header.cValue,
             Int32(options)
         )
 
-        guard result >= 0 else {
-            throw ISO.`9945`.Kernel.Socket.Error.current()
-        }
-
-        return result
+        return try ISO.`9945`.Kernel.Syscall.count(result, orThrow: ISO.`9945`.Kernel.Socket.Error.current())
     }
 }
 

@@ -11,26 +11,23 @@ extension ISO.`9945`.Kernel.IO.Read {
     public static func read(
         _ stream: Terminal.Stream,
         into buffer: UnsafeMutableRawBufferPointer
-    ) throws(Error) -> Int {
+    ) throws(Error) -> Cardinal {
         guard let baseAddress = buffer.baseAddress else {
             return 0
         }
         #if canImport(Darwin)
-            return try ISO.`9945`.Kernel.Syscall.require(
+            return try ISO.`9945`.Kernel.Syscall.count(
                 unsafe Darwin.read(stream.rawValue, baseAddress, buffer.count),
-                .nonNegative,
                 orThrow: Error.current()
             )
         #elseif canImport(Musl)
-            return try ISO.`9945`.Kernel.Syscall.require(
+            return try ISO.`9945`.Kernel.Syscall.count(
                 unsafe Musl.read(stream.rawValue, baseAddress, buffer.count),
-                .nonNegative,
                 orThrow: Error.current()
             )
         #elseif canImport(Glibc)
-            return try ISO.`9945`.Kernel.Syscall.require(
+            return try ISO.`9945`.Kernel.Syscall.count(
                 unsafe Glibc.read(stream.rawValue, baseAddress, buffer.count),
-                .nonNegative,
                 orThrow: Error.current()
             )
         #endif
