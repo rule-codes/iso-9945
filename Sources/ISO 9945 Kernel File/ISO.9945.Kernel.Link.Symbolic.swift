@@ -179,7 +179,7 @@ extension ISO.`9945`.Kernel.Link.Symbolic {
                 if count < bufferSize {
                     unsafe (buffer[count] = 0)
                     let u8Ptr = unsafe UnsafePointer<UInt8>(buffer)
-                    let view = unsafe String.Borrowed.init(u8Ptr, count: Cardinal(UInt(count)))
+                    let view = unsafe String.Borrowed(u8Ptr, count: Cardinal(UInt(count)))
                     return body(view)
                 }
 

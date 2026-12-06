@@ -247,7 +247,7 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
 
             var threads: [pthread_t?] = unsafe Array(repeating: nil, count: threadCount)
 
-            (0..<threadCount).forEach { i in
+            for i in (0..<threadCount) {
                 let contextPtr = unsafe Unmanaged.passRetained(context).toOpaque()
                 let rc = unsafe pthread_create(
                     &threads[i],
@@ -288,7 +288,7 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
 
             try harness.wait(until: { $0.threadsWoken >= threadCount })
 
-            (0..<threadCount).forEach { i in
+            for i in (0..<threadCount) {
                 if let t = unsafe threads[i] {
                     unsafe pthread_join(t, nil)
                 }
@@ -579,7 +579,7 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
                 { raw -> UnsafeMutableRawPointer? in
                     let ctx = unsafe Unmanaged<Context>.fromOpaque(raw).takeRetainedValue()
 
-                    (0..<ctx.itemCount).forEach { i in
+                    for i in (0..<ctx.itemCount) {
                         ctx.mutex.lock()
                         ctx.harness.update {
                             $0.buffer.append(i)

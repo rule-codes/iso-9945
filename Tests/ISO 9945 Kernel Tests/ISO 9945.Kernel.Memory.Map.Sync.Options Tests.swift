@@ -78,8 +78,8 @@ extension `Memory.Map.Sync.Options Tests`.Test.`Edge Case` {
             .invalidate,
         ]
 
-        (0..<flags.count).forEach { i in
-            ((i + 1)..<flags.count).forEach { j in
+        for i in (0..<flags.count) {
+            for j in ((i + 1)..<flags.count) {
                 #expect(flags[i] != flags[j])
             }
         }

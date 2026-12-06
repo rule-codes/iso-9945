@@ -33,7 +33,7 @@ extension ISO.`9945`.Glob {
             let count = unsafe Int(gt.gl_pathc)
             paths.reserveCapacity(count)
 
-            (0..<count).forEach { i in
+            for i in (0..<count) {
                 if let cPath = unsafe gt.gl_pathv[i] {
                     paths.append(unsafe Swift::String(cString: cPath))
                 }

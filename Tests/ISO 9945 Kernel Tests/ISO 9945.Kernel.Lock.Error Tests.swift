@@ -126,8 +126,8 @@ extension `ISO.9945.Kernel.Lock.Error Tests`.Test.`Edge Case` {
             .interrupted,
         ]
 
-        (0..<cases.count).forEach { i in
-            ((i + 1)..<cases.count).forEach { j in
+        for i in (0..<cases.count) {
+            for j in ((i + 1)..<cases.count) {
                 #expect(cases[i] != cases[j])
             }
         }

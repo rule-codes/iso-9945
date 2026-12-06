@@ -16,7 +16,7 @@ extension Memory.Allocation {
         let pageSize = raw > 0 ? Int(raw) : 4096
 
         do throws(Memory.Alignment.Error) {
-            return Memory.Allocation.Granularity(_unchecked: try Memory.Alignment.init(Cardinal(UInt(clamping: pageSize))))
+            return Memory.Allocation.Granularity(_unchecked: try Memory.Alignment(Cardinal(UInt(clamping: pageSize))))
         } catch {
             preconditionFailure("The system page size is a valid alignment: \(error)")
         }

@@ -181,8 +181,8 @@ extension `ISO.9945.Kernel.File.Open.Options Tests`.Test.`Edge Case` {
         let options: [ISO.`9945`.Kernel.File.Open.Options] = [
             .create, .truncate, .append, .exclusive, .noFollow,
         ]
-        (0..<options.count).forEach { i in
-            ((i + 1)..<options.count).forEach { j in
+        for i in (0..<options.count) {
+            for j in ((i + 1)..<options.count) {
                 #expect(options[i].rawValue & options[j].rawValue == 0)
             }
         }

@@ -297,7 +297,7 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
 
             var threads: [pthread_t?] = unsafe Array(repeating: nil, count: threadCount)
 
-            (0..<threadCount).forEach { i in
+            for i in (0..<threadCount) {
                 let contextPtr = unsafe Unmanaged.passRetained(context).toOpaque()
                 let rc = unsafe pthread_create(
                     &threads[i],
@@ -322,7 +322,7 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
 
             try harness.wait(until: { $0.threadsCompleted >= threadCount })
 
-            (0..<threadCount).forEach { i in
+            for i in (0..<threadCount) {
                 if let t = unsafe threads[i] {
                     unsafe pthread_join(t, nil)
                 }

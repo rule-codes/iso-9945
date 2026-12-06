@@ -128,9 +128,12 @@ extension Path.`Protocol` where Self: ~Copyable {
         let path = own.path
         let start = index
         let count = path._lastNonSeparator(before: path.count) - start
-        return unsafe Self.init(count: Cardinal(UInt(count)), initializingWith: { base in
-            unsafe base.initialize(from: path.view.pointer + start, count: count)
-        })
+        return unsafe Self(
+            count: Cardinal(UInt(count)),
+            initializingWith: { base in
+                unsafe base.initialize(from: path.view.pointer + start, count: count)
+            }
+        )
     }
 }
 

@@ -98,8 +98,8 @@ extension `ISO.9945.Kernel.Lock.Acquire Tests`.Test.`Edge Case` {
             .deadline(Clock::Clock.Continuous.Instant(offset: .nanoseconds(42))),
         ]
 
-        (0..<cases.count).forEach { i in
-            ((i + 1)..<cases.count).forEach { j in
+        for i in (0..<cases.count) {
+            for j in ((i + 1)..<cases.count) {
                 #expect(cases[i] != cases[j])
             }
         }

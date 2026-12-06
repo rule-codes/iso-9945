@@ -61,7 +61,7 @@ extension `ISO 9945.Kernel.Thread.Yield Tests` {
                 init(iterations: Int) { self.iterations = iterations }
             }
 
-            try (0..<threadCount).forEach { i in
+            for i in (0..<threadCount) {
                 let context = Context(iterations: iterations)
                 let contextPtr = unsafe Unmanaged.passRetained(context).toOpaque()
 
@@ -82,7 +82,7 @@ extension `ISO 9945.Kernel.Thread.Yield Tests` {
 
                 guard result == 0 else {
 
-                    (0..<i).forEach { j in
+                    for j in (0..<i) {
                         if let thread = unsafe threads[j] {
                             unsafe pthread_join(thread, nil)
                         }

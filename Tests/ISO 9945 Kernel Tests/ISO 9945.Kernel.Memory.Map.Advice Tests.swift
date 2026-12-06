@@ -62,8 +62,8 @@ extension `Memory.Map.Advice Tests`.Test.`Edge Case` {
             .dontNeed,
         ]
 
-        (0..<advices.count).forEach { i in
-            ((i + 1)..<advices.count).forEach { j in
+        for i in (0..<advices.count) {
+            for j in ((i + 1)..<advices.count) {
                 #expect(advices[i] != advices[j])
             }
         }

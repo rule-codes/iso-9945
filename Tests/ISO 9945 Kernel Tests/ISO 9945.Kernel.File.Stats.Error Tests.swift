@@ -77,8 +77,8 @@ extension `ISO.9945.Kernel.File.Stats.Error Tests`.Test.`Edge Case` {
             .platform(Error::Error(code: .posix(1))),
         ]
 
-        (0..<cases.count).forEach { i in
-            ((i + 1)..<cases.count).forEach { j in
+        for i in (0..<cases.count) {
+            for j in ((i + 1)..<cases.count) {
                 #expect(cases[i] != cases[j])
             }
         }
