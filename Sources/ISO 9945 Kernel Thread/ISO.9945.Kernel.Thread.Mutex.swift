@@ -12,12 +12,18 @@ extension ISO.`9945`.Kernel.Thread {
     // swift-linter:disable:next unchecked sendable without reason
     // REASON: the only stored field is a pthread_mutex_t, which POSIX defines for use by several threads; it is read and written only through pthread_mutex_* calls, which synchronize, and only after init.
     public final class Mutex: @unchecked Sendable {
+        // swift-linter:disable:next legacy lock
+        // REASON: this type is the binding of POSIX's pthread_mutex_t, which pthread_cond_wait needs; Lock<Value> and Mutex are built above it, not below.
         private var mutex: pthread_mutex_t
 
         public init() {
             #if canImport(Darwin)
+                // swift-linter:disable:next legacy lock
+                // REASON: this type is the binding of POSIX's pthread_mutex_t, which pthread_cond_wait needs; Lock<Value> and Mutex are built above it, not below.
                 self.mutex = pthread_mutex_t()
             #else
+                // swift-linter:disable:next legacy lock
+                // REASON: this type is the binding of POSIX's pthread_mutex_t, which pthread_cond_wait needs; Lock<Value> and Mutex are built above it, not below.
                 unsafe self.mutex = pthread_mutex_t()
             #endif
             var attr = pthread_mutexattr_t()
