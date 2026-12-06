@@ -86,8 +86,8 @@ extension `ISO.9945.Kernel.File.Open Tests`.Test.Unit {
             try ISO.`9945`.Kernel.File.Open.open(
                 path: p,
                 mode: .read,
-                options: [],
-                permissions: .standard
+                permissions: .standard,
+                options: []
             )
         }
 
@@ -102,8 +102,8 @@ extension `ISO.9945.Kernel.File.Open Tests`.Test.Unit {
             try ISO.`9945`.Kernel.File.Open.open(
                 path: path,
                 mode: .readWrite,
-                options: .create,
-                permissions: .standard
+                permissions: .standard,
+                options: .create
             )
         }
         defer { KernelIOTest.cleanup(path: pathString) }
@@ -130,8 +130,8 @@ extension `ISO.9945.Kernel.File.Open Tests`.Test.Unit {
             try ISO.`9945`.Kernel.File.Open.open(
                 path: p,
                 mode: .readWrite,
-                options: .truncate,
-                permissions: .standard
+                permissions: .standard,
+                options: .truncate
             )
         }
 
@@ -154,8 +154,8 @@ extension `ISO.9945.Kernel.File.Open Tests`.Test.Unit {
             try ISO.`9945`.Kernel.File.Open.open(
                 path: p,
                 mode: .write,
-                options: .append,
-                permissions: .standard
+                permissions: .standard,
+                options: .append
             )
         }
 
@@ -171,8 +171,8 @@ extension `ISO.9945.Kernel.File.Open Tests`.Test.Unit {
             try ISO.`9945`.Kernel.File.Open.open(
                 path: p,
                 mode: .read,
-                options: [],
-                permissions: .privateFile
+                permissions: .privateFile,
+                options: []
             )
         }
         var buffer = [UInt8](repeating: 0, count: 20)
@@ -198,8 +198,8 @@ extension `ISO.9945.Kernel.File.Open Tests`.Test.Unit {
                 try ISO.`9945`.Kernel.File.Open.open(
                     path: p,
                     mode: .readWrite,
-                    options: [.create, .exclusive],
-                    permissions: .standard
+                    permissions: .standard,
+                    options: [.create, .exclusive]
                 )
             }
             Issue.record("Expected open to fail with .exclusive on existing file")
@@ -217,8 +217,8 @@ extension `ISO.9945.Kernel.File.Open Tests`.Test.`Edge Case` {
                 _ = try ISO.`9945`.Kernel.File.Open.open(
                     path: path,
                     mode: .read,
-                    options: [],
-                    permissions: .standard
+                    permissions: .standard,
+                    options: []
                 )
             }
         }
@@ -231,8 +231,8 @@ extension `ISO.9945.Kernel.File.Open Tests`.Test.`Edge Case` {
                 _ = try ISO.`9945`.Kernel.File.Open.open(
                     path: path,
                     mode: .write,
-                    options: [],
-                    permissions: .standard
+                    permissions: .standard,
+                    options: []
                 )
             }
         }

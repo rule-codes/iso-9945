@@ -97,8 +97,8 @@ extension `ISO.9945.Kernel.File.Handle Tests`.Test.Unit {
             try ISO.`9945`.Kernel.File.Open.open(
                 path: p,
                 mode: .read,
-                options: [],
-                permissions: .ownerReadWrite
+                permissions: .ownerReadWrite,
+                options: []
             )
         }
         let fd2IsValid = fd2.isValid
@@ -134,8 +134,8 @@ extension `ISO.9945.Kernel.File.Handle Tests`.Test.Unit {
             try ISO.`9945`.Kernel.File.Open.open(
                 path: p,
                 mode: .read,
-                options: [],
-                permissions: .ownerReadWrite
+                permissions: .ownerReadWrite,
+                options: []
             )
         }
         let fd2IsValid = fd2.isValid

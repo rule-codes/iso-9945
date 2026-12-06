@@ -17,8 +17,8 @@ public enum KernelIOTest {
             try ISO.`9945`.Kernel.File.Open.open(
                 path: p,
                 mode: .readWrite,
-                options: [.create, .truncate, .exclusive],
-                permissions: .ownerReadWrite
+                permissions: .ownerReadWrite,
+                options: [.create, .truncate, .exclusive]
             )
         }
     }

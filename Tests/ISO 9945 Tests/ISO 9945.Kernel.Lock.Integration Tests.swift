@@ -88,8 +88,8 @@ private func openLockTestFile(
         try ISO.`9945`.Kernel.File.Open.open(
             path: p,
             mode: .readWrite,
-            options: [],
-            permissions: .ownerReadWrite
+            permissions: .ownerReadWrite,
+            options: []
         )
     }
 }

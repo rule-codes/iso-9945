@@ -13,15 +13,15 @@ extension ISO.`9945`.Kernel.File.Open {
     public static func open(
         path: borrowing Path.Borrowed,
         mode: ISO.`9945`.Kernel.File.Open.Mode,
-        options: ISO.`9945`.Kernel.File.Open.Options,
-        permissions: ISO.`9945`.Kernel.File.Permissions
+        permissions: ISO.`9945`.Kernel.File.Permissions,
+        options: ISO.`9945`.Kernel.File.Open.Options
     ) throws(ISO.`9945`.Kernel.File.Open.Error) -> ISO.`9945`.Kernel.Descriptor {
         try unsafe path.withUnsafePointer { cString throws(ISO.`9945`.Kernel.File.Open.Error) in
             try unsafe _open(
                 unsafePath: cString,
                 mode: mode,
-                options: options,
-                permissions: permissions
+                permissions: permissions,
+                options: options
             )
         }
     }
@@ -30,8 +30,8 @@ extension ISO.`9945`.Kernel.File.Open {
     internal static func _open(
         unsafePath: UnsafePointer<Path.Char>,
         mode: ISO.`9945`.Kernel.File.Open.Mode,
-        options: ISO.`9945`.Kernel.File.Open.Options,
-        permissions: ISO.`9945`.Kernel.File.Permissions
+        permissions: ISO.`9945`.Kernel.File.Permissions,
+        options: ISO.`9945`.Kernel.File.Open.Options
     ) throws(ISO.`9945`.Kernel.File.Open.Error) -> ISO.`9945`.Kernel.Descriptor {
         let cPath = unsafe UnsafePointer<CChar>(unsafePath)
 

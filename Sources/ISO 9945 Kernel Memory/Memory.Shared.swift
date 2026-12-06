@@ -16,8 +16,8 @@ extension Memory.Shared {
     public static func shm_open(
         name: UnsafePointer<CChar>,
         access: Memory.Shared.Access,
-        options: Memory.Shared.Options = [],
-        permissions: ISO.`9945`.Kernel.File.Permissions = .ownerReadWrite
+        permissions: ISO.`9945`.Kernel.File.Permissions = .ownerReadWrite,
+        options: Memory.Shared.Options = []
     ) throws(Memory.Shared.Error) -> Int32 {
 
         guard access.read || access.write else {
@@ -56,14 +56,14 @@ extension Memory.Shared {
     public static func open(
         name: UnsafePointer<CChar>,
         access: Memory.Shared.Access,
-        options: Memory.Shared.Options = [],
-        permissions: ISO.`9945`.Kernel.File.Permissions = .ownerReadWrite
+        permissions: ISO.`9945`.Kernel.File.Permissions = .ownerReadWrite,
+        options: Memory.Shared.Options = []
     ) throws(Memory.Shared.Error) -> ISO.`9945`.Kernel.Descriptor {
         let fd = try unsafe shm_open(
             name: name,
             access: access,
-            options: options,
-            permissions: permissions
+            permissions: permissions,
+            options: options
         )
         return ISO.`9945`.Kernel.Descriptor(_rawValue: fd)
     }

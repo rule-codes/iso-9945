@@ -18,8 +18,8 @@ extension `ISO 9945.Kernel.File.IO Tests` {
                 let fd = try ISO.`9945`.Kernel.File.Open.open(
                     path: path,
                     mode: .readWrite,
-                    options: [.create, .truncate],
-                    permissions: .standard
+                    permissions: .standard,
+                    options: [.create, .truncate]
                 )
 
                 let fdIsValid = fd.isValid
@@ -44,8 +44,8 @@ extension `ISO 9945.Kernel.File.IO Tests` {
                     _ = try ISO.`9945`.Kernel.File.Open.open(
                         path: path,
                         mode: .read,
-                        options: [],
-                        permissions: 0
+                        permissions: 0,
+                        options: []
                     )
                 }
             } catch {
@@ -64,8 +64,8 @@ extension `ISO 9945.Kernel.File.IO Tests` {
                 let fd = try ISO.`9945`.Kernel.File.Open.open(
                     path: path,
                     mode: .readWrite,
-                    options: [.create, .truncate],
-                    permissions: .standard
+                    permissions: .standard,
+                    options: [.create, .truncate]
                 )
 
                 defer {
@@ -99,8 +99,8 @@ extension `ISO 9945.Kernel.File.IO Tests` {
                 let fd = try ISO.`9945`.Kernel.File.Open.open(
                     path: path,
                     mode: .readWrite,
-                    options: [.create, .truncate],
-                    permissions: .standard
+                    permissions: .standard,
+                    options: [.create, .truncate]
                 )
 
                 defer {

@@ -15,9 +15,9 @@ extension Memory.Map {
         addr: Memory.Address? = nil,
         length: Memory.Address.Count,
         protection: Protection,
-        flags: Options,
         fd: Int32 = -1,
-        offset: ISO.`9945`.Kernel.File.Offset = .zero
+        offset: ISO.`9945`.Kernel.File.Offset = .zero,
+        flags: Options
     ) throws(Error) -> Memory.Address {
         guard let byteCount = Int(exactly: length), byteCount > 0 else {
             throw .invalid(.length)
@@ -46,17 +46,17 @@ extension Memory.Map {
         addr: Memory.Address? = nil,
         length: Memory.Address.Count,
         protection: Protection,
-        flags: Options,
         descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
-        offset: ISO.`9945`.Kernel.File.Offset = .zero
+        offset: ISO.`9945`.Kernel.File.Offset = .zero,
+        flags: Options
     ) throws(Error) -> Memory.Address {
         try map(
             addr: addr,
             length: length,
             protection: protection,
-            flags: flags,
             fd: descriptor._rawValue,
-            offset: offset
+            offset: offset,
+            flags: flags
         )
     }
 

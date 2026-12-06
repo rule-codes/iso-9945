@@ -30,16 +30,16 @@ extension ISO.`9945`.Kernel.Socket.Send {
     public static func to(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         from span: Swift::Span<Byte>,
-        options: ISO.`9945`.Kernel.Socket.Message.Options = [],
         address: ISO.`9945`.Kernel.Socket.Address.Storage,
-        addressLength: ISO.`9945`.Kernel.Socket.Address.Length
+        addressLength: ISO.`9945`.Kernel.Socket.Address.Length,
+        options: ISO.`9945`.Kernel.Socket.Message.Options = []
     ) throws(ISO.`9945`.Kernel.Socket.Error) -> Int {
         try to(
             fd: descriptor._rawValue,
             from: span,
-            options: options,
             address: address,
-            addressLength: addressLength
+            addressLength: addressLength,
+            options: options
         )
     }
 
@@ -80,9 +80,9 @@ extension ISO.`9945`.Kernel.Socket.Send {
     internal static func to(
         fd: Int32,
         from span: Swift::Span<Byte>,
-        options: ISO.`9945`.Kernel.Socket.Message.Options = [],
         address: ISO.`9945`.Kernel.Socket.Address.Storage,
-        addressLength: ISO.`9945`.Kernel.Socket.Address.Length
+        addressLength: ISO.`9945`.Kernel.Socket.Address.Length,
+        options: ISO.`9945`.Kernel.Socket.Message.Options = []
     ) throws(ISO.`9945`.Kernel.Socket.Error) -> Int {
         try span.withUnsafeBytes { buffer throws(ISO.`9945`.Kernel.Socket.Error) -> Int in
 

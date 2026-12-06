@@ -31,8 +31,8 @@
                         let fd = try ISO.`9945`.Kernel.File.Open.open(
                             path: kernelPath,
                             mode: .readWrite,
-                            options: [],
-                            permissions: 0
+                            permissions: 0,
+                            options: []
                         )
                         return hold(fd, forMilliseconds: milliseconds)
                     } catch {
