@@ -35,7 +35,7 @@ extension ISO.`9945`.Kernel.Socket.Receive {
         into span: inout Span<Byte>.Mutable,
         options: ISO.`9945`.Kernel.Socket.Message.Options = []
     ) throws(ISO.`9945`.Kernel.Socket.Error) -> (
-        count: Int, address: ISO.`9945`.Kernel.Socket.Address.Storage,
+        count: Cardinal, address: ISO.`9945`.Kernel.Socket.Address.Storage,
         addressLength: ISO.`9945`.Kernel.Socket.Address.Length
     ) {
         try from(fd: descriptor._rawValue, into: &span, options: options)
@@ -78,14 +78,14 @@ extension ISO.`9945`.Kernel.Socket.Receive {
         into span: inout Span<Byte>.Mutable,
         options: ISO.`9945`.Kernel.Socket.Message.Options = []
     ) throws(ISO.`9945`.Kernel.Socket.Error) -> (
-        count: Int, address: ISO.`9945`.Kernel.Socket.Address.Storage,
+        count: Cardinal, address: ISO.`9945`.Kernel.Socket.Address.Storage,
         addressLength: ISO.`9945`.Kernel.Socket.Address.Length
     ) {
         try span.withUnsafeMutableBytes {
             (
                 buffer: UnsafeMutableRawBufferPointer
             ) throws(ISO.`9945`.Kernel.Socket.Error) -> (
-                count: Int, address: ISO.`9945`.Kernel.Socket.Address.Storage,
+                count: Cardinal, address: ISO.`9945`.Kernel.Socket.Address.Storage,
                 addressLength: ISO.`9945`.Kernel.Socket.Address.Length
             ) in
 
@@ -112,7 +112,7 @@ extension ISO.`9945`.Kernel.Socket.Receive {
             }
 
             return (
-                count: count, address: storage,
+                count: Cardinal(UInt(count)), address: storage,
                 addressLength: ISO.`9945`.Kernel.Socket.Address.Length(UInt(addrLen))
             )
         }
