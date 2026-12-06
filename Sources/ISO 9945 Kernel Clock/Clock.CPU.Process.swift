@@ -6,16 +6,6 @@
     internal import Musl
 #endif
 
-extension Clock.CPU {
-
-    public enum Process {}
-}
-
-extension Clock.CPU.Process {
-
-    public typealias Instant = Clock.Instant<Clock.CPU.Process>
-}
-
 extension Clock.CPU.Process {
 
     public static func now() -> Instant {

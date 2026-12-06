@@ -10,11 +10,6 @@ import Memory
 
 extension Memory.Lock {
 
-    public enum All {}
-}
-
-extension Memory.Lock {
-
     public static func lockAll(flags: Int32) throws(Error) {
         guard mlockall(flags) == 0 else {
             throw .lockAll(.captureErrno())

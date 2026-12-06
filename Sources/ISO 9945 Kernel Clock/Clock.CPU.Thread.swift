@@ -6,16 +6,6 @@
     internal import Musl
 #endif
 
-extension Clock.CPU {
-
-    public enum Thread {}
-}
-
-extension Clock.CPU.Thread {
-
-    public typealias Instant = Clock.Instant<Clock.CPU.Thread>
-}
-
 #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS) || os(Linux)
     extension Clock.CPU.Thread {
 
