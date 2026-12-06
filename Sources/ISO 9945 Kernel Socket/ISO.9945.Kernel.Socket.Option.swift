@@ -48,16 +48,6 @@ extension ISO.`9945`.Kernel.Socket.Option {
     ) throws(ISO.`9945`.Kernel.Socket.Error) {
         try set(fd: descriptor._rawValue, level: level, name: Int32(name), enabled: setting == .enabled)
     }
-
-    @available(*, deprecated, message: "rewrite: set($0, level: $1, name: $2, to: $3 ? .enabled : .disabled)")
-    public static func set(
-        _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
-        level: Level,
-        name: Name,
-        enabled: Bool
-    ) throws(ISO.`9945`.Kernel.Socket.Error) {
-        try set(descriptor, level: level, name: name, to: enabled ? .enabled : .disabled)
-    }
 }
 
 extension ISO.`9945`.Kernel.Socket.Option {

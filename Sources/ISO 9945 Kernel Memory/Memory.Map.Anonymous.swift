@@ -28,13 +28,4 @@ extension Memory.Map.Anonymous {
 
         return Memory.Map.Region(base: addr, length: length)
     }
-
-    @available(*, deprecated, message: "rewrite: map(length: $0, protection: $1, sharing: $2 ? .shared : .private)")
-    public static func map(
-        length: Memory.Address.Count,
-        protection: Memory.Map.Protection = [.read, .write],
-        shared: Bool
-    ) throws(Memory.Map.Error) -> Memory.Map.Region {
-        try map(length: length, protection: protection, sharing: shared ? .shared : .private)
-    }
 }

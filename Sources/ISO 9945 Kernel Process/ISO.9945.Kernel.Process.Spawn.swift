@@ -109,41 +109,4 @@ extension ISO.`9945`.Kernel.Process.Spawn {
 }
 
 extension ISO.`9945`.Kernel.Process.Spawn {
-
-    @unsafe
-    @_spi(Syscall)
-    @available(*, deprecated, message: "rewrite: spawn(path: $0, argv: $1, envp: $2, actions: $3, isolation: $4 ? .isolated : .inherited)")
-    public static func spawn(
-        path: UnsafePointer<CChar>,
-        argv: UnsafePointer<UnsafePointer<CChar>?>,
-        envp: UnsafePointer<UnsafePointer<CChar>?>,
-        actions: borrowing Actions,
-        isolated: Bool
-    ) throws(ISO.`9945`.Kernel.Process.Error) -> ISO.`9945`.Kernel.Process.ID {
-        try unsafe spawn(
-            path: path,
-            argv: argv,
-            envp: envp,
-            actions: actions,
-            isolation: isolated ? .isolated : .inherited
-        )
-    }
-
-    @unsafe
-    @available(*, deprecated, message: "rewrite: spawn(path: $0, argv: $1, envp: $2, actions: $3, isolation: $4 ? .isolated : .inherited)")
-    public static func spawn(
-        path: UnsafePointer<Path.Char>,
-        argv: UnsafePointer<UnsafePointer<Path.Char>?>,
-        envp: UnsafePointer<UnsafePointer<Path.Char>?>,
-        actions: borrowing Actions,
-        isolated: Bool
-    ) throws(ISO.`9945`.Kernel.Process.Error) -> ISO.`9945`.Kernel.Process.ID {
-        try unsafe spawn(
-            path: path,
-            argv: argv,
-            envp: envp,
-            actions: actions,
-            isolation: isolated ? .isolated : .inherited
-        )
-    }
 }
