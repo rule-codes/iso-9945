@@ -27,3 +27,12 @@ extension ISO.`9945`.Kernel.Socket.Option.Level {
 
     public static let ipv6 = Self(rawValue: Int32(IPPROTO_IPV6))
 }
+
+extension Int32 {
+
+    /// The C value `level` stands for.
+    @inlinable
+    public init(_ level: ISO.`9945`.Kernel.Socket.Option.Level) {
+        self = level.rawValue
+    }
+}

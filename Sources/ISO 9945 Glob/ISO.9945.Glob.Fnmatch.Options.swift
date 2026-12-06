@@ -22,3 +22,12 @@ extension ISO.`9945`.Glob.Fnmatch.Options {
 
     public static let casefold = Self(rawValue: iso9945_fnm_casefold())
 }
+
+extension Int32 {
+
+    /// The C value `options` stands for.
+    @inlinable
+    public init(_ options: ISO.`9945`.Glob.Fnmatch.Options) {
+        self = options.rawValue
+    }
+}

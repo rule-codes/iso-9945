@@ -21,6 +21,6 @@ extension ISO.`9945`.Kernel.Process.Status.Stop {
 
     public var signal: ISO.`9945`.Kernel.Signal.Number? {
         guard status.stopped else { return nil }
-        return ISO.`9945`.Kernel.Signal.Number(rawValue: swift_WSTOPSIG(status.rawValue))
+        return ISO.`9945`.Kernel.Signal.Number(rawValue: swift_WSTOPSIG(Int32(status)))
     }
 }

@@ -8,3 +8,12 @@ extension ISO.`9945`.Kernel.Signal {
         }
     }
 }
+
+extension Int32 {
+
+    /// The C signal number `number` stands for.
+    @inlinable
+    public init(_ number: ISO.`9945`.Kernel.Signal.Number) {
+        self = number.rawValue
+    }
+}

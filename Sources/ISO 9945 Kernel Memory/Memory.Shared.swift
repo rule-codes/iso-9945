@@ -38,7 +38,7 @@ extension Memory.Shared {
 
         #if canImport(Darwin)
 
-            let fd = unsafe iso9945_shm_open(name, flags, mode_t(permissions.rawValue))
+            let fd = unsafe iso9945_shm_open(name, flags, mode_t(UInt16(permissions)))
         #elseif canImport(Glibc)
 
             let fd = unsafe Glibc.shm_open(name, flags, mode_t(permissions.rawValue))

@@ -28,7 +28,7 @@ extension ISO.`9945`.Kernel.Signal.Set {
 
     public init(_ signal: ISO.`9945`.Kernel.Signal.Number) throws(ISO.`9945`.Kernel.Signal.Error) {
         self.init()
-        guard unsafe sigaddset(&self.storage, signal.rawValue) == 0 else {
+        guard unsafe sigaddset(&self.storage, Int32(signal)) == 0 else {
             throw .set(Error::Error.Code.captureErrno())
         }
     }
@@ -38,7 +38,7 @@ extension ISO.`9945`.Kernel.Signal.Set {
     ) throws(ISO.`9945`.Kernel.Signal.Error) {
         self.init()
         for signal in signals {
-            guard unsafe sigaddset(&self.storage, signal.rawValue) == 0 else {
+            guard unsafe sigaddset(&self.storage, Int32(signal)) == 0 else {
                 throw .set(Error::Error.Code.captureErrno())
             }
         }
@@ -46,13 +46,13 @@ extension ISO.`9945`.Kernel.Signal.Set {
 
     public init(__unchecked: Void, _ signal: ISO.`9945`.Kernel.Signal.Number) {
         self.init()
-        _ = unsafe sigaddset(&self.storage, signal.rawValue)
+        _ = unsafe sigaddset(&self.storage, Int32(signal))
     }
 
     public mutating func insert(
         _ signal: ISO.`9945`.Kernel.Signal.Number
     ) throws(ISO.`9945`.Kernel.Signal.Error) {
-        guard unsafe sigaddset(&self.storage, signal.rawValue) == 0 else {
+        guard unsafe sigaddset(&self.storage, Int32(signal)) == 0 else {
             throw .set(Error::Error.Code.captureErrno())
         }
     }
@@ -60,7 +60,7 @@ extension ISO.`9945`.Kernel.Signal.Set {
     public mutating func remove(
         _ signal: ISO.`9945`.Kernel.Signal.Number
     ) throws(ISO.`9945`.Kernel.Signal.Error) {
-        guard unsafe sigdelset(&self.storage, signal.rawValue) == 0 else {
+        guard unsafe sigdelset(&self.storage, Int32(signal)) == 0 else {
             throw .set(Error::Error.Code.captureErrno())
         }
     }
@@ -69,7 +69,7 @@ extension ISO.`9945`.Kernel.Signal.Set {
         _ signal: ISO.`9945`.Kernel.Signal.Number
     ) throws(ISO.`9945`.Kernel.Signal.Error) -> Bool {
         var mutableStorage = storage
-        let result = unsafe sigismember(&mutableStorage, signal.rawValue)
+        let result = unsafe sigismember(&mutableStorage, Int32(signal))
         guard result >= 0 else {
             throw .set(Error::Error.Code.captureErrno())
         }

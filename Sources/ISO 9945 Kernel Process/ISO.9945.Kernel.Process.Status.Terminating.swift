@@ -21,6 +21,6 @@ extension ISO.`9945`.Kernel.Process.Status.Terminating {
 
     public var signal: ISO.`9945`.Kernel.Signal.Number? {
         guard status.signaled else { return nil }
-        return ISO.`9945`.Kernel.Signal.Number(rawValue: swift_WTERMSIG(status.rawValue))
+        return ISO.`9945`.Kernel.Signal.Number(rawValue: swift_WTERMSIG(Int32(status)))
     }
 }

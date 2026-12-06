@@ -31,9 +31,9 @@ extension ISO.`9945`.Kernel.Socket.Address.Unix {
         self.init()
         withUnsafeMutableBytes(of: &cValue.sun_path) { dst in
             for (index, byte) in bytes.enumerated() {
-                unsafe (dst[index] = byte)
+                unsafe dst[index] = byte
             }
-            unsafe (dst[bytes.count] = 0)
+            unsafe dst[bytes.count] = 0
         }
         #if canImport(Darwin)
             cValue.sun_len = UInt8(Self.pathOffset + bytes.count + 1)

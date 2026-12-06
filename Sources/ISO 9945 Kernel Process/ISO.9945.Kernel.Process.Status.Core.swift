@@ -22,10 +22,10 @@ extension ISO.`9945`.Kernel.Process.Status.Core {
     public var dumped: Bool {
         #if canImport(Darwin)
             guard status.signaled else { return false }
-            return swift_WCOREDUMP(status.rawValue) != 0
+            return swift_WCOREDUMP(Int32(status)) != 0
         #elseif canImport(Glibc)
             guard status.signaled else { return false }
-            return swift_WCOREDUMP(status.rawValue) != 0
+            return swift_WCOREDUMP(Int32(status)) != 0
         #else
             return false
         #endif

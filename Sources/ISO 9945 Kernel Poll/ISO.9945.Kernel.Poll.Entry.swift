@@ -34,7 +34,7 @@ extension ISO.`9945`.Kernel.Poll.Entry {
 
     public var requested: ISO.`9945`.Kernel.Poll.Events {
         get { ISO.`9945`.Kernel.Poll.Events(rawValue: cValue.events) }
-        set { cValue.events = newValue.rawValue }
+        set { cValue.events = Int16(newValue) }
     }
 
     public var returned: ISO.`9945`.Kernel.Poll.Events {

@@ -36,3 +36,12 @@ extension Memory.Lock.All.Options {
 
     public static let future = Self(rawValue: MCL_FUTURE)
 }
+
+extension Int32 {
+
+    /// The C value `options` stands for.
+    @inlinable
+    public init(_ options: Memory.Lock.All.Options) {
+        self = options.rawValue
+    }
+}

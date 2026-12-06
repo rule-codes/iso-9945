@@ -36,3 +36,12 @@ extension ISO.`9945`.Kernel.Socket.Backlog: CustomStringConvertible {
         "\(rawValue)"
     }
 }
+
+extension Int32 {
+
+    /// The C value `backlog` stands for.
+    @inlinable
+    public init(_ backlog: ISO.`9945`.Kernel.Socket.Backlog) {
+        self = backlog.rawValue
+    }
+}

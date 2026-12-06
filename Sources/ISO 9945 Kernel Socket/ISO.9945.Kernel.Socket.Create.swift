@@ -20,7 +20,7 @@ extension ISO.`9945`.Kernel.Socket.Create {
         kind: ISO.`9945`.Kernel.Socket.Kind,
         protocol: Int32 = 0
     ) throws(ISO.`9945`.Kernel.Socket.Error) -> ISO.`9945`.Kernel.Descriptor {
-        let fd = socket(domain.rawValue, kind.rawValue, `protocol`)
+        let fd = socket(Int32(domain), Int32(kind), `protocol`)
 
         guard fd >= 0 else {
             throw ISO.`9945`.Kernel.Socket.Error.current()

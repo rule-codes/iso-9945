@@ -29,3 +29,12 @@ extension ISO.`9945`.Kernel.Process.Wait.Options {
 
     public static let stopped = Self(rawValue: WSTOPPED)
 }
+
+extension Int32 {
+
+    /// The C value `options` stands for.
+    @inlinable
+    public init(_ options: ISO.`9945`.Kernel.Process.Wait.Options) {
+        self = options.rawValue
+    }
+}

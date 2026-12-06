@@ -49,3 +49,12 @@ extension ISO.`9945`.Kernel.Process.Status {
 
     public var core: Core { Core(self) }
 }
+
+extension Int32 {
+
+    /// The C value `status` stands for.
+    @inlinable
+    public init(_ status: ISO.`9945`.Kernel.Process.Status) {
+        self = status.rawValue
+    }
+}

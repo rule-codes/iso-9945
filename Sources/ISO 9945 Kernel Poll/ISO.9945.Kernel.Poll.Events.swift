@@ -34,3 +34,12 @@ extension ISO.`9945`.Kernel.Poll.Events {
 
     public static let invalid = Self(rawValue: Int16(POLLNVAL))
 }
+
+extension Int16 {
+
+    /// The C value `events` stands for.
+    @inlinable
+    public init(_ events: ISO.`9945`.Kernel.Poll.Events) {
+        self = events.rawValue
+    }
+}

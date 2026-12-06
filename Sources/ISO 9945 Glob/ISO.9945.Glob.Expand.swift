@@ -21,7 +21,7 @@ extension ISO.`9945`.Glob {
 
         let result = unsafe glob(
             UnsafeRawPointer(pattern.pointer).assumingMemoryBound(to: CChar.self),
-            options.rawValue,
+            Int32(options),
             nil,
             &gt
         )

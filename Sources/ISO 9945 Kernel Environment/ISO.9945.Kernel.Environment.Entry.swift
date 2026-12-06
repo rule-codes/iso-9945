@@ -22,7 +22,7 @@ extension ISO.`9945`.Kernel.Environment {
             separator: Cardinal,
             length: Cardinal
         ) {
-            unsafe (self._base = base)
+            unsafe self._base = base
             self._separator = Int(bitPattern: separator)
             self._length = Int(bitPattern: length)
         }

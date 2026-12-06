@@ -5,7 +5,7 @@
         @inlinable
         @unsafe
         package init(_ pointer: UnsafePointer<UInt8>) {
-            unsafe (self = UnsafeRawPointer(pointer).assumingMemoryBound(to: CChar.self))
+            unsafe self = UnsafeRawPointer(pointer).assumingMemoryBound(to: CChar.self)
         }
     }
 
@@ -14,7 +14,7 @@
         @inlinable
         @unsafe
         package init(_ pointer: UnsafeMutablePointer<UInt8>) {
-            unsafe (self = UnsafeMutableRawPointer(pointer).assumingMemoryBound(to: CChar.self))
+            unsafe self = UnsafeMutableRawPointer(pointer).assumingMemoryBound(to: CChar.self)
         }
     }
 
@@ -23,7 +23,7 @@
         @inlinable
         @unsafe
         package init(_ pointer: UnsafePointer<CChar>) {
-            unsafe (self = UnsafeRawPointer(pointer).assumingMemoryBound(to: UInt8.self))
+            unsafe self = UnsafeRawPointer(pointer).assumingMemoryBound(to: UInt8.self)
         }
     }
 
@@ -32,7 +32,7 @@
         @inlinable
         @unsafe
         package init(_ pointer: UnsafeMutablePointer<CChar>) {
-            unsafe (self = UnsafeMutableRawPointer(pointer).assumingMemoryBound(to: UInt8.self))
+            unsafe self = UnsafeMutableRawPointer(pointer).assumingMemoryBound(to: UInt8.self)
         }
     }
 

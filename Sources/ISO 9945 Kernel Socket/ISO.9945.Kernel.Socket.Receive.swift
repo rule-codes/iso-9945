@@ -66,7 +66,7 @@ extension ISO.`9945`.Kernel.Socket.Receive {
                     fd,
                     buffer.baseAddress ?? UnsafeMutableRawPointer(fallback),
                     buffer.count,
-                    options.rawValue
+                    Int32(options)
                 )
             }
             guard result >= 0 else {
@@ -103,7 +103,7 @@ extension ISO.`9945`.Kernel.Socket.Receive {
                         fd,
                         buffer.baseAddress ?? UnsafeMutableRawPointer(fallback),
                         buffer.count,
-                        options.rawValue,
+                        Int32(options),
                         sockaddrPtr,
                         &addrLen
                     )
@@ -129,7 +129,7 @@ extension ISO.`9945`.Kernel.Socket.Receive {
         let result = unsafe recvmsg(
             fd,
             &header.cValue,
-            options.rawValue
+            Int32(options)
         )
 
         guard result >= 0 else {

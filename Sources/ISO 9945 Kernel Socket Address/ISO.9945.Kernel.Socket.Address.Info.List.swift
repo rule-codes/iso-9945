@@ -36,9 +36,9 @@ extension ISO.`9945`.Kernel.Socket.Address.Info.List {
     ) throws(ISO.`9945`.Kernel.Socket.Address.Info.Error) -> Self {
         var head: UnsafeMutablePointer<addrinfo>? = nil
         var constraints = unsafe addrinfo()
-        unsafe constraints.ai_flags = hints.options.rawValue
-        unsafe constraints.ai_family = hints.family.rawValue
-        unsafe constraints.ai_socktype = hints.kind?.rawValue ?? 0
+        unsafe constraints.ai_flags = Int32(hints.options)
+        unsafe constraints.ai_family = Int32(hints.family)
+        unsafe constraints.ai_socktype = hints.kind.map { Int32($0) } ?? 0
         unsafe constraints.ai_protocol = hints.protocol
 
         let code = host.withCString { hostPointer in

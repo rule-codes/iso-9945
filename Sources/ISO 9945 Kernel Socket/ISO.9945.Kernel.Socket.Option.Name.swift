@@ -72,3 +72,12 @@ extension ISO.`9945`.Kernel.Socket.Option.Name {
 
     public static let ipv6Only = Self(rawValue: IPV6_V6ONLY)
 }
+
+extension Int32 {
+
+    /// The C value `name` stands for.
+    @inlinable
+    public init(_ name: ISO.`9945`.Kernel.Socket.Option.Name) {
+        self = name.rawValue
+    }
+}

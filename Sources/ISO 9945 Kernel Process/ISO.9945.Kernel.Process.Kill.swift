@@ -18,11 +18,11 @@ extension ISO.`9945`.Kernel.Process.Kill {
         _ signal: ISO.`9945`.Kernel.Signal.Number
     ) throws(ISO.`9945`.Kernel.Process.Error) {
         #if canImport(Darwin)
-            let rc = Darwin.kill(process.rawValue, signal.rawValue)
+            let rc = Darwin.kill(process.rawValue, Int32(signal))
         #elseif canImport(Glibc)
-            let rc = Glibc.kill(process.rawValue, signal.rawValue)
+            let rc = Glibc.kill(process.rawValue, Int32(signal))
         #elseif canImport(Musl)
-            let rc = Musl.kill(process.rawValue, signal.rawValue)
+            let rc = Musl.kill(process.rawValue, Int32(signal))
         #endif
 
         if rc == -1 {

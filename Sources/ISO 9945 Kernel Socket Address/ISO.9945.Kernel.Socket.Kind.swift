@@ -43,3 +43,12 @@ extension ISO.`9945`.Kernel.Socket.Kind {
         public static let sequencedPacket = Self(rawValue: Int32(SOCK_SEQPACKET))
     #endif
 }
+
+extension Int32 {
+
+    /// The C value `kind` stands for.
+    @inlinable
+    public init(_ kind: ISO.`9945`.Kernel.Socket.Kind) {
+        self = kind.rawValue
+    }
+}

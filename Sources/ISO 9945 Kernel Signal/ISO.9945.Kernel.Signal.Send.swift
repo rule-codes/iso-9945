@@ -17,7 +17,7 @@ extension ISO.`9945`.Kernel.Signal.Send {
         _ signal: ISO.`9945`.Kernel.Signal.Number,
         pid: ISO.`9945`.Kernel.Process.ID
     ) throws(ISO.`9945`.Kernel.Signal.Error) {
-        guard kill(pid.rawValue, signal.rawValue) == 0 else {
+        guard kill(Int32(pid), Int32(signal)) == 0 else {
             throw .send(Error::Error.Code.captureErrno())
         }
     }
@@ -25,7 +25,7 @@ extension ISO.`9945`.Kernel.Signal.Send {
     public static func toSelf(
         _ signal: ISO.`9945`.Kernel.Signal.Number
     ) throws(ISO.`9945`.Kernel.Signal.Error) {
-        guard raise(signal.rawValue) == 0 else {
+        guard raise(Int32(signal)) == 0 else {
             throw .send(Error::Error.Code.captureErrno())
         }
     }
@@ -38,7 +38,7 @@ extension ISO.`9945`.Kernel.Signal.Send {
         guard pgid.underlying != 1, pgid.underlying != Int32.min else {
             throw .send(.posix(EINVAL))
         }
-        guard kill(-pgid.underlying, signal.rawValue) == 0 else {
+        guard kill(-pgid.underlying, Int32(signal)) == 0 else {
             throw .send(Error::Error.Code.captureErrno())
         }
     }

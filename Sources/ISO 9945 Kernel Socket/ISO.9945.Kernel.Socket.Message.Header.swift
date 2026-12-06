@@ -72,6 +72,6 @@ extension ISO.`9945`.Kernel.Socket.Message.Header {
 
     public var flags: ISO.`9945`.Kernel.Socket.Message.Options {
         get { unsafe ISO.`9945`.Kernel.Socket.Message.Options(rawValue: cValue.msg_flags) }
-        set { unsafe cValue.msg_flags = newValue.rawValue }
+        set { unsafe cValue.msg_flags = Int32(newValue) }
     }
 }

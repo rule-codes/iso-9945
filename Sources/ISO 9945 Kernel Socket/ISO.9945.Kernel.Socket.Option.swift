@@ -20,7 +20,7 @@ extension ISO.`9945`.Kernel.Socket.Option {
         level: Level,
         name: Name
     ) throws(ISO.`9945`.Kernel.Socket.Error) -> Int32 {
-        try get(fd: descriptor._rawValue, level: level, name: name.rawValue)
+        try get(fd: descriptor._rawValue, level: level, name: Int32(name))
     }
 
     public static func set(
@@ -29,7 +29,7 @@ extension ISO.`9945`.Kernel.Socket.Option {
         name: Name,
         value: Int32
     ) throws(ISO.`9945`.Kernel.Socket.Error) {
-        try set(fd: descriptor._rawValue, level: level, name: name.rawValue, value: value)
+        try set(fd: descriptor._rawValue, level: level, name: Int32(name), value: value)
     }
 
     public static func get(
@@ -37,7 +37,7 @@ extension ISO.`9945`.Kernel.Socket.Option {
         level: Level,
         name: Name
     ) throws(ISO.`9945`.Kernel.Socket.Error) -> Bool {
-        try get(fd: descriptor._rawValue, level: level, name: name.rawValue)
+        try get(fd: descriptor._rawValue, level: level, name: Int32(name))
     }
 
     public static func set(
@@ -46,7 +46,7 @@ extension ISO.`9945`.Kernel.Socket.Option {
         name: Name,
         to setting: Setting
     ) throws(ISO.`9945`.Kernel.Socket.Error) {
-        try set(fd: descriptor._rawValue, level: level, name: name.rawValue, enabled: setting == .enabled)
+        try set(fd: descriptor._rawValue, level: level, name: Int32(name), enabled: setting == .enabled)
     }
 
     @available(*, deprecated, message: "rewrite: set($0, level: $1, name: $2, to: $3 ? .enabled : .disabled)")
@@ -72,7 +72,7 @@ extension ISO.`9945`.Kernel.Socket.Option {
 
         let rc = unsafe getsockopt(
             fd,
-            level.rawValue,
+            Int32(level),
             name,
             &value,
             &len
@@ -94,7 +94,7 @@ extension ISO.`9945`.Kernel.Socket.Option {
         var val = value
         let rc = unsafe setsockopt(
             fd,
-            level.rawValue,
+            Int32(level),
             name,
             &val,
             socklen_t(MemoryLayout<Int32>.size)

@@ -30,3 +30,12 @@ extension ISO.`9945`.Glob.Expand.Options {
 
     public static let noescape = Self(rawValue: GLOB_NOESCAPE)
 }
+
+extension Int32 {
+
+    /// The C value `options` stands for.
+    @inlinable
+    public init(_ options: ISO.`9945`.Glob.Expand.Options) {
+        self = options.rawValue
+    }
+}

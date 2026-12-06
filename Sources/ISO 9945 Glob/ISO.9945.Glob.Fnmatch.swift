@@ -15,7 +15,7 @@ extension ISO.`9945`.Glob {
         let result = unsafe iso9945_fnmatch(
             UnsafeRawPointer(pattern.pointer).assumingMemoryBound(to: CChar.self),
             UnsafeRawPointer(name.pointer).assumingMemoryBound(to: CChar.self),
-            options.rawValue
+            Int32(options)
         )
         if result == 0 { return true }
         if result == iso9945_fnm_nomatch() { return false }

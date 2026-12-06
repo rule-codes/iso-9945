@@ -47,20 +47,20 @@ extension ISO.`9945`.Kernel.File.Open {
             }
 
         #if canImport(Darwin)
-            let flags = accessMode | options.rawValue
+            let flags = accessMode | Int32(options)
 
             let fd = unsafe Darwin.open(cPath, flags, mode_t(permissions.rawValue))
             guard fd >= 0 else {
                 throw ISO.`9945`.Kernel.File.Open.Error.current()
             }
         #elseif canImport(Musl)
-            let flags = accessMode | options.rawValue
+            let flags = accessMode | Int32(options)
             let fd = unsafe Musl.open(cPath, flags, mode_t(permissions.rawValue))
             guard fd >= 0 else {
                 throw ISO.`9945`.Kernel.File.Open.Error.current()
             }
         #elseif canImport(Glibc)
-            let flags = accessMode | options.rawValue
+            let flags = accessMode | Int32(options)
             let fd = unsafe Glibc.open(cPath, flags, mode_t(permissions.rawValue))
             guard fd >= 0 else {
                 throw ISO.`9945`.Kernel.File.Open.Error.current()

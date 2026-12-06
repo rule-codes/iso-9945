@@ -70,3 +70,11 @@ extension Memory.Map.Advice {
         }
     }
 #endif
+
+extension Int32 {
+
+    /// The C value `advice` stands for.
+    init(_ advice: Memory.Map.Advice) {
+        self = advice.rawValue
+    }
+}

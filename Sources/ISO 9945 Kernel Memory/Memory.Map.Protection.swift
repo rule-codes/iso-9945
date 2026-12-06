@@ -18,3 +18,11 @@ extension Memory.Map.Protection {
 
     public static let readWrite = read | write
 }
+
+extension Int32 {
+
+    /// The C value `protection` stands for.
+    init(_ protection: Memory.Map.Protection) {
+        self = protection.rawValue
+    }
+}

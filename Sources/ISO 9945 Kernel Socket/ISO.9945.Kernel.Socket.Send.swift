@@ -67,7 +67,7 @@ extension ISO.`9945`.Kernel.Socket.Send {
                     fd,
                     buffer.baseAddress ?? UnsafeRawPointer(fallback),
                     buffer.count,
-                    options.rawValue
+                    Int32(options)
                 )
             }
             guard result >= 0 else {
@@ -94,7 +94,7 @@ extension ISO.`9945`.Kernel.Socket.Send {
                         fd,
                         buffer.baseAddress ?? UnsafeRawPointer(fallback),
                         buffer.count,
-                        options.rawValue,
+                        Int32(options),
                         sockaddrPtr,
                         socklen_t(addressLength)
                     )
@@ -115,7 +115,7 @@ extension ISO.`9945`.Kernel.Socket.Send {
         let result = unsafe sendmsg(
             fd,
             &header.cValue,
-            options.rawValue
+            Int32(options)
         )
 
         guard result >= 0 else {

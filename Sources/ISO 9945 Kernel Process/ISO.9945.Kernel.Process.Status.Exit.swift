@@ -21,6 +21,6 @@ extension ISO.`9945`.Kernel.Process.Status.Exit {
 
     public var code: Int32? {
         guard status.exited else { return nil }
-        return swift_WEXITSTATUS(status.rawValue)
+        return swift_WEXITSTATUS(Int32(status))
     }
 }

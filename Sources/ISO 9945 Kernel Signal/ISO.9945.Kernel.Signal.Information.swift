@@ -15,13 +15,13 @@ extension ISO.`9945`.Kernel.Signal {
         internal var cValue: siginfo_t
 
         public init() {
-            unsafe (self.cValue = siginfo_t())
+            unsafe self.cValue = siginfo_t()
         }
 
         @_spi(Syscall)
         @unsafe
         public init(pointee: siginfo_t) {
-            unsafe (self.cValue = pointee)
+            unsafe self.cValue = pointee
         }
     }
 }

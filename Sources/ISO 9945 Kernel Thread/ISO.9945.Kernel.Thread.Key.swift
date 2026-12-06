@@ -57,7 +57,7 @@ extension ISO.`9945`.Kernel.Thread.Key {
             unsafe pthread_getspecific(key)
         }
         set {
-            unsafe (_ = pthread_setspecific(key, newValue))
+            unsafe _ = pthread_setspecific(key, newValue)
         }
     }
 

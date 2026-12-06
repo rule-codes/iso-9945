@@ -43,7 +43,7 @@ extension ISO.`9945`.Kernel.Termios.Attributes {
                 unsafe dest.copyMemory(from: source)
             }
         }
-        let result = unsafe tcsetattr(fd, action.rawValue, &t)
+        let result = unsafe tcsetattr(fd, Int32(action), &t)
         guard result == 0 else {
             throw Error::Error.current(operation: "tcsetattr")
         }
@@ -99,8 +99,8 @@ extension ISO.`9945`.Kernel.Termios.Attributes {
 
         withUnsafeMutablePointer(to: &t.c_cc) { ptr in
             unsafe ptr.withMemoryRebound(to: cc_t.self, capacity: Int(NCCS)) { cc in
-                unsafe (cc[Int(VMIN)] = 1)
-                unsafe (cc[Int(VTIME)] = 0)
+                unsafe cc[Int(VMIN)] = 1
+                unsafe cc[Int(VTIME)] = 0
             }
         }
 

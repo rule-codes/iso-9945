@@ -15,7 +15,7 @@ extension ISO.`9945`.Kernel.Signal.Action {
             mask: ISO.`9945`.Kernel.Signal.Set = ISO.`9945`.Kernel.Signal.Set(),
             flags: Options = []
         ) {
-            unsafe (self.handler = handler)
+            unsafe self.handler = handler
             self.mask = mask
 
             switch unsafe handler {
@@ -39,7 +39,7 @@ extension ISO.`9945`.Kernel.Signal.Action {
             mask: ISO.`9945`.Kernel.Signal.Set,
             flags: Options
         ) {
-            unsafe (self.handler = handler)
+            unsafe self.handler = handler
             self.mask = mask
             self.flags = flags
         }

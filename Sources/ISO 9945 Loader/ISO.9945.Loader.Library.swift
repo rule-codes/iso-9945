@@ -20,7 +20,7 @@
 
             _ = unsafe dlerror()
 
-            guard let handle = unsafe dlopen(path, options.rawValue) else {
+            guard let handle = unsafe dlopen(path, Int32(options)) else {
                 throw .open(ISO.`9945`.Loader.Error.captureError())
             }
             return unsafe Handle(rawValue: handle)
@@ -31,9 +31,18 @@
 
             _ = unsafe dlerror()
 
-            guard unsafe dlclose(handle.rawValue) == 0 else {
+            guard unsafe dlclose(UnsafeMutableRawPointer(handle)) == 0 else {
                 throw .close(ISO.`9945`.Loader.Error.captureError())
             }
+        }
+    }
+
+    extension UnsafeMutableRawPointer {
+
+        /// The C handle `handle` stands for.
+        @unsafe
+        init(_ handle: Loader.Library.Handle) {
+            self = unsafe handle.rawValue
         }
     }
 #endif

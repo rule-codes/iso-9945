@@ -17,7 +17,7 @@ extension Memory.Map {
         advice: Memory.Map.Advice
     ) {
 
-        _ = unsafe madvise(addr, Int(bitPattern: length), advice.rawValue)
+        _ = unsafe madvise(addr, Int(bitPattern: length), Int32(advice))
     }
 
     @unsafe
@@ -29,7 +29,7 @@ extension Memory.Map {
         _ = unsafe madvise(
             UnsafeMutableRawPointer(mutating: addr),
             Int(bitPattern: length),
-            advice.rawValue
+            Int32(advice)
         )
     }
 }

@@ -18,3 +18,11 @@ extension Memory.Map.Options {
 
     public static let fixed = Self(rawValue: MAP_FIXED)
 }
+
+extension Int32 {
+
+    /// The C value `options` stands for.
+    init(_ options: Memory.Map.Options) {
+        self = options.rawValue
+    }
+}

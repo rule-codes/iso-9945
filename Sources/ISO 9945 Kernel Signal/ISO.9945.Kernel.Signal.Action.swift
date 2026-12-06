@@ -23,7 +23,7 @@ extension ISO.`9945`.Kernel.Signal.Action {
         var newAction = unsafe sigaction(configuration)
         var oldAction = sigaction()
 
-        guard unsafe sigaction(signal.rawValue, &newAction, &oldAction) == 0 else {
+        guard unsafe sigaction(Int32(signal), &newAction, &oldAction) == 0 else {
             throw .action(Error::Error.Code.captureErrno())
         }
 
@@ -36,7 +36,7 @@ extension ISO.`9945`.Kernel.Signal.Action {
     ) throws(ISO.`9945`.Kernel.Signal.Error) -> Configuration {
         var action = sigaction()
 
-        guard unsafe sigaction(signal.rawValue, nil, &action) == 0 else {
+        guard unsafe sigaction(Int32(signal), nil, &action) == 0 else {
             throw .action(Error::Error.Code.captureErrno())
         }
 
@@ -57,44 +57,44 @@ extension sigaction {
         #if canImport(Darwin)
             switch unsafe configuration.handler {
             case .default:
-                unsafe (self.__sigaction_u.__sa_handler = SIG_DFL)
+                unsafe self.__sigaction_u.__sa_handler = SIG_DFL
 
             case .ignore:
-                unsafe (self.__sigaction_u.__sa_handler = SIG_IGN)
+                unsafe self.__sigaction_u.__sa_handler = SIG_IGN
 
             case .custom(let handler):
-                unsafe (self.__sigaction_u.__sa_handler = handler)
+                unsafe self.__sigaction_u.__sa_handler = handler
 
             case .customInfo(let handler):
-                unsafe (self.__sigaction_u.__sa_sigaction = handler)
+                unsafe self.__sigaction_u.__sa_sigaction = handler
             }
         #elseif canImport(Glibc)
             switch unsafe configuration.handler {
             case .default:
-                unsafe (self.__sigaction_handler.sa_handler = SIG_DFL)
+                unsafe self.__sigaction_handler.sa_handler = SIG_DFL
 
             case .ignore:
-                unsafe (self.__sigaction_handler.sa_handler = SIG_IGN)
+                unsafe self.__sigaction_handler.sa_handler = SIG_IGN
 
             case .custom(let handler):
-                unsafe (self.__sigaction_handler.sa_handler = handler)
+                unsafe self.__sigaction_handler.sa_handler = handler
 
             case .customInfo(let handler):
-                unsafe (self.__sigaction_handler.sa_sigaction = handler)
+                unsafe self.__sigaction_handler.sa_sigaction = handler
             }
         #elseif canImport(Musl)
             switch unsafe configuration.handler {
             case .default:
-                unsafe (self.__sa_handler.sa_handler = SIG_DFL)
+                unsafe self.__sa_handler.sa_handler = SIG_DFL
 
             case .ignore:
-                unsafe (self.__sa_handler.sa_handler = SIG_IGN)
+                unsafe self.__sa_handler.sa_handler = SIG_IGN
 
             case .custom(let handler):
-                unsafe (self.__sa_handler.sa_handler = handler)
+                unsafe self.__sa_handler.sa_handler = handler
 
             case .customInfo(let handler):
-                unsafe (self.__sa_handler.sa_sigaction = handler)
+                unsafe self.__sa_handler.sa_sigaction = handler
             }
         #endif
     }
@@ -127,27 +127,27 @@ extension ISO.`9945`.Kernel.Signal.Action.Configuration {
 
             let handlerRaw = unsafe unsafeBitCast(sigactionPtr, to: Int.self)
             if handlerRaw == sigDflRaw {
-                unsafe (handler = .default)
+                unsafe handler = .default
             } else if handlerRaw == sigIgnRaw {
-                unsafe (handler = .ignore)
+                unsafe handler = .ignore
             } else if let ptr = unsafe sigactionPtr {
-                unsafe (handler = .customInfo(ptr))
+                unsafe handler = .customInfo(ptr)
             } else {
 
-                unsafe (handler = .default)
+                unsafe handler = .default
             }
         } else {
 
             let handlerRaw = unsafe unsafeBitCast(handlerPtr, to: Int.self)
 
             if handlerRaw == sigDflRaw {
-                unsafe (handler = .default)
+                unsafe handler = .default
             } else if handlerRaw == sigIgnRaw {
-                unsafe (handler = .ignore)
+                unsafe handler = .ignore
             } else if let ptr = handlerPtr {
-                unsafe (handler = .custom(ptr))
+                unsafe handler = .custom(ptr)
             } else {
-                unsafe (handler = .default)
+                unsafe handler = .default
             }
         }
 

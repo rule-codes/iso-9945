@@ -26,8 +26,8 @@ extension Memory.Map {
         let result = unsafe mmap(
             addr.map { unsafe UnsafeMutableRawPointer($0) },
             byteCount,
-            protection.rawValue,
-            flags.rawValue,
+            Int32(protection),
+            Int32(flags),
             fd,
             off_t(offset.underlying)
         )
@@ -84,7 +84,7 @@ extension Memory.Map {
         guard let byteCount = Int(exactly: length), byteCount > 0 else {
             throw .invalid(.length)
         }
-        guard unsafe msync(UnsafeMutableRawPointer(addr), byteCount, flags.rawValue) == 0 else {
+        guard unsafe msync(UnsafeMutableRawPointer(addr), byteCount, Int32(flags)) == 0 else {
             throw .sync(.captureErrno())
         }
     }
@@ -97,7 +97,7 @@ extension Memory.Map {
         guard let byteCount = Int(exactly: length), byteCount > 0 else {
             throw .invalid(.length)
         }
-        guard unsafe mprotect(UnsafeMutableRawPointer(addr), byteCount, protection.rawValue) == 0 else {
+        guard unsafe mprotect(UnsafeMutableRawPointer(addr), byteCount, Int32(protection)) == 0 else {
             throw .protect(.captureErrno())
         }
     }
@@ -111,6 +111,6 @@ extension Memory.Map {
         guard let byteCount = Int(exactly: length) else {
             return
         }
-        unsafe _ = madvise(UnsafeMutableRawPointer(addr), byteCount, advice.rawValue)
+        unsafe _ = madvise(UnsafeMutableRawPointer(addr), byteCount, Int32(advice))
     }
 }

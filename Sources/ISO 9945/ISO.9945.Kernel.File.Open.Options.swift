@@ -10,3 +10,12 @@ extension ISO.`9945`.Kernel.File.Open {
         }
     }
 }
+
+extension Int32 {
+
+    /// The C value `options` stands for.
+    @inlinable
+    public init(_ options: ISO.`9945`.Kernel.File.Open.Options) {
+        self = options.rawValue
+    }
+}

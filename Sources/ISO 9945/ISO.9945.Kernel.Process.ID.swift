@@ -17,3 +17,12 @@ extension ISO.`9945`.Kernel.Process.ID {
 
     public static var `init`: Self { Self(1) }
 }
+
+extension Int32 {
+
+    /// The C process id `id` stands for.
+    @inlinable
+    public init(_ id: ISO.`9945`.Kernel.Process.ID) {
+        self = id.rawValue
+    }
+}

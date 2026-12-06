@@ -14,7 +14,7 @@ extension ISO.`9945`.Kernel.Thread {
 
         internal init(rawValue: pthread_t) {
             #if canImport(Darwin)
-                unsafe (self.rawValue = rawValue)
+                unsafe self.rawValue = rawValue
             #else
                 self.rawValue = rawValue
             #endif

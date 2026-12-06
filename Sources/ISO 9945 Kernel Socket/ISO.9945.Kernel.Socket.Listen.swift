@@ -35,7 +35,7 @@ extension ISO.`9945`.Kernel.Socket.Listen {
         fd: Int32,
         backlog: ISO.`9945`.Kernel.Socket.Backlog = .max
     ) throws(ISO.`9945`.Kernel.Socket.Error) {
-        let rc = platformListen(fd, backlog.rawValue)
+        let rc = platformListen(fd, Int32(backlog))
 
         guard rc == 0 else {
             throw ISO.`9945`.Kernel.Socket.Error.current()

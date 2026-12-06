@@ -23,7 +23,7 @@ extension ISO.`9945`.Kernel.Process.Wait {
             pid = -1
 
         case .process(let id):
-            pid = id.rawValue
+            pid = Int32(id)
 
         case .group(let pgid):
 
@@ -37,7 +37,7 @@ extension ISO.`9945`.Kernel.Process.Wait {
         }
 
         var status: Int32 = 0
-        let result = unsafe waitpid(pid, &status, options.rawValue)
+        let result = unsafe waitpid(pid, &status, Int32(options))
 
         if result == -1 {
             throw .wait(Error::Error.Code.captureErrno())

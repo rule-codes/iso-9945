@@ -18,7 +18,7 @@ extension ISO.`9945`.Kernel.Process.Group {
                 0
 
             case .id(let id):
-                id.rawValue
+                Int32(id)
             }
 
         let pgid: pid_t =
@@ -38,7 +38,7 @@ extension ISO.`9945`.Kernel.Process.Group {
     public static func id(
         of pid: ISO.`9945`.Kernel.Process.ID
     ) throws(ISO.`9945`.Kernel.Process.Error) -> ID {
-        let result = getpgid(pid.rawValue)
+        let result = getpgid(Int32(pid))
         guard result != -1 else {
             throw .group(Error::Error.Code.captureErrno())
         }
