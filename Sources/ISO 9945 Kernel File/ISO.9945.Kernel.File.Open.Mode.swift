@@ -1,3 +1,4 @@
+#if File
 extension ISO.`9945`.Kernel.File.Open {
 
     public struct Mode: Sendable, Hashable {
@@ -22,3 +23,4 @@ extension ISO.`9945`.Kernel.File.Open.Mode {
 
     public static let readWrite = Self(read: true, write: true)
 }
+#endif

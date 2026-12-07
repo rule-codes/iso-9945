@@ -1,3 +1,4 @@
+#if File
 extension Path.`Protocol` where Self: ~Copyable {
 
     /// The pathname `string` spells. POSIX gives `/` no rewriting: the code units are the text's.
@@ -201,3 +202,4 @@ extension Path.`Protocol` where Self: ~Copyable {
         return 0
     }
 }
+#endif

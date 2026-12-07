@@ -1,3 +1,4 @@
+#if File
 extension ISO.`9945`.Kernel.Link.Symbolic {
 
     /// Whether a call on a path that names a symbolic link acts on the link's target or on the link itself: `AT_SYMLINK_NOFOLLOW` is absent or present.
@@ -10,3 +11,4 @@ extension ISO.`9945`.Kernel.Link.Symbolic {
         case unfollowed
     }
 }
+#endif

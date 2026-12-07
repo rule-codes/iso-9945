@@ -1,3 +1,4 @@
+#if Socket
 @_spi(Syscall) public import ISO_9945
 
 #if canImport(Darwin)
@@ -58,3 +59,4 @@ private func platformAccept(
         unsafe Musl.accept(fd, addr, len)
     #endif
 }
+#endif

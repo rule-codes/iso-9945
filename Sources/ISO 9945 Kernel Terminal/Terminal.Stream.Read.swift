@@ -1,3 +1,4 @@
+#if Terminal
 extension Terminal.Stream.Read {
 
     public func callAsFunction(
@@ -6,3 +7,4 @@ extension Terminal.Stream.Read {
         try unsafe ISO.`9945`.Kernel.IO.Read.read(stream, into: buffer)
     }
 }
+#endif

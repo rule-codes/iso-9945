@@ -1,3 +1,4 @@
+#if Clock
 #if canImport(Darwin)
     internal import Darwin
 #elseif canImport(Glibc)
@@ -20,4 +21,5 @@
             return Instant(offset: .nanoseconds(ns))
         }
     }
+#endif
 #endif

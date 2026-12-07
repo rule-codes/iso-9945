@@ -1,3 +1,4 @@
+#if Socket
 @_spi(Syscall) public import ISO_9945
 
 #if canImport(Darwin)
@@ -58,3 +59,4 @@ private func platformListen(_ fd: Int32, _ backlog: Int32) -> Int32 {
         )
     #endif
 }
+#endif

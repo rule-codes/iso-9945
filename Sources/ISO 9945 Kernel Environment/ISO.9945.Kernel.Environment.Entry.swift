@@ -1,3 +1,4 @@
+#if Environment
 public import String
 
 extension ISO.`9945`.Kernel.Environment {
@@ -66,3 +67,4 @@ extension ISO.`9945`.Kernel.Environment.Entry {
         _length - _separator - 1
     }
 }
+#endif

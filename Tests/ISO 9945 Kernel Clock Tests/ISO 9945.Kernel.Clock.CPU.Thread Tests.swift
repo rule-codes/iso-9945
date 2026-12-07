@@ -1,3 +1,4 @@
+#if Clock
 import ISO_9945_Kernel_Test_Support
 import Testing
 
@@ -22,4 +23,5 @@ import Testing
             #expect(after > before)
         }
     }
+#endif
 #endif

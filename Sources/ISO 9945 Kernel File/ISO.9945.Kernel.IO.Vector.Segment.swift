@@ -1,3 +1,4 @@
+#if File
 #if canImport(Darwin)
     internal import Darwin
 #elseif canImport(Glibc)
@@ -53,3 +54,4 @@ extension ISO.`9945`.Kernel.IO.Vector.Segment {
         unsafe self.length = unsafe Cardinal(UInt(cValue.iov_len))
     }
 }
+#endif

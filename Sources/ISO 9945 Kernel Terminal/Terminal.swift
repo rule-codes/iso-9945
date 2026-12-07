@@ -1,3 +1,4 @@
+#if Terminal
 import Error
 public import Terminal
 
@@ -27,3 +28,4 @@ extension Int32 {
         self = stream.rawValue
     }
 }
+#endif

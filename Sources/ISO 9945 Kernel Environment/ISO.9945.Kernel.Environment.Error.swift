@@ -1,3 +1,4 @@
+#if Environment
 #if canImport(Darwin)
     internal import Darwin
 #elseif canImport(Glibc)
@@ -50,3 +51,4 @@ extension ISO.`9945`.Kernel.Environment.Error {
         Self(code: .captureErrno())
     }
 }
+#endif

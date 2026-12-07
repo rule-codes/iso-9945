@@ -1,3 +1,4 @@
+#if File
 import Error
 import ISO_9945_Kernel_Test_Support
 import Path
@@ -30,3 +31,4 @@ extension `ISO.9945.Kernel.File.Seek Tests`.Test.Unit {
         #expect(ISO.`9945`.Kernel.File.Seek.Whence.end.rawValue == SEEK_END)
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if Lock
 extension ISO.`9945`.Kernel.Lock {
 
     public enum Range: Sendable, Equatable, Hashable {
@@ -36,3 +37,4 @@ extension ISO.`9945`.Kernel.Lock.Range {
         return .bytes(start: start, end: overflow ? .max : ISO.`9945`.Kernel.File.Offset(sum))
     }
 }
+#endif

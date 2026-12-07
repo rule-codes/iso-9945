@@ -1,3 +1,4 @@
+#if Terminal
 @_spi(Syscall) import Error
 import ISO_9945_Kernel_Test_Support
 @_spi(Syscall) import Path
@@ -34,3 +35,4 @@ extension `Terminal.Stream.Read Tests`.Test.Integration {
     }
 
 }
+#endif

@@ -1,3 +1,4 @@
+#if Environment
 import Error
 import ISO_9945_Kernel_Test_Support
 import Path
@@ -141,3 +142,4 @@ private func decoded(_ span: Swift::Span<UInt8>) -> Swift::String {
     }
     return Swift::String(decoding: bytes, as: UTF8.self)
 }
+#endif

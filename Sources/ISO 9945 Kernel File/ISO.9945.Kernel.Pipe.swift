@@ -1,3 +1,4 @@
+#if File
 @_spi(Syscall) import ISO_9945
 
 #if canImport(Darwin)
@@ -77,3 +78,4 @@ extension ISO.`9945`.Kernel.Pipe.Error {
         return .platform(Error::Error(code: code))
     }
 }
+#endif

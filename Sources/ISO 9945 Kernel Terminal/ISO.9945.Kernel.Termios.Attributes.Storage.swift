@@ -1,3 +1,4 @@
+#if Terminal
 extension ISO.`9945`.Kernel.Termios.Attributes {
 
     public struct Storage: Sendable {
@@ -10,3 +11,4 @@ extension ISO.`9945`.Kernel.Termios.Attributes {
         public init() {}
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if Socket
 #if canImport(Darwin)
     internal import Darwin
 #elseif canImport(Glibc)
@@ -14,3 +15,4 @@ extension ISO.`9945`.Kernel.Socket.Options {
 
     public static let asyncDefault: Self = [.nonBlock, .closeOnExec]
 }
+#endif

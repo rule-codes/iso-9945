@@ -129,7 +129,14 @@ let package = Package(
     ],
     traits: [
         .trait(name: "Coder", description: "Coder integration for utility invocations"),
-        .trait(name: "Loader", description: "Dynamic library loader (dlopen/dlsym)"),
+        .trait(name: "LoaderVocabulary", description: "Dynamic library loader (dlopen/dlsym)"),
+        .trait(name: "File", description: "Files, descriptors and their I/O"),
+        .trait(name: "Socket", description: "Sockets", enabledTraits: ["File"]),
+        .trait(name: "Directory", description: "Directory streams"),
+        .trait(name: "Environment", description: "The process environment"),
+        .trait(name: "Lock", description: "File locks", enabledTraits: ["Clock"]),
+        .trait(name: "Clock", description: "Clocks"),
+        .trait(name: "Terminal", description: "Terminal streams and modes"),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
@@ -177,10 +184,6 @@ let package = Package(
             branch: "main"
         ),
         .package(
-            url: "https://github.com/rule-codes/random",
-            branch: "main"
-        ),
-        .package(
             url: "https://github.com/rule-codes/path",
             branch: "main"
         ),
@@ -206,7 +209,6 @@ let package = Package(
             url: "https://github.com/rule-codes/pair",
             branch: "main"
         ),
-        .package(url: "https://github.com/rule-codes/iso-9899", branch: "main"),
         .package(url: "https://github.com/rule-codes/checkpoint", branch: "main"),
         .package(url: "https://github.com/rule-codes/coder", branch: "main"),
         .package(url: "https://github.com/rule-codes/cursor", branch: "main"),
@@ -291,7 +293,6 @@ let package = Package(
                 .product(name: "Pair", package: "pair"),
                 .product(name: "String", package: "string"),
                 .product(name: "Tagged", package: "tagged"),
-                .product(name: "ISO 9899", package: "iso-9899"),
             ]
         ),
 
@@ -423,7 +424,6 @@ let package = Package(
             dependencies: [
                 .target(name: "ISO 9945"),
                 .product(name: "CPU", package: "cpu"),
-                .product(name: "Random", package: "random"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Memory", package: "memory"),
             ]

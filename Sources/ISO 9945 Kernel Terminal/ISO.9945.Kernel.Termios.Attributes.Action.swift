@@ -1,3 +1,4 @@
+#if Terminal
 extension ISO.`9945`.Kernel.Termios.Attributes {
 
     public struct Action: Sendable, Hashable {
@@ -25,3 +26,4 @@ extension Int32 {
         self = action._rawValue
     }
 }
+#endif

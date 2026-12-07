@@ -1,3 +1,4 @@
+#if File
 extension ISO.`9945`.Kernel.Device {
 
     public struct Major: RawRepresentable, Sendable, Equatable, Hashable {
@@ -20,3 +21,4 @@ extension ISO.`9945`.Kernel.Device.Major: CustomStringConvertible {
         "\(rawValue)"
     }
 }
+#endif

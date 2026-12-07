@@ -1,3 +1,4 @@
+#if Terminal
 extension Terminal.Stream.Write {
 
     @discardableResult
@@ -31,3 +32,4 @@ extension Terminal.Stream.Write {
         return Cardinal(UInt(written))
     }
 }
+#endif

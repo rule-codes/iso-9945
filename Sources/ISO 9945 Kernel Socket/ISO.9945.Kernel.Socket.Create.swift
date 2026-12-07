@@ -1,3 +1,4 @@
+#if Socket
 public import ISO_9945
 
 #if canImport(Darwin)
@@ -29,3 +30,4 @@ extension ISO.`9945`.Kernel.Socket.Create {
         return ISO.`9945`.Kernel.Descriptor(_raw: fd)
     }
 }
+#endif

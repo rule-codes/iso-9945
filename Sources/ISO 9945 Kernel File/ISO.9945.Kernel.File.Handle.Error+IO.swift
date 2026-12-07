@@ -1,3 +1,4 @@
+#if File
 extension ISO.`9945`.Kernel.File.Handle.Error {
     public init(
         from error: ISO.`9945`.Kernel.IO.Read.Error,
@@ -41,3 +42,4 @@ extension ISO.`9945`.Kernel.File.Handle.Error {
         }
     }
 }
+#endif

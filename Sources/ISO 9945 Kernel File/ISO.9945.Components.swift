@@ -1,3 +1,4 @@
+#if File
 extension ISO.`9945` {
 
     /// The components of a pathname, in order, without separators.
@@ -38,3 +39,4 @@ extension ISO.`9945`.Components: Swift.BidirectionalCollection {
         return path._lastSeparator(before: end).map { $0 + 1 } ?? 0
     }
 }
+#endif

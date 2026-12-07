@@ -1,3 +1,4 @@
+#if Lock
 public import Clock
 
 extension ISO.`9945`.Kernel.Lock {
@@ -11,3 +12,4 @@ extension ISO.`9945`.Kernel.Lock {
         case deadline(Clock.Continuous.Instant)
     }
 }
+#endif

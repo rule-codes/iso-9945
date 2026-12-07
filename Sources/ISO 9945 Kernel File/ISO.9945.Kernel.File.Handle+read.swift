@@ -1,3 +1,4 @@
+#if File
 import Either
 public import Standard_Library_Extensions_Span
 
@@ -60,3 +61,4 @@ extension ISO.`9945`.Kernel.File.Handle {
         }
     }
 }
+#endif

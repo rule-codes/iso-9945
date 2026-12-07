@@ -1,4 +1,4 @@
-#if os(macOS) || os(Linux)
+#if (os(macOS) || os(Linux)) && Lock && File
 
     import Path
     import Error
@@ -73,6 +73,13 @@
             _ = ISO.`9945`.Kernel.Thread.sleep(.milliseconds(milliseconds))
             return nil
         }
+    }
+
+#else
+
+    @main
+    enum LockHelper {
+        static func main() {}
     }
 
 #endif

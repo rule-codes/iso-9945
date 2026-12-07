@@ -1,3 +1,4 @@
+#if Environment
 import Error
 import Path
 import String
@@ -24,3 +25,4 @@ extension KernelIOTest.Temporary {
         return directory + "/" + name
     }
 }
+#endif

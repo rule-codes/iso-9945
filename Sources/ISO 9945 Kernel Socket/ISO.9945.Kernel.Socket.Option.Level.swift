@@ -1,3 +1,4 @@
+#if Socket
 #if canImport(Darwin)
     internal import Darwin
 #elseif canImport(Glibc)
@@ -36,3 +37,4 @@ extension Int32 {
         self = level.rawValue
     }
 }
+#endif

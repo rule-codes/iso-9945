@@ -1,3 +1,4 @@
+#if Socket
 @_spi(Syscall) public import ISO_9945
 public import Standard_Library_Extensions_Span
 
@@ -153,3 +154,4 @@ private func platformReceive(
         )
     #endif
 }
+#endif

@@ -1,3 +1,4 @@
+#if Terminal
 import Error
 @_spi(Syscall) import ISO_9945
 @_spi(Syscall) import ISO_9945_Kernel_File
@@ -104,3 +105,4 @@ extension `ISO.9945.Kernel.Termios.Attributes Tests`.Test.`Edge Case` {
         }
     }
 }
+#endif

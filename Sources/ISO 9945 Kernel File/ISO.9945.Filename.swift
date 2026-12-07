@@ -1,3 +1,4 @@
+#if File
 public import Binary
 
 extension ISO.`9945` {
@@ -136,3 +137,4 @@ extension ISO.`9945`.Filename: Binary.Serializable {
         buffer.append(contentsOf: filename.string.utf8.map(Byte.init(bitPattern:)))
     }
 }
+#endif

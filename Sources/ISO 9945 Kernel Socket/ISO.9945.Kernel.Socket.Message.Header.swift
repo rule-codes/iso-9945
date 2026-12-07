@@ -1,3 +1,4 @@
+#if Socket
 public import ISO_9945_Kernel_File
 
 #if canImport(Darwin)
@@ -75,3 +76,4 @@ extension ISO.`9945`.Kernel.Socket.Message.Header {
         set { unsafe cValue.msg_flags = Int32(newValue) }
     }
 }
+#endif

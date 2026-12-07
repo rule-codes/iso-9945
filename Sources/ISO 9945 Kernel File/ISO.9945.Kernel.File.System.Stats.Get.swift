@@ -1,3 +1,4 @@
+#if File
 @_spi(Syscall) import ISO_9945
 
 #if canImport(Darwin)
@@ -51,3 +52,4 @@ extension ISO.`9945`.Kernel.File.System.Stats {
         UInt64(UInt(Int(bitPattern: availableBlocks.underlying))).multipliedReportingOverflow(by: blockSize.underlying).partialValue
     }
 }
+#endif

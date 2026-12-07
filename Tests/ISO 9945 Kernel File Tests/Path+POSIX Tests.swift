@@ -1,3 +1,4 @@
+#if File
 import ISO_9945_Kernel_Test_Support
 import Path
 import Testing
@@ -133,3 +134,4 @@ extension `Path+POSIX Tests` {
         }
     }
 }
+#endif

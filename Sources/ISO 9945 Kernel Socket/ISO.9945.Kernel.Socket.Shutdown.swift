@@ -1,3 +1,4 @@
+#if Socket
 @_spi(Syscall) public import ISO_9945
 
 #if canImport(Darwin)
@@ -57,3 +58,4 @@ extension ISO.`9945`.Kernel.Socket.Shutdown.Error {
         return .platform(Error::Error(code: code))
     }
 }
+#endif

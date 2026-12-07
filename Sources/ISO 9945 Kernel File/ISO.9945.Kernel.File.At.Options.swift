@@ -1,3 +1,4 @@
+#if File
 #if canImport(Darwin)
     internal import Darwin
 #elseif canImport(Glibc)
@@ -27,3 +28,4 @@ extension ISO.`9945`.Kernel.File.At.Options {
 
     public static let removeDirectory = Self(rawValue: Int32(AT_REMOVEDIR))
 }
+#endif

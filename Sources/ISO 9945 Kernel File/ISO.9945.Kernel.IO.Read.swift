@@ -1,3 +1,4 @@
+#if File
 @_spi(Syscall) import ISO_9945
 public import Standard_Library_Extensions_Span
 
@@ -160,3 +161,4 @@ extension ISO.`9945`.Kernel.IO.Read.Error {
         return .platform(Error::Error(code: code))
     }
 }
+#endif

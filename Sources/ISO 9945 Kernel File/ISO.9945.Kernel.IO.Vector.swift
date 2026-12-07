@@ -1,3 +1,4 @@
+#if File
 @_spi(Syscall) import ISO_9945
 
 #if canImport(Darwin)
@@ -89,3 +90,4 @@ extension ISO.`9945`.Kernel.IO.Vector {
         return try unsafe write(fd: descriptor._rawValue, buffers: buffers)
     }
 }
+#endif

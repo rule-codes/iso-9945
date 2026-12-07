@@ -1,3 +1,4 @@
+#if File
 import Either
 
 extension ISO.`9945`.Kernel.File.Handle {
@@ -59,3 +60,4 @@ extension ISO.`9945`.Kernel.File.Handle {
         }
     }
 }
+#endif

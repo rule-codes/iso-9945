@@ -1,3 +1,4 @@
+#if File
 internal import Binary
 
 extension ISO.`9945`.Filename {
@@ -14,3 +15,4 @@ extension ISO.`9945`.Filename {
         case invalidUTF8
     }
 }
+#endif

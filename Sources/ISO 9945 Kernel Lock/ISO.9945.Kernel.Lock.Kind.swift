@@ -1,3 +1,4 @@
+#if Lock
 extension ISO.`9945`.Kernel.Lock {
 
     public enum Kind: Sendable, Equatable, Hashable {
@@ -7,3 +8,4 @@ extension ISO.`9945`.Kernel.Lock {
         case exclusive
     }
 }
+#endif

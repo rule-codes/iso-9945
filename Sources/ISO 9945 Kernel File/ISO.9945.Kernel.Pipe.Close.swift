@@ -1,3 +1,4 @@
+#if File
 extension ISO.`9945`.Kernel.Pipe {
 
     public enum Close: Sendable {}
@@ -41,3 +42,4 @@ extension ISO.`9945`.Kernel.Pipe.Close {
         }.underlying
     }
 }
+#endif

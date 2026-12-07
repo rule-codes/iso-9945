@@ -1,3 +1,4 @@
+#if Lock
 import Clock
 import ISO_9945_Kernel_Test_Support
 import Tagged
@@ -116,3 +117,4 @@ extension `ISO.9945.Kernel.Lock.Acquire Tests`.Test.`Edge Case` {
         }
     }
 }
+#endif

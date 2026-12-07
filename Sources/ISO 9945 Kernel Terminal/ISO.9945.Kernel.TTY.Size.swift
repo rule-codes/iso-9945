@@ -1,3 +1,4 @@
+#if Terminal
 extension ISO.`9945`.Kernel.TTY {
 
     public struct Size: Sendable, Hashable {
@@ -13,3 +14,4 @@ extension ISO.`9945`.Kernel.TTY {
         }
     }
 }
+#endif

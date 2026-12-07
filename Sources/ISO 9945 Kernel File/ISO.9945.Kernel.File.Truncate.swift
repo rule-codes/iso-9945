@@ -1,3 +1,4 @@
+#if File
 @_spi(Syscall) import ISO_9945
 
 #if canImport(Darwin)
@@ -58,3 +59,4 @@ private func platformTruncate(_ path: UnsafePointer<CChar>, _ length: off_t) -> 
         unsafe Musl.truncate(path, length)
     #endif
 }
+#endif

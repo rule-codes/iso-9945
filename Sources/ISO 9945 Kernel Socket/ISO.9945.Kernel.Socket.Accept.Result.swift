@@ -1,3 +1,4 @@
+#if Socket
 extension ISO.`9945`.Kernel.Socket.Accept {
 
     @frozen
@@ -21,3 +22,4 @@ extension ISO.`9945`.Kernel.Socket.Accept {
         }
     }
 }
+#endif

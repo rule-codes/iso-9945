@@ -1,3 +1,4 @@
+#if File
 #if canImport(Darwin)
     internal import Darwin
 #elseif canImport(Glibc)
@@ -36,4 +37,5 @@ extension ISO.`9945`.Kernel.File {
         public static let noReuse = Self(rawValue: UInt32(POSIX_FADV_NOREUSE))
     }
 
+#endif
 #endif

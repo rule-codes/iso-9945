@@ -1,3 +1,4 @@
+#if Socket
 public import ISO_9945_Kernel_File
 
 extension ISO.`9945`.Kernel.Socket.Message.Header {
@@ -20,3 +21,4 @@ extension ISO.`9945`.Kernel.Socket.Message.Header {
         }
     }
 }
+#endif

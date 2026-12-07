@@ -1,3 +1,4 @@
+#if File
 #if canImport(ISO_9945_Shims)
     internal import ISO_9945_Shims
 
@@ -29,4 +30,5 @@
             "\(major):\(minor)"
         }
     }
+#endif
 #endif

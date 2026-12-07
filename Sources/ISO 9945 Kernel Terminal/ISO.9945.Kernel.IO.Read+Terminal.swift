@@ -1,3 +1,4 @@
+#if Terminal
 #if canImport(Darwin)
     internal import Darwin
 #elseif canImport(Glibc)
@@ -47,3 +48,4 @@ extension ISO.`9945`.Kernel.IO.Read.Error {
         return .platform(Error::Error(code: code))
     }
 }
+#endif

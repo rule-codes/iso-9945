@@ -1,3 +1,4 @@
+#if Environment
 extension ISO.`9945`.Kernel.Environment {
 
     /// What `set(_:to:existing:)` does with a value the variable already has: `setenv`'s `overwrite` argument.
@@ -10,3 +11,4 @@ extension ISO.`9945`.Kernel.Environment {
         case kept
     }
 }
+#endif

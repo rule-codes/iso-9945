@@ -1,4 +1,4 @@
-#if Loader
+#if LoaderVocabulary
     import ISO_9945
     import ISO_9945_Loader
     import Loader_Vocabulary

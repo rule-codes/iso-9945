@@ -1,3 +1,4 @@
+#if Socket
 extension ISO.`9945`.Kernel.Socket.Option {
 
     /// The value of a socket option that is on or off: the `int` that `setsockopt` takes for it, 1 or 0.
@@ -10,3 +11,4 @@ extension ISO.`9945`.Kernel.Socket.Option {
         case disabled
     }
 }
+#endif

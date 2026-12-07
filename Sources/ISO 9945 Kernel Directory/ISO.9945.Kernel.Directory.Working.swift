@@ -1,3 +1,4 @@
+#if Directory
 #if canImport(Darwin)
     internal import Darwin
 #elseif canImport(Glibc)
@@ -167,3 +168,4 @@ extension ISO.`9945`.Kernel.Directory.Working.Error {
         current(code: Error::Error.Code.captureErrno())
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if Socket
 extension ISO.`9945`.Kernel.Socket.Message.Header {
 
     @safe
@@ -12,3 +13,4 @@ extension ISO.`9945`.Kernel.Socket.Message.Header {
         }
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if Clock
 #if canImport(Darwin)
     internal import Darwin
 #elseif canImport(Glibc)
@@ -41,3 +42,4 @@ extension Clock.Suspending {
         return Clock.Suspending.Instant(offset: .nanoseconds(ns))
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if Socket
 #if canImport(Darwin)
     internal import Darwin
 #elseif canImport(Glibc)
@@ -29,3 +30,4 @@ extension ISO.`9945`.Kernel.Socket.Pair.Error: CustomStringConvertible {
         }
     }
 }
+#endif

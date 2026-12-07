@@ -1,3 +1,4 @@
+#if Socket
 #if canImport(Darwin)
     internal import Darwin
 #elseif canImport(Glibc)
@@ -34,3 +35,4 @@ extension ISO.`9945`.Kernel.Socket.Message.Options {
         public static let noSignal = Self(rawValue: Int32(MSG_NOSIGNAL))
     #endif
 }
+#endif

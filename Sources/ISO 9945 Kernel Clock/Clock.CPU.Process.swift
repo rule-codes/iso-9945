@@ -1,3 +1,4 @@
+#if Clock
 #if canImport(Darwin)
     internal import Darwin
 #elseif canImport(Glibc)
@@ -19,3 +20,4 @@ extension Clock.CPU.Process {
         return Instant(offset: .nanoseconds(ns))
     }
 }
+#endif

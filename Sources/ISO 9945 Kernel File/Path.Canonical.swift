@@ -1,3 +1,4 @@
+#if File
 #if canImport(Darwin)
     internal import Darwin
 #elseif canImport(Glibc)
@@ -87,3 +88,4 @@ extension Path.Canonical.Error {
         return .platform(Error::Error(code: code))
     }
 }
+#endif

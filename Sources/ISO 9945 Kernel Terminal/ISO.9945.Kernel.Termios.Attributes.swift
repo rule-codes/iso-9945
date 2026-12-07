@@ -1,3 +1,4 @@
+#if Terminal
 extension ISO.`9945`.Kernel.Termios {
 
     public struct Attributes: Sendable {
@@ -49,3 +50,4 @@ extension ISO.`9945`.Kernel.Termios.Attributes {
         }
     }
 }
+#endif

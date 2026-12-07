@@ -1,3 +1,4 @@
+#if Socket
 @_spi(Syscall) public import ISO_9945
 
 #if canImport(Darwin)
@@ -136,3 +137,4 @@ private func platformSend(
         )
     #endif
 }
+#endif

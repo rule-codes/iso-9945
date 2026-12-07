@@ -1,3 +1,4 @@
+#if File
 @_spi(Syscall) import ISO_9945
 
 #if canImport(Darwin)
@@ -271,3 +272,4 @@ extension ISO.`9945`.Kernel.File.Stats.Kind {
         }
     }
 }
+#endif
