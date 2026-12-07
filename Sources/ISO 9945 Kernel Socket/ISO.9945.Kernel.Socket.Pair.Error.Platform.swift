@@ -1,17 +1,17 @@
 #if Socket
-#if canImport(Darwin)
-    internal import Darwin
-#elseif canImport(Glibc)
-    internal import Glibc
-#elseif canImport(Musl)
-    internal import Musl
-#endif
+    #if canImport(Darwin)
+        internal import Darwin
+    #elseif canImport(Glibc)
+        internal import Glibc
+    #elseif canImport(Musl)
+        internal import Musl
+    #endif
 
-extension ISO.`9945`.Kernel.Socket.Pair.Error {
+    extension ISO.`9945`.Kernel.Socket.Pair.Error {
 
-    public enum Platform: Sendable, Equatable {
+        public enum Platform: Sendable, Equatable {
 
-        case posix(Int32)
+            case posix(Int32)
+        }
     }
-}
 #endif

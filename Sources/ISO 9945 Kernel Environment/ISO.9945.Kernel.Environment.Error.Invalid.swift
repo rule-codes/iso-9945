@@ -1,20 +1,20 @@
 #if Environment
-extension ISO.`9945`.Kernel.Environment.Error {
+    extension ISO.`9945`.Kernel.Environment.Error {
 
-    public enum Invalid: Swift::Error, Sendable, Equatable, Hashable {
+        public enum Invalid: Swift::Error, Sendable, Equatable, Hashable {
 
-        case emptyName
+            case emptyName
 
-        case nameContainsEquals
-    }
-}
-
-extension ISO.`9945`.Kernel.Environment.Error.Invalid: CustomStringConvertible {
-    public var description: Swift::String {
-        switch self {
-        case .emptyName: return "empty variable name"
-        case .nameContainsEquals: return "variable name contains '='"
+            case nameContainsEquals
         }
     }
-}
+
+    extension ISO.`9945`.Kernel.Environment.Error.Invalid: CustomStringConvertible {
+        public var description: Swift::String {
+            switch self {
+            case .emptyName: return "empty variable name"
+            case .nameContainsEquals: return "variable name contains '='"
+            }
+        }
+    }
 #endif

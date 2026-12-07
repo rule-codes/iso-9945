@@ -1,41 +1,24 @@
 #if File
-@_spi(Syscall) import ISO_9945
+    @_spi(Syscall) import ISO_9945
 
-#if canImport(Darwin)
-    internal import Darwin
-#elseif canImport(Glibc)
-    internal import Glibc
-#elseif canImport(Musl)
-    internal import Musl
-#endif
+    #if canImport(Darwin)
+        internal import Darwin
+    #elseif canImport(Glibc)
+        internal import Glibc
+    #elseif canImport(Musl)
+        internal import Musl
+    #endif
 
-extension ISO.`9945`.Kernel.File.Flush {
-
-    @_spi(Syscall)
-    public static func fsync(fd: Int32) throws(Error) {
-        #if canImport(Darwin)
-            let result = Darwin.fsync(fd)
-        #elseif canImport(Musl)
-            let result = Musl.fsync(fd)
-        #elseif canImport(Glibc)
-            let result = Glibc.fsync(fd)
-        #endif
-
-        if result == 0 {
-            return
-        }
-
-        throw Error.current()
-    }
-
-    #if canImport(Glibc) || canImport(Musl)
+    extension ISO.`9945`.Kernel.File.Flush {
 
         @_spi(Syscall)
-        public static func fdatasync(fd: Int32) throws(Error) {
-            #if canImport(Musl)
-                let result = Musl.fdatasync(fd)
+        public static func fsync(fd: Int32) throws(Error) {
+            #if canImport(Darwin)
+                let result = Darwin.fsync(fd)
+            #elseif canImport(Musl)
+                let result = Musl.fsync(fd)
             #elseif canImport(Glibc)
-                let result = Glibc.fdatasync(fd)
+                let result = Glibc.fsync(fd)
             #endif
 
             if result == 0 {
@@ -44,73 +27,90 @@ extension ISO.`9945`.Kernel.File.Flush {
 
             throw Error.current()
         }
-    #endif
 
-    #if canImport(Darwin)
+        #if canImport(Glibc) || canImport(Musl)
 
-        @_spi(Syscall)
-        public static func fullFsync(fd: Int32) throws(Error) {
-            let result = Darwin.fcntl(fd, F_FULLFSYNC)
+            @_spi(Syscall)
+            public static func fdatasync(fd: Int32) throws(Error) {
+                #if canImport(Musl)
+                    let result = Musl.fdatasync(fd)
+                #elseif canImport(Glibc)
+                    let result = Glibc.fdatasync(fd)
+                #endif
 
-            if result != -1 {
-                return
+                if result == 0 {
+                    return
+                }
+
+                throw Error.current()
+            }
+        #endif
+
+        #if canImport(Darwin)
+
+            @_spi(Syscall)
+            public static func fullFsync(fd: Int32) throws(Error) {
+                let result = Darwin.fcntl(fd, F_FULLFSYNC)
+
+                if result != -1 {
+                    return
+                }
+
+                throw Error.current()
             }
 
-            throw Error.current()
+            @_spi(Syscall)
+            public static func barrierFsync(fd: Int32) throws(Error) {
+                let result = Darwin.fcntl(fd, F_BARRIERFSYNC)
+
+                if result != -1 {
+                    return
+                }
+
+                throw Error.current()
+            }
+        #endif
+    }
+
+    extension ISO.`9945`.Kernel.File.Flush {
+
+        public static func fsync(_ descriptor: borrowing ISO.`9945`.Kernel.Descriptor) throws(Error) {
+            try fsync(fd: descriptor._rawValue)
         }
 
-        @_spi(Syscall)
-        public static func barrierFsync(fd: Int32) throws(Error) {
-            let result = Darwin.fcntl(fd, F_BARRIERFSYNC)
+        #if canImport(Glibc) || canImport(Musl)
 
-            if result != -1 {
-                return
+            public static func fdatasync(
+                _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor
+            ) throws(Error) {
+                try fdatasync(fd: descriptor._rawValue)
+            }
+        #endif
+
+        #if canImport(Darwin)
+
+            public static func fullFsync(
+                _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor
+            ) throws(Error) {
+                try fullFsync(fd: descriptor._rawValue)
             }
 
-            throw Error.current()
-        }
-    #endif
-}
-
-extension ISO.`9945`.Kernel.File.Flush {
-
-    public static func fsync(_ descriptor: borrowing ISO.`9945`.Kernel.Descriptor) throws(Error) {
-        try fsync(fd: descriptor._rawValue)
+            public static func barrierFsync(
+                _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor
+            ) throws(Error) {
+                try barrierFsync(fd: descriptor._rawValue)
+            }
+        #endif
     }
 
-    #if canImport(Glibc) || canImport(Musl)
+    extension ISO.`9945`.Kernel.File.Flush.Error {
 
-        public static func fdatasync(
-            _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor
-        ) throws(Error) {
-            try fdatasync(fd: descriptor._rawValue)
+        internal static func current() -> Self {
+            let code = Error::Error.Code.captureErrno()
+            if let handleError = ISO.`9945`.Kernel.Descriptor.Validity.Error(code: code) {
+                return .handle(handleError)
+            }
+            return .platform(Error::Error(code: code))
         }
-    #endif
-
-    #if canImport(Darwin)
-
-        public static func fullFsync(
-            _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor
-        ) throws(Error) {
-            try fullFsync(fd: descriptor._rawValue)
-        }
-
-        public static func barrierFsync(
-            _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor
-        ) throws(Error) {
-            try barrierFsync(fd: descriptor._rawValue)
-        }
-    #endif
-}
-
-extension ISO.`9945`.Kernel.File.Flush.Error {
-
-    internal static func current() -> Self {
-        let code = Error::Error.Code.captureErrno()
-        if let handleError = ISO.`9945`.Kernel.Descriptor.Validity.Error(code: code) {
-            return .handle(handleError)
-        }
-        return .platform(Error::Error(code: code))
     }
-}
 #endif

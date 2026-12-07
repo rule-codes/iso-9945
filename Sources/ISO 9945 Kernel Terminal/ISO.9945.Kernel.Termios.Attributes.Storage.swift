@@ -1,14 +1,14 @@
 #if Terminal
-extension ISO.`9945`.Kernel.Termios.Attributes {
+    extension ISO.`9945`.Kernel.Termios.Attributes {
 
-    public struct Storage: Sendable {
-        public var bytes:
-            (
-                UInt64, UInt64, UInt64, UInt64, UInt64, UInt64, UInt64, UInt64,
-                UInt64, UInt64, UInt64, UInt64
-            ) = (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+        public struct Storage: Sendable {
+            public var bytes:
+                (
+                    UInt64, UInt64, UInt64, UInt64, UInt64, UInt64, UInt64, UInt64,
+                    UInt64, UInt64, UInt64, UInt64
+                ) = (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 
-        public init() {}
+            public init() {}
+        }
     }
-}
 #endif

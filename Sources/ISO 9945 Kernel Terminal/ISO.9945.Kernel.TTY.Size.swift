@@ -1,17 +1,17 @@
 #if Terminal
-extension ISO.`9945`.Kernel.TTY {
+    extension ISO.`9945`.Kernel.TTY {
 
-    public struct Size: Sendable, Hashable {
+        public struct Size: Sendable, Hashable {
 
-        public let rows: UInt16
+            public let rows: UInt16
 
-        public let columns: UInt16
+            public let columns: UInt16
 
-        @inlinable
-        public init(rows: UInt16, columns: UInt16) {
-            self.rows = rows
-            self.columns = columns
+            @inlinable
+            public init(rows: UInt16, columns: UInt16) {
+                self.rows = rows
+                self.columns = columns
+            }
         }
     }
-}
 #endif

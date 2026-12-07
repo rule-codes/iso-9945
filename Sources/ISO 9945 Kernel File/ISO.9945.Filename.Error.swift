@@ -1,18 +1,18 @@
 #if File
-internal import Binary
+    internal import Binary
 
-extension ISO.`9945`.Filename {
-    public enum Error: Swift::Error, Sendable, Equatable {
+    extension ISO.`9945`.Filename {
+        public enum Error: Swift::Error, Sendable, Equatable {
 
-        case empty
+            case empty
 
-        case containsPathSeparator
+            case containsPathSeparator
 
-        case containsControlCharacters
+            case containsControlCharacters
 
-        case containsInteriorNUL
+            case containsInteriorNUL
 
-        case invalidUTF8
+            case invalidUTF8
+        }
     }
-}
 #endif

@@ -1,57 +1,57 @@
 #if Terminal
-@_spi(Syscall) import ISO_9945
+    @_spi(Syscall) import ISO_9945
 
-#if canImport(Darwin)
-    internal import Darwin
-#elseif canImport(Glibc)
-    internal import Glibc
-#elseif canImport(Musl)
-    internal import Musl
-#endif
+    #if canImport(Darwin)
+        internal import Darwin
+    #elseif canImport(Glibc)
+        internal import Glibc
+    #elseif canImport(Musl)
+        internal import Musl
+    #endif
 
-#if canImport(ISO_9945_Shims)
-    internal import ISO_9945_Shims
-#endif
+    #if canImport(ISO_9945_Shims)
+        internal import ISO_9945_Shims
+    #endif
 
-extension ISO.`9945`.Kernel.TTY {
+    extension ISO.`9945`.Kernel.TTY {
 
-    @_spi(Syscall)
-    public static func isTTY(fd: Int32) -> Bool {
-        isatty(fd) != 0
-    }
-}
-
-extension ISO.`9945`.Kernel.TTY.Size {
-
-    @_spi(Syscall)
-    public static func query(fd: Int32) throws(Error::Error) -> Self {
-        var ws = winsize()
-        let result = unsafe iso9945_ioctl_tiocgwinsz(fd, &ws)
-        guard result == 0 else {
-            throw Error::Error.current(operation: "ioctl(TIOCGWINSZ)")
+        @_spi(Syscall)
+        public static func isTTY(fd: Int32) -> Bool {
+            isatty(fd) != 0
         }
-        return Self(rows: ws.ws_row, columns: ws.ws_col)
     }
-}
 
-extension ISO.`9945`.Kernel.TTY {
+    extension ISO.`9945`.Kernel.TTY.Size {
 
-    public static func isTTY(_ descriptor: borrowing ISO.`9945`.Kernel.Descriptor) -> Bool {
-        isTTY(fd: descriptor._rawValue)
+        @_spi(Syscall)
+        public static func query(fd: Int32) throws(Error::Error) -> Self {
+            var ws = winsize()
+            let result = unsafe iso9945_ioctl_tiocgwinsz(fd, &ws)
+            guard result == 0 else {
+                throw Error::Error.current(operation: "ioctl(TIOCGWINSZ)")
+            }
+            return Self(rows: ws.ws_row, columns: ws.ws_col)
+        }
     }
-}
 
-extension ISO.`9945`.Kernel.TTY.Size {
+    extension ISO.`9945`.Kernel.TTY {
 
-    public static func query(
-        _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor
-    ) throws(Error::Error) -> Self {
-        try query(fd: descriptor._rawValue)
+        public static func isTTY(_ descriptor: borrowing ISO.`9945`.Kernel.Descriptor) -> Bool {
+            isTTY(fd: descriptor._rawValue)
+        }
     }
-}
 
-extension ISO.`9945`.Kernel {
+    extension ISO.`9945`.Kernel.TTY.Size {
 
-    public enum TTY: Sendable {}
-}
+        public static func query(
+            _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor
+        ) throws(Error::Error) -> Self {
+            try query(fd: descriptor._rawValue)
+        }
+    }
+
+    extension ISO.`9945`.Kernel {
+
+        public enum TTY: Sendable {}
+    }
 #endif

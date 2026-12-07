@@ -1,205 +1,205 @@
 #if File
-extension Path.`Protocol` where Self: ~Copyable {
+    extension Path.`Protocol` where Self: ~Copyable {
 
-    /// The pathname `string` spells. POSIX gives `/` no rewriting: the code units are the text's.
-    ///
-    /// Text may not be empty or contain NUL or control characters; see `init(validating:)`.
-    @inlinable
-    public init(_ string: Swift::String) throws(Path.Error) {
-        try self.init(validating: string)
-    }
-}
-
-extension Path.`Protocol` where Self: ~Copyable {
-
-    /// Whether the path begins at the root.
-    @inlinable
-    public var isAbsolute: Bool {
-        unsafe view.count > 0 && view.pointer[0] == ISO.`9945`.Filename.separator
-    }
-
-    /// Whether the path is resolved against a working directory.
-    @inlinable
-    public var isRelative: Bool { !isAbsolute }
-
-    /// Whether the path is the root, `/`.
-    @inlinable
-    public var isRoot: Bool {
-        unsafe view.count == 1 && view.pointer[0] == ISO.`9945`.Filename.separator
-    }
-
-    /// Whether the last code unit is a separator.
-    @inlinable
-    public var endsWithSeparator: Bool {
-        unsafe UnsafeBufferPointer(start: view.pointer, count: view.count).last == ISO.`9945`.Filename.separator
-    }
-}
-
-extension Path.`Protocol` where Self: ~Copyable {
-
-    /// The path without its last component: `nil` for the root and for a single relative component,
-    /// and `/` for a component directly under the root.
-    @inlinable
-    public var parent: Self? {
-        guard let separator = _lastSeparator(before: view.count) else { return nil }
-        if separator == 0 {
-            if view.count == 1 { return nil }
-            return prefix(1)
+        /// The pathname `string` spells. POSIX gives `/` no rewriting: the code units are the text's.
+        ///
+        /// Text may not be empty or contain NUL or control characters; see `init(validating:)`.
+        @inlinable
+        public init(_ string: Swift::String) throws(Path.Error) {
+            try self.init(validating: string)
         }
-        return prefix(Cardinal(UInt(separator)))
     }
 
-    /// The last component, or `nil` when the path has none (the root).
-    @inlinable
-    public var lastComponent: ISO.`9945`.Filename? {
-        let end = _lastNonSeparator(before: view.count)
-        guard end > 0 else { return nil }
-        let start = _lastSeparator(before: end).map { $0 + 1 } ?? 0
-        let span = unsafe Swift::Span<Path.Char>(_unsafeStart: view.pointer + start, count: end - start)
-        return ISO.`9945`.Filename(unchecked: span)
-    }
+    extension Path.`Protocol` where Self: ~Copyable {
 
-    /// The path with `component` after it, joined by one separator.
-    @inlinable
-    public borrowing func appending(_ component: ISO.`9945`.Filename) -> Self {
-        Self.joining(
-            view,
-            separator: endsWithSeparator ? nil : ISO.`9945`.Filename.separator,
-            component.view
-        )
-    }
-
-    /// The path with the component that `string` spells after it.
-    @inlinable
-    public borrowing func appending(_ string: Swift::String) throws(ISO.`9945`.Filename.Error) -> Self {
-        appending(try ISO.`9945`.Filename(string))
-    }
-
-    /// `other` resolved against this path: `other` itself when it is absolute, otherwise both joined
-    /// by one separator.
-    @inlinable
-    public borrowing func appending<Other: Path.`Protocol` & ~Copyable>(_ other: borrowing Other) -> Self {
-        if other.isAbsolute {
-            return Self(copying: other.view)
+        /// Whether the path begins at the root.
+        @inlinable
+        public var isAbsolute: Bool {
+            unsafe view.count > 0 && view.pointer[0] == ISO.`9945`.Filename.separator
         }
-        return Self.joining(
-            view,
-            separator: endsWithSeparator ? nil : ISO.`9945`.Filename.separator,
-            other.view
-        )
-    }
-}
 
-extension Path.`Protocol` where Self: ~Copyable {
+        /// Whether the path is resolved against a working directory.
+        @inlinable
+        public var isRelative: Bool { !isAbsolute }
 
-    /// The components, without separators.
-    @inlinable
-    public var components: ISO.`9945`.Components {
-        ISO.`9945`.Components(Path(copying: view))
-    }
-
-    /// Whether `other`'s components begin this path's, and both are absolute or both relative.
-    @inlinable
-    public borrowing func hasPrefix<Other: Path.`Protocol` & ~Copyable>(_ other: borrowing Other) -> Bool {
-        guard isAbsolute == other.isAbsolute else { return false }
-        var mine = components.makeIterator()
-        var theirs = other.components.makeIterator()
-        while let component = theirs.next() {
-            guard let own = mine.next(), own == component else { return false }
+        /// Whether the path is the root, `/`.
+        @inlinable
+        public var isRoot: Bool {
+            unsafe view.count == 1 && view.pointer[0] == ISO.`9945`.Filename.separator
         }
-        return true
+
+        /// Whether the last code unit is a separator.
+        @inlinable
+        public var endsWithSeparator: Bool {
+            unsafe UnsafeBufferPointer(start: view.pointer, count: view.count).last == ISO.`9945`.Filename.separator
+        }
     }
 
-    /// This path relative to `base`: `nil` unless `base` is a prefix of it, and `.` when both are the
-    /// same.
-    @inlinable
-    public borrowing func relative<Other: Path.`Protocol` & ~Copyable>(to base: borrowing Other) -> Self? {
-        guard isAbsolute == base.isAbsolute else { return nil }
-        let own = components
-        var index = own.startIndex
-        var theirs = base.components.makeIterator()
-        while let component = theirs.next() {
-            guard index != own.endIndex, own[index] == component else { return nil }
-            index = own.index(after: index)
-        }
-        guard index != own.endIndex else {
-            let dot: [Path.Char] = [0x2E]
-            return Self(dot.span)
-        }
-        let path = own.path
-        let start = index
-        let count = path._lastNonSeparator(before: path.count) - start
-        return unsafe Self(
-            count: Cardinal(UInt(count)),
-            initializingWith: { base in
-                unsafe base.initialize(from: path.view.pointer + start, count: count)
+    extension Path.`Protocol` where Self: ~Copyable {
+
+        /// The path without its last component: `nil` for the root and for a single relative component,
+        /// and `/` for a component directly under the root.
+        @inlinable
+        public var parent: Self? {
+            guard let separator = _lastSeparator(before: view.count) else { return nil }
+            if separator == 0 {
+                if view.count == 1 { return nil }
+                return prefix(1)
             }
-        )
-    }
-}
-
-extension Path.`Protocol` {
-
-    /// `lhs` with `rhs` after it.
-    @inlinable
-    public static func / (lhs: Self, rhs: ISO.`9945`.Filename) -> Self {
-        lhs.appending(rhs)
-    }
-
-    /// `rhs` resolved against `lhs`.
-    @_disfavoredOverload
-    @inlinable
-    public static func / (lhs: Self, rhs: Self) -> Self {
-        lhs.appending(rhs)
-    }
-}
-
-extension Path.`Protocol` where Self: ~Copyable {
-
-    @inlinable
-    package borrowing func _isSeparator(at index: Int) -> Bool {
-        unsafe view.pointer[index] == ISO.`9945`.Filename.separator
-    }
-
-    @inlinable
-    package borrowing func _firstSeparator(from start: Int) -> Int? {
-        var index = start
-        while index < view.count {
-            if _isSeparator(at: index) { return index }
-            index += 1
+            return prefix(Cardinal(UInt(separator)))
         }
-        return nil
+
+        /// The last component, or `nil` when the path has none (the root).
+        @inlinable
+        public var lastComponent: ISO.`9945`.Filename? {
+            let end = _lastNonSeparator(before: view.count)
+            guard end > 0 else { return nil }
+            let start = _lastSeparator(before: end).map { $0 + 1 } ?? 0
+            let span = unsafe Swift::Span<Path.Char>(_unsafeStart: view.pointer + start, count: end - start)
+            return ISO.`9945`.Filename(unchecked: span)
+        }
+
+        /// The path with `component` after it, joined by one separator.
+        @inlinable
+        public borrowing func appending(_ component: ISO.`9945`.Filename) -> Self {
+            Self.joining(
+                view,
+                separator: endsWithSeparator ? nil : ISO.`9945`.Filename.separator,
+                component.view
+            )
+        }
+
+        /// The path with the component that `string` spells after it.
+        @inlinable
+        public borrowing func appending(_ string: Swift::String) throws(ISO.`9945`.Filename.Error) -> Self {
+            appending(try ISO.`9945`.Filename(string))
+        }
+
+        /// `other` resolved against this path: `other` itself when it is absolute, otherwise both joined
+        /// by one separator.
+        @inlinable
+        public borrowing func appending<Other: Path.`Protocol` & ~Copyable>(_ other: borrowing Other) -> Self {
+            if other.isAbsolute {
+                return Self(copying: other.view)
+            }
+            return Self.joining(
+                view,
+                separator: endsWithSeparator ? nil : ISO.`9945`.Filename.separator,
+                other.view
+            )
+        }
     }
 
-    @inlinable
-    package borrowing func _firstNonSeparator(from start: Int) -> Int {
-        var index = start
-        while index < view.count {
-            if !_isSeparator(at: index) { return index }
-            index += 1
+    extension Path.`Protocol` where Self: ~Copyable {
+
+        /// The components, without separators.
+        @inlinable
+        public var components: ISO.`9945`.Components {
+            ISO.`9945`.Components(Path(copying: view))
         }
-        return view.count
+
+        /// Whether `other`'s components begin this path's, and both are absolute or both relative.
+        @inlinable
+        public borrowing func hasPrefix<Other: Path.`Protocol` & ~Copyable>(_ other: borrowing Other) -> Bool {
+            guard isAbsolute == other.isAbsolute else { return false }
+            var mine = components.makeIterator()
+            var theirs = other.components.makeIterator()
+            while let component = theirs.next() {
+                guard let own = mine.next(), own == component else { return false }
+            }
+            return true
+        }
+
+        /// This path relative to `base`: `nil` unless `base` is a prefix of it, and `.` when both are the
+        /// same.
+        @inlinable
+        public borrowing func relative<Other: Path.`Protocol` & ~Copyable>(to base: borrowing Other) -> Self? {
+            guard isAbsolute == base.isAbsolute else { return nil }
+            let own = components
+            var index = own.startIndex
+            var theirs = base.components.makeIterator()
+            while let component = theirs.next() {
+                guard index != own.endIndex, own[index] == component else { return nil }
+                index = own.index(after: index)
+            }
+            guard index != own.endIndex else {
+                let dot: [Path.Char] = [0x2E]
+                return Self(dot.span)
+            }
+            let path = own.path
+            let start = index
+            let count = path._lastNonSeparator(before: path.count) - start
+            return unsafe Self(
+                count: Cardinal(UInt(count)),
+                initializingWith: { base in
+                    unsafe base.initialize(from: path.view.pointer + start, count: count)
+                }
+            )
+        }
     }
 
-    @inlinable
-    package borrowing func _lastSeparator(before end: Int) -> Int? {
-        var index = end - 1
-        while index >= 0 {
-            if _isSeparator(at: index) { return index }
-            index -= 1
+    extension Path.`Protocol` {
+
+        /// `lhs` with `rhs` after it.
+        @inlinable
+        public static func / (lhs: Self, rhs: ISO.`9945`.Filename) -> Self {
+            lhs.appending(rhs)
         }
-        return nil
+
+        /// `rhs` resolved against `lhs`.
+        @_disfavoredOverload
+        @inlinable
+        public static func / (lhs: Self, rhs: Self) -> Self {
+            lhs.appending(rhs)
+        }
     }
 
-    /// The end of the last component that ends at or before `end`: the index after its last unit.
-    @inlinable
-    package borrowing func _lastNonSeparator(before end: Int) -> Int {
-        var index = end - 1
-        while index >= 0 {
-            if !_isSeparator(at: index) { return index + 1 }
-            index -= 1
+    extension Path.`Protocol` where Self: ~Copyable {
+
+        @inlinable
+        package borrowing func _isSeparator(at index: Int) -> Bool {
+            unsafe view.pointer[index] == ISO.`9945`.Filename.separator
         }
-        return 0
+
+        @inlinable
+        package borrowing func _firstSeparator(from start: Int) -> Int? {
+            var index = start
+            while index < view.count {
+                if _isSeparator(at: index) { return index }
+                index += 1
+            }
+            return nil
+        }
+
+        @inlinable
+        package borrowing func _firstNonSeparator(from start: Int) -> Int {
+            var index = start
+            while index < view.count {
+                if !_isSeparator(at: index) { return index }
+                index += 1
+            }
+            return view.count
+        }
+
+        @inlinable
+        package borrowing func _lastSeparator(before end: Int) -> Int? {
+            var index = end - 1
+            while index >= 0 {
+                if _isSeparator(at: index) { return index }
+                index -= 1
+            }
+            return nil
+        }
+
+        /// The end of the last component that ends at or before `end`: the index after its last unit.
+        @inlinable
+        package borrowing func _lastNonSeparator(before end: Int) -> Int {
+            var index = end - 1
+            while index >= 0 {
+                if !_isSeparator(at: index) { return index + 1 }
+                index -= 1
+            }
+            return 0
+        }
     }
-}
 #endif

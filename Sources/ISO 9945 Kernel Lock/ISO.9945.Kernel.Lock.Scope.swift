@@ -1,6 +1,6 @@
 #if Lock
-extension ISO.`9945`.Kernel.Lock {
+    extension ISO.`9945`.Kernel.Lock {
 
-    public enum Scope {}
-}
+        public enum Scope {}
+    }
 #endif

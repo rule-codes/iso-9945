@@ -1,40 +1,40 @@
 #if Lock
-extension ISO.`9945`.Kernel.Lock {
+    extension ISO.`9945`.Kernel.Lock {
 
-    public enum Range: Sendable, Equatable, Hashable {
+        public enum Range: Sendable, Equatable, Hashable {
 
-        case file
+            case file
 
-        case bytes(start: ISO.`9945`.Kernel.File.Offset, end: ISO.`9945`.Kernel.File.Offset)
+            case bytes(start: ISO.`9945`.Kernel.File.Offset, end: ISO.`9945`.Kernel.File.Offset)
 
-        @inlinable
-        public init(
-            forMappingAt offset: ISO.`9945`.Kernel.File.Offset,
-            length: ISO.`9945`.Kernel.File.Size,
-            granularity: Memory.Allocation.Granularity
-        ) {
+            @inlinable
+            public init(
+                forMappingAt offset: ISO.`9945`.Kernel.File.Offset,
+                length: ISO.`9945`.Kernel.File.Size,
+                granularity: Memory.Allocation.Granularity
+            ) {
 
-            let (sum, overflow) = offset.underlying.addingReportingOverflow(length.underlying)
-            guard !overflow else {
-                self = .bytes(start: offset, end: .max)
-                return
+                let (sum, overflow) = offset.underlying.addingReportingOverflow(length.underlying)
+                guard !overflow else {
+                    self = .bytes(start: offset, end: .max)
+                    return
+                }
+                let roundedEnd = ISO.`9945`.Kernel.File.Offset(granularity.underlying.align(up: sum))
+                self = .bytes(start: offset, end: roundedEnd)
             }
-            let roundedEnd = ISO.`9945`.Kernel.File.Offset(granularity.underlying.align(up: sum))
-            self = .bytes(start: offset, end: roundedEnd)
         }
     }
-}
 
-extension ISO.`9945`.Kernel.Lock.Range {
+    extension ISO.`9945`.Kernel.Lock.Range {
 
-    @inlinable
-    public static func bytes(
-        start: ISO.`9945`.Kernel.File.Offset,
-        length: ISO.`9945`.Kernel.File.Size
-    ) -> Self {
+        @inlinable
+        public static func bytes(
+            start: ISO.`9945`.Kernel.File.Offset,
+            length: ISO.`9945`.Kernel.File.Size
+        ) -> Self {
 
-        let (sum, overflow) = start.underlying.addingReportingOverflow(length.underlying)
-        return .bytes(start: start, end: overflow ? .max : ISO.`9945`.Kernel.File.Offset(sum))
+            let (sum, overflow) = start.underlying.addingReportingOverflow(length.underlying)
+            return .bytes(start: start, end: overflow ? .max : ISO.`9945`.Kernel.File.Offset(sum))
+        }
     }
-}
 #endif
