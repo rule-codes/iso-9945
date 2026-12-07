@@ -9,9 +9,9 @@
 extension Error::Error {
 
     public static func current(
-        operation: StaticString,
-        function: StaticString = #function,
-        fileID: StaticString = #fileID,
+        operation: Swift::String,
+        function: Swift::String = #function,
+        fileID: Swift::String = #fileID,
         line: UInt32 = #line
     ) -> Self {
         .capturing(
