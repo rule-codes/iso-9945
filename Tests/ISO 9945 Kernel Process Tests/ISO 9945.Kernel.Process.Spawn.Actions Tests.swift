@@ -1,3 +1,4 @@
+#if File
 #if os(macOS) || os(Linux)
 
     import Testing
@@ -204,4 +205,5 @@
         }
     }
 
+#endif
 #endif

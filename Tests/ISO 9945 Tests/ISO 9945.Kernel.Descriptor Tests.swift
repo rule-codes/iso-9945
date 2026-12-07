@@ -1,3 +1,4 @@
+#if Environment && File
 @_spi(Syscall) import Error
 @_spi(Syscall) import ISO_9945
 @_spi(Syscall) import ISO_9945_Kernel_File
@@ -49,3 +50,4 @@ extension `ISO.9945.Kernel.Descriptor Tests`.Test.Unit {
         #expect(!intMin)
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if File
 import ISO_9945_Kernel_Test_Support
 import Tagged
 import Testing
@@ -96,3 +97,4 @@ extension `ISO.9945.Kernel.Device Tests`.Test.`Edge Case` {
         }
     }
 }
+#endif

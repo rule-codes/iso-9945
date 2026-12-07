@@ -1,3 +1,4 @@
+#if Environment && File
 import Error
 import ISO_9945_Kernel_Test_Support
 import Path
@@ -142,3 +143,4 @@ extension `ISO.9945.Kernel.File.Handle Tests`.Test.Unit {
         #expect(fd2IsValid)
     }
 }
+#endif

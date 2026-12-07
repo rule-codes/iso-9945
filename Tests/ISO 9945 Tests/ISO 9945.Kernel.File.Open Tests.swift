@@ -1,3 +1,4 @@
+#if Environment && File
 import Error
 import ISO_9945_Kernel_Test_Support
 import Path
@@ -238,3 +239,4 @@ extension `ISO.9945.Kernel.File.Open Tests`.Test.`Edge Case` {
         }
     }
 }
+#endif

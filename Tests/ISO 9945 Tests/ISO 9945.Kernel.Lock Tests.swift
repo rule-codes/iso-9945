@@ -1,3 +1,4 @@
+#if Environment && File && Lock
 import Error
 @_spi(Syscall) import ISO_9945_Kernel_Lock
 import ISO_9945_Kernel_Test_Support
@@ -340,3 +341,4 @@ extension `ISO.9945.Kernel.Lock Tests`.Test.Unit {
         }
     }
 }
+#endif
