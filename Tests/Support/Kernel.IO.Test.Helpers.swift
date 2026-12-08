@@ -6,9 +6,11 @@
 
     public enum KernelIOTest {
 
-        public static func makeTempPath(prefix: Swift::String = "io-test") -> Swift::String {
-            KernelIOTest.Temporary.filePath(prefix: prefix)
-        }
+        #if Environment
+            public static func makeTempPath(prefix: Swift::String = "io-test") -> Swift::String {
+                KernelIOTest.Temporary.filePath(prefix: prefix)
+            }
+        #endif
 
         public static func open(
             at path: Swift::String
