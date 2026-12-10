@@ -20,9 +20,13 @@ extension ISO.`9945`.Kernel.Process.ID {
 
 extension Int32 {
 
-    /// The C process id `id` stands for.
     @inlinable
     public init(_ id: ISO.`9945`.Kernel.Process.ID) {
         self = id.rawValue
     }
+}
+
+extension ISO.`9945`.Kernel.Process.ID: CustomStringConvertible {
+
+    public var description: Swift.String { "\(rawValue)" }
 }
