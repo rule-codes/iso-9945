@@ -11,7 +11,6 @@ import Path
 
 public enum TestExecutable {
 
-    /// Why a test-support executable did not start.
     public enum Failure: Swift::Error {
         case notFound(NotFound)
         case spawn(Path.String.Error<ISO.`9945`.Kernel.Process.Error>)

@@ -61,11 +61,6 @@
             }
         }
 
-        /// Waits for `child` with `options`, for at most `limit`.
-        ///
-        /// The wait polls with `WNOHANG`, so a child that never becomes
-        /// reportable cannot hold the test process. Returns `nil` when the
-        /// limit passes with nothing to report.
         public static func wait(
             _ child: ISO.`9945`.Kernel.Process.ID,
             within limit: Swift.Duration = .seconds(10),
@@ -85,8 +80,6 @@
             }
         }
 
-        /// Ends `child` with SIGKILL and collects it, so that a failed test
-        /// leaves no process behind. SIGKILL also ends a stopped child.
         public static func kill(_ child: ISO.`9945`.Kernel.Process.ID) {
             do throws(ISO.`9945`.Kernel.Signal.Error) {
                 try ISO.`9945`.Kernel.Signal.Send.toProcess(.kill, pid: child)

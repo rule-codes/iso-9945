@@ -129,9 +129,6 @@
 
             let child = try POSIXTestHelper.spawn("stop-exit", "42")
 
-            // Every blocking wait here has a bound, and a child that is still
-            // alive at the end is killed and collected. Without the bound, a
-            // child that does not stop holds the whole test run (issue #97).
             var collected = false
             defer {
                 if !collected { POSIXTestHelper.kill(child) }

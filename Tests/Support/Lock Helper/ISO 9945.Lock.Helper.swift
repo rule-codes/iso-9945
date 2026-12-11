@@ -51,7 +51,6 @@
             ISO.`9945`.Kernel.Process.Exit.now(0)
         }
 
-        /// Locks `fd` exclusively, holds the lock for `milliseconds`, then unlocks; returns the failure, if any.
         private static func hold(
             _ fd: borrowing ISO.`9945`.Kernel.Descriptor,
             forMilliseconds milliseconds: Int

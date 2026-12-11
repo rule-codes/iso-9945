@@ -20,7 +20,6 @@ extension `ISO 9945.Kernel.Time.Zone Tests` {
 }
 
 extension `ISO 9945.Kernel.Time.Zone Tests`.`Kernel Time Zone Tests`.Unit {
-    /// Runs `body` with `TZ` set to `zone`, then puts `TZ` back as it was.
     private static func with(zone: Swift.String, _ body: () -> Void) {
         let previous = unsafe getenv("TZ").map { unsafe Swift.String(cString: $0) }
         unsafe setenv("TZ", zone, 1)
