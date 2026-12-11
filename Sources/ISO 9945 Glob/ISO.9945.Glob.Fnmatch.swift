@@ -3,7 +3,7 @@ public import String
 
 extension ISO.`9945`.Glob {
 
-    @frozen public enum Fnmatch: Sendable {}
+    public enum Fnmatch: Sendable {}
 }
 
 extension ISO.`9945`.Glob {

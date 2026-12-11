@@ -10,7 +10,7 @@ public import String
 
 extension ISO.`9945`.Glob {
 
-    @frozen public enum Expand: Sendable {}
+    public enum Expand: Sendable {}
 }
 
 extension ISO.`9945`.Glob {
