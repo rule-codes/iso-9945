@@ -1,8 +1,9 @@
 internal import ISO_9945_Shims
+public import String
 
 extension ISO.`9945`.Glob {
 
-    public enum Fnmatch: Sendable {}
+    @frozen public enum Fnmatch: Sendable {}
 }
 
 extension ISO.`9945`.Glob {

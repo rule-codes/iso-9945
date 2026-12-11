@@ -267,6 +267,7 @@ let package = Package(
                 .product(name: "CPU", package: "cpu"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "ASCII", package: "ascii"),
+                .product(name: "String", package: "string"),
             ]
         ),
 
@@ -454,6 +455,7 @@ let package = Package(
                 ),
                 .product(name: "Path", package: "path"),
                 .product(name: "ASCII", package: "ascii"),
+                .product(name: "String", package: "string"),
             ]
         ),
 
@@ -584,6 +586,7 @@ let package = Package(
         .testTarget(
             name: "ISO 9945 Kernel Process Tests",
             dependencies: [
+                .product(name: "String", package: "string"),
                 .target(name: "ISO 9945 Kernel Process"),
                 .target(name: "ISO 9945 Kernel Test Support"),
                 .product(name: "Error", package: "error"),

@@ -1,6 +1,8 @@
+public import String
+
 extension ISO.`9945`.Kernel.Directory {
 
-    public struct Entry: Sendable {
+    @frozen public struct Entry: Sendable {
 
         @_spi(Syscall)
         public let rawName: [UInt8]

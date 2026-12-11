@@ -1,3 +1,5 @@
+public import String
+
 #if canImport(Darwin)
     internal import Darwin
 #elseif canImport(Glibc)
@@ -8,7 +10,7 @@
 
 extension ISO.`9945`.Glob {
 
-    public enum Expand: Sendable {}
+    @frozen public enum Expand: Sendable {}
 }
 
 extension ISO.`9945`.Glob {

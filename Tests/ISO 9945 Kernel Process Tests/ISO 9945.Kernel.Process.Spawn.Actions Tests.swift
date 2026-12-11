@@ -3,6 +3,7 @@
 
         import Testing
         import Path
+        import String
 
         #if canImport(Darwin)
             import Darwin
