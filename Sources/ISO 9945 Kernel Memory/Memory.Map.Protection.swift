@@ -21,7 +21,6 @@ extension Memory.Map.Protection {
 
 extension Int32 {
 
-    /// The C value `protection` stands for.
     init(_ protection: Memory.Map.Protection) {
         self = protection.rawValue
     }

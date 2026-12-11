@@ -37,7 +37,6 @@
 
         extension Int32 {
 
-            /// The C value `options` stands for.
             @inlinable
             public init(_ options: ISO.`9945`.Loader.Library.Options) {
                 self = options.rawValue

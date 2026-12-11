@@ -21,7 +21,6 @@ extension Memory.Map.Options {
 
 extension Int32 {
 
-    /// The C value `options` stands for.
     init(_ options: Memory.Map.Options) {
         self = options.rawValue
     }

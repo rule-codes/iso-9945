@@ -48,6 +48,8 @@
     extension ISO.`9945`.Kernel.Link {
 
         @_spi(Syscall)
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
         public static func create(
             fromFd existingFd: Int32,
             existingPath: UnsafePointer<Path.Char>,

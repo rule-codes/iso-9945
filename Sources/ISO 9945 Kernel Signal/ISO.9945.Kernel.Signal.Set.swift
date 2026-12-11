@@ -88,6 +88,8 @@ extension ISO.`9945`.Kernel.Signal.Set {
 
     @unsafe
     @_spi(Syscall)
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public func withUnsafeRawPointer<R, E: Swift::Error>(
         _ body: (UnsafeRawPointer) throws(E) -> R
     ) throws(E) -> R {

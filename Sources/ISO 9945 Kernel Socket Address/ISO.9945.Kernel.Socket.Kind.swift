@@ -46,7 +46,6 @@ extension ISO.`9945`.Kernel.Socket.Kind {
 
 extension Int32 {
 
-    /// The C value `kind` stands for.
     @inlinable
     public init(_ kind: ISO.`9945`.Kernel.Socket.Kind) {
         self = kind.rawValue

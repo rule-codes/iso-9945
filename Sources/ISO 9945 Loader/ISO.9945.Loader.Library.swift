@@ -13,6 +13,8 @@
     extension ISO.`9945`.Loader.Library {
 
         @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
         public static func open(
             path: UnsafePointer<CChar>?,
             options: Options = .now
@@ -39,7 +41,6 @@
 
     extension UnsafeMutableRawPointer {
 
-        /// The C handle `handle` stands for.
         @unsafe
         init(_ handle: Loader.Library.Handle) {
             unsafe self = unsafe handle.rawValue

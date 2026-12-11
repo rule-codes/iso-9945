@@ -17,7 +17,6 @@ extension Memory.Lock.All.Options {
 
 extension Int32 {
 
-    /// The C value `options` stands for.
     @inlinable
     public init(_ options: Memory.Lock.All.Options) {
         self = options.rawValue

@@ -11,9 +11,6 @@
 
     extension ISO.`9945`.Kernel.File.System.Stats {
 
-        /// The statistics of the file system that holds a path, by `statvfs`: its fragment size as the block size, its
-        /// blocks, those free and those free to an unprivileged process, and its files. `statvfs` gives no kind and no
-        /// type name, so the kind is 0 and the name nil.
         public static func get(path: borrowing Path.Borrowed) throws(Error) -> Self {
             try unsafe path.withUnsafePointer { cString throws(Error) in
                 try unsafe get(unsafePath: UnsafePointer<CChar>(cString))
@@ -47,7 +44,6 @@
 
     extension ISO.`9945`.Kernel.File.System.Stats {
 
-        /// The bytes an unprivileged process may still write: the blocks free to it times the block size.
         public var available: UInt64 {
             UInt64(UInt(Int(bitPattern: availableBlocks.underlying))).multipliedReportingOverflow(by: blockSize.underlying).partialValue
         }

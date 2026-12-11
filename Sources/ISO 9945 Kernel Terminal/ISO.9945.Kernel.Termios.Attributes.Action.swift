@@ -21,7 +21,6 @@
 
     extension Int32 {
 
-        /// The C value `action` stands for.
         init(_ action: ISO.`9945`.Kernel.Termios.Attributes.Action) {
             self = action._rawValue
         }

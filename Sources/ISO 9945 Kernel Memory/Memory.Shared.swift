@@ -13,6 +13,8 @@ import Memory
 extension Memory.Shared {
 
     @_spi(Syscall) @unsafe
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func shm_open(
         name: UnsafePointer<CChar>,
         access: Memory.Shared.Access,
@@ -53,6 +55,8 @@ extension Memory.Shared {
     }
 
     @unsafe
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func open(
         name: UnsafePointer<CChar>,
         access: Memory.Shared.Access,
@@ -69,6 +73,8 @@ extension Memory.Shared {
     }
 
     @unsafe
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func unlink(name: UnsafePointer<CChar>) throws(Memory.Shared.Error) {
         guard unsafe shm_unlink(name) == 0 else {
             throw .unlink(Error::Error.Code.captureErrno())

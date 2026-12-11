@@ -1,7 +1,6 @@
 #if File
     extension ISO.`9945` {
 
-        /// The components of a pathname, in order, without separators.
         public struct Components: Sendable {
 
             public let path: Path

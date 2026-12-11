@@ -3,6 +3,8 @@
 
     extension ISO.`9945`.Kernel.File.Handle {
 
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
         public borrowing func write(
             from buffer: UnsafeRawBufferPointer
         ) throws(Either<ISO.`9945`.Kernel.File.Handle.Error, ISO.`9945`.Kernel.Interrupt>) -> Cardinal {
@@ -16,6 +18,8 @@
             }
         }
 
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
         public borrowing func pwrite(
             from buffer: UnsafeRawBufferPointer,
             at offset: ISO.`9945`.Kernel.File.Offset

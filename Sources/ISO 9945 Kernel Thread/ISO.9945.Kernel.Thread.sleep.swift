@@ -8,10 +8,6 @@
 
 extension ISO.`9945`.Kernel.Thread {
 
-    /// One `nanosleep(2)` call on the calling thread.
-    ///
-    /// - Returns: `nil` when the full duration elapsed, or the unslept remainder
-    ///   when a signal interrupted the call (`EINTR`). Resuming is the caller's choice.
     public static func sleep(_ duration: Swift.Duration) -> Swift.Duration? {
         guard duration > .zero else { return nil }
         let (seconds, attoseconds) = duration.components

@@ -2,10 +2,8 @@ extension ISO.`9945`.Kernel.Resource.Limit {
 
     public enum Error: Swift::Error, Sendable, Equatable {
 
-        /// `EINVAL`: the resource is unknown, or `current` exceeds `maximum`.
         case invalid
 
-        /// `EPERM`: raising `maximum` needs privilege.
         case permission
 
         case platform(Error::Error)

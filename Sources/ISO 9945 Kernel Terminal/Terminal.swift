@@ -23,7 +23,6 @@
 
     extension Int32 {
 
-        /// The C value `stream` stands for.
         init(_ stream: Terminal.Stream) {
             self = stream.rawValue
         }

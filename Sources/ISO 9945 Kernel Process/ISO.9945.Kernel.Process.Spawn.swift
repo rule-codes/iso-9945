@@ -18,6 +18,8 @@ extension ISO.`9945`.Kernel.Process.Spawn {
 
     @unsafe
     @_spi(Syscall)
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func spawn(
         path: UnsafePointer<CChar>,
         argv: UnsafePointer<UnsafePointer<CChar>?>,
@@ -42,6 +44,8 @@ extension ISO.`9945`.Kernel.Process.Spawn {
     }
 
     @unsafe
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func spawn(
         path: UnsafePointer<Path.Char>,
         argv: UnsafePointer<UnsafePointer<Path.Char>?>,
@@ -61,6 +65,8 @@ extension ISO.`9945`.Kernel.Process.Spawn {
 
     @unsafe
     @_spi(Syscall)
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func spawn(
         path: UnsafePointer<CChar>,
         argv: UnsafePointer<UnsafePointer<CChar>?>,
@@ -83,6 +89,8 @@ extension ISO.`9945`.Kernel.Process.Spawn {
     }
 
     @unsafe
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func spawn(
         path: UnsafePointer<Path.Char>,
         argv: UnsafePointer<UnsafePointer<Path.Char>?>,

@@ -22,6 +22,8 @@ extension ISO.`9945`.Kernel.Thread {
             }
         }
 
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
         public init(
             destructor: @convention(c) (UnsafeMutableRawPointer) -> Void
         ) throws(ISO.`9945`.Kernel.Thread.Error) {
@@ -52,6 +54,8 @@ extension ISO.`9945`.Kernel.Thread {
 extension ISO.`9945`.Kernel.Thread.Key {
 
     @unsafe
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public var value: UnsafeMutableRawPointer? {
         get {
             unsafe pthread_getspecific(key)
@@ -61,6 +65,8 @@ extension ISO.`9945`.Kernel.Thread.Key {
         }
     }
 
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public func setValue(_ newValue: UnsafeMutableRawPointer?) throws(ISO.`9945`.Kernel.Thread.Error) {
 
         let result = unsafe pthread_setspecific(key, newValue)

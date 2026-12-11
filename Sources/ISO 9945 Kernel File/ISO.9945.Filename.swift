@@ -3,11 +3,6 @@
 
     extension ISO.`9945` {
 
-        /// A filename (IEEE 1003.1-2024 §3.170): a non-empty name with neither `/` nor NUL.
-        ///
-        /// Stored inline in ``Path/Small``, which holds `NAME_MAX` (255 bytes) without allocating.
-        /// Text is held to more: it may not contain control characters either. A name the system hands
-        /// back may; build those from their code units with ``init(platformNative:)``.
         @frozen
         public struct Filename: Hashable, Sendable {
 
@@ -23,7 +18,6 @@
 
     extension ISO.`9945`.Filename {
 
-        /// The separator a filename may not contain.
         public static var separator: Path.Char { 0x2F }
 
     }
@@ -43,7 +37,6 @@
 
     extension ISO.`9945`.Filename {
 
-        /// The filename `string` spells.
         @inlinable
         public init(_ string: Swift::String) throws(Error) {
             guard !string.isEmpty else { throw .empty }
@@ -59,8 +52,6 @@
             }
         }
 
-        /// The filename a directory entry names, from its code units. The units must be valid UTF-8,
-        /// non-empty and free of `/` and NUL; control characters are kept.
         @inlinable
         public init(platformNative codeUnits: [Path.Char]) throws(Error) {
             guard !codeUnits.isEmpty else { throw .empty }
@@ -72,13 +63,11 @@
             self.init(unchecked: codeUnits.span)
         }
 
-        /// Code units already known to form a filename: non-empty, no `/`, no NUL.
         @inlinable
         public init(unchecked units: Swift::Span<Path.Char>) {
             self.init(_units: Path.Small<256>(units))
         }
 
-        /// Text already known to form a filename.
         @inlinable
         public init(unchecked string: Swift::String) {
             do throws(Path.Error) {
@@ -91,15 +80,12 @@
 
     extension ISO.`9945`.Filename {
 
-        /// The name as text.
         @inlinable
         public var string: Swift::String { _units.string }
 
-        /// The number of code units.
         @inlinable
         public var count: Int { _units.count }
 
-        /// The code units and their NUL, lent to a system call.
         @inlinable
         public var view: Path.Borrowed {
             @_lifetime(borrow self) borrowing get {
@@ -112,7 +98,6 @@
 
     extension Swift::String {
 
-        /// The text of `filename`.
         @inlinable
         public init(_ filename: ISO.`9945`.Filename) {
             self = filename.string
@@ -128,7 +113,6 @@
 
     extension ISO.`9945`.Filename: Binary.Serializable {
 
-        /// The name's text, as UTF-8.
         @inlinable
         public static func serialize<Buffer: RangeReplaceableCollection>(
             _ filename: borrowing Self,

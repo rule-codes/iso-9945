@@ -17,6 +17,8 @@ extension ISO.`9945`.Kernel.Signal.Action {
 
         case custom(@convention(c) (Int32) -> Void)
 
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
         case customInfo(
             @convention(c) (Int32, UnsafeMutablePointer<siginfo_t>?, UnsafeMutableRawPointer?) ->
                 Void

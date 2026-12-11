@@ -19,7 +19,6 @@ extension Memory.Map.Sync.Options {
 
 extension Int32 {
 
-    /// The C value `options` stands for.
     @inlinable
     public init(_ options: Memory.Map.Sync.Options) {
         self = options.rawValue

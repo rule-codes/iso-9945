@@ -36,7 +36,6 @@ extension ISO.`9945`.Kernel.Socket.Address.Info.Options {
 
 extension Int32 {
 
-    /// The C value `options` stands for.
     @inlinable
     public init(_ options: ISO.`9945`.Kernel.Socket.Address.Info.Options) {
         self = options.rawValue

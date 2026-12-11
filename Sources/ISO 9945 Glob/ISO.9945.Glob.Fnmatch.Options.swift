@@ -25,7 +25,6 @@ extension ISO.`9945`.Glob.Fnmatch.Options {
 
 extension Int32 {
 
-    /// The C value `options` stands for.
     @inlinable
     public init(_ options: ISO.`9945`.Glob.Fnmatch.Options) {
         self = options.rawValue

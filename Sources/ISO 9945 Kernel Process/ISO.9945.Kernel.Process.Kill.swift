@@ -30,11 +30,6 @@ extension ISO.`9945`.Kernel.Process.Kill {
         }
     }
 
-    /// Whether `process` names a process that exists, by sending it the null signal: POSIX's `kill()` with signal 0
-    /// checks the process ID and sends nothing.
-    ///
-    /// A process that exists but that this one may not signal still exists (`EPERM`); only `ESRCH`, no such process,
-    /// gives `false`.
     public static func exists(_ process: ISO.`9945`.Kernel.Process.ID) -> Bool {
         #if canImport(Darwin)
             let rc = Darwin.kill(process.rawValue, 0)

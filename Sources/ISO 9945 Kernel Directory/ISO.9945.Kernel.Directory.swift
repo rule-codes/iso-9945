@@ -12,6 +12,8 @@
     extension ISO.`9945`.Kernel.Directory {
 
         @unsafe
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
         public static func open(at path: UnsafePointer<Path.Char>) throws(Error) -> Stream {
             let cPath = unsafe UnsafePointer<CChar>(path)
 

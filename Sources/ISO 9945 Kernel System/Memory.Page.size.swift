@@ -10,7 +10,6 @@ public import Memory
 
 extension Memory.Page {
 
-    /// The page size, `sysconf(_SC_PAGESIZE)`.
     public static var size: Size {
         let value = sysconf(Int32(_SC_PAGESIZE))
         guard let size = UInt(exactly: value), size > 0 else {

@@ -14,6 +14,8 @@
 
     extension ISO.`9945`.Kernel.Environment {
 
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
         public static func withValueBytes<R: ~Copyable>(
             _ name: UnsafePointer<String.Char>,
             _ body: (Swift::Span<String.Char>) -> R
@@ -33,6 +35,8 @@
             return body(span)
         }
 
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
         public static func withValue<R: ~Copyable>(
             _ name: UnsafePointer<String.Char>,
             _ body: (borrowing String.Borrowed) -> R
@@ -47,12 +51,16 @@
             return body(view)
         }
 
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
         public static func get(_ name: UnsafePointer<String.Char>) -> String? {
             unsafe withValue(name) { view in
                 String(copying: view)
             }
         }
 
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
         public static func set(
             _ name: UnsafePointer<String.Char>,
             to value: UnsafePointer<String.Char>,
@@ -68,6 +76,8 @@
             }
         }
 
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
         public static func unset(
             _ name: UnsafePointer<String.Char>
         ) throws(ISO.`9945`.Kernel.Environment.Error) {

@@ -30,7 +30,6 @@ extension ISO.`9945`.Kernel.Socket.Address.Family {
 
 extension Int32 {
 
-    /// The C value `family` stands for.
     @inlinable
     public init(_ family: ISO.`9945`.Kernel.Socket.Address.Family) {
         self = family.rawValue

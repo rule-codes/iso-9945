@@ -22,7 +22,6 @@ extension ISO.`9945`.Kernel.Syscall {
 
 extension ISO.`9945`.Kernel.Syscall {
 
-    /// The count a call returns, which a failed call gives as a negative number.
     @inlinable
     public static func count<E: Swift::Error>(
         _ value: some BinaryInteger,

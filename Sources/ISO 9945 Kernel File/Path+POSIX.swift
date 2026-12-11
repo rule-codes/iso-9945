@@ -1,9 +1,6 @@
 #if File
     extension Path.`Protocol` where Self: ~Copyable {
 
-        /// The pathname `string` spells. POSIX gives `/` no rewriting: the code units are the text's.
-        ///
-        /// Text may not be empty or contain NUL or control characters; see `init(validating:)`.
         @inlinable
         public init(_ string: Swift::String) throws(Path.Error) {
             try self.init(validating: string)
@@ -12,23 +9,19 @@
 
     extension Path.`Protocol` where Self: ~Copyable {
 
-        /// Whether the path begins at the root.
         @inlinable
         public var isAbsolute: Bool {
             unsafe view.count > 0 && view.pointer[0] == ISO.`9945`.Filename.separator
         }
 
-        /// Whether the path is resolved against a working directory.
         @inlinable
         public var isRelative: Bool { !isAbsolute }
 
-        /// Whether the path is the root, `/`.
         @inlinable
         public var isRoot: Bool {
             unsafe view.count == 1 && view.pointer[0] == ISO.`9945`.Filename.separator
         }
 
-        /// Whether the last code unit is a separator.
         @inlinable
         public var endsWithSeparator: Bool {
             unsafe UnsafeBufferPointer(start: view.pointer, count: view.count).last == ISO.`9945`.Filename.separator
@@ -37,8 +30,6 @@
 
     extension Path.`Protocol` where Self: ~Copyable {
 
-        /// The path without its last component: `nil` for the root and for a single relative component,
-        /// and `/` for a component directly under the root.
         @inlinable
         public var parent: Self? {
             guard let separator = _lastSeparator(before: view.count) else { return nil }
@@ -49,7 +40,6 @@
             return prefix(Cardinal(UInt(separator)))
         }
 
-        /// The last component, or `nil` when the path has none (the root).
         @inlinable
         public var lastComponent: ISO.`9945`.Filename? {
             let end = _lastNonSeparator(before: view.count)
@@ -59,7 +49,6 @@
             return ISO.`9945`.Filename(unchecked: span)
         }
 
-        /// The path with `component` after it, joined by one separator.
         @inlinable
         public borrowing func appending(_ component: ISO.`9945`.Filename) -> Self {
             Self.joining(
@@ -69,14 +58,11 @@
             )
         }
 
-        /// The path with the component that `string` spells after it.
         @inlinable
         public borrowing func appending(_ string: Swift::String) throws(ISO.`9945`.Filename.Error) -> Self {
             appending(try ISO.`9945`.Filename(string))
         }
 
-        /// `other` resolved against this path: `other` itself when it is absolute, otherwise both joined
-        /// by one separator.
         @inlinable
         public borrowing func appending<Other: Path.`Protocol` & ~Copyable>(_ other: borrowing Other) -> Self {
             if other.isAbsolute {
@@ -92,13 +78,11 @@
 
     extension Path.`Protocol` where Self: ~Copyable {
 
-        /// The components, without separators.
         @inlinable
         public var components: ISO.`9945`.Components {
             ISO.`9945`.Components(Path(copying: view))
         }
 
-        /// Whether `other`'s components begin this path's, and both are absolute or both relative.
         @inlinable
         public borrowing func hasPrefix<Other: Path.`Protocol` & ~Copyable>(_ other: borrowing Other) -> Bool {
             guard isAbsolute == other.isAbsolute else { return false }
@@ -110,8 +94,6 @@
             return true
         }
 
-        /// This path relative to `base`: `nil` unless `base` is a prefix of it, and `.` when both are the
-        /// same.
         @inlinable
         public borrowing func relative<Other: Path.`Protocol` & ~Copyable>(to base: borrowing Other) -> Self? {
             guard isAbsolute == base.isAbsolute else { return nil }
@@ -140,13 +122,11 @@
 
     extension Path.`Protocol` {
 
-        /// `lhs` with `rhs` after it.
         @inlinable
         public static func / (lhs: Self, rhs: ISO.`9945`.Filename) -> Self {
             lhs.appending(rhs)
         }
 
-        /// `rhs` resolved against `lhs`.
         @_disfavoredOverload
         @inlinable
         public static func / (lhs: Self, rhs: Self) -> Self {
@@ -191,7 +171,6 @@
             return nil
         }
 
-        /// The end of the last component that ends at or before `end`: the index after its last unit.
         @inlinable
         package borrowing func _lastNonSeparator(before end: Int) -> Int {
             var index = end - 1

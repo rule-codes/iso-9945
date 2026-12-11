@@ -79,6 +79,8 @@
     extension ISO.`9945`.Kernel.IO.Read {
 
         @_disfavoredOverload
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
         public static func read(
             _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
             into buffer: UnsafeMutableRawBufferPointer
@@ -90,6 +92,8 @@
         }
 
         @_disfavoredOverload
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
         public static func pread(
             _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
             into buffer: UnsafeMutableRawBufferPointer,

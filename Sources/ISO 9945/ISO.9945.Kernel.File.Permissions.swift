@@ -99,7 +99,6 @@ extension ISO.`9945`.Kernel.File.Permissions: CustomStringConvertible {
 
 extension UInt16 {
 
-    /// The C value `permissions` stands for.
     @inlinable
     public init(_ permissions: ISO.`9945`.Kernel.File.Permissions) {
         self = permissions.rawValue

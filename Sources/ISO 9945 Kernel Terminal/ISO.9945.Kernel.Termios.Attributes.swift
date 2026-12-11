@@ -30,6 +30,8 @@
 
         @_spi(Syscall)
         @inlinable
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
         public mutating func withUnsafeMutableStorageBytes<T, E: Swift::Error>(
             _ body: (UnsafeMutableRawBufferPointer) throws(E) -> T
         ) throws(E) -> T {
@@ -41,6 +43,8 @@
 
         @_spi(Syscall)
         @inlinable
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
         public func withUnsafeStorageBytes<T, E: Swift::Error>(
             _ body: (UnsafeRawBufferPointer) throws(E) -> T
         ) throws(E) -> T {

@@ -32,7 +32,6 @@ extension ISO.`9945`.Kernel.Process.Wait.Options {
 
 extension Int32 {
 
-    /// The C value `options` stands for.
     @inlinable
     public init(_ options: ISO.`9945`.Kernel.Process.Wait.Options) {
         self = options.rawValue

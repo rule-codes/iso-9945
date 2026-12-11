@@ -76,7 +76,6 @@
 
     extension Int32 {
 
-        /// The C value `name` stands for.
         @inlinable
         public init(_ name: ISO.`9945`.Kernel.Socket.Option.Name) {
             self = name.rawValue
