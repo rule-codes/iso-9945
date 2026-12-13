@@ -87,7 +87,7 @@
                 return .path(.loop)
 
             case .EACCES:
-                return .permission(.denied)
+                return .permission(.forbidden)
 
             case .EPERM:
                 return .permission(.notPermitted)

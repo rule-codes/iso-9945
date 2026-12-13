@@ -16,12 +16,12 @@ extension `ISO.9945.Kernel.Permission.Error Tests` {
 
 extension `ISO.9945.Kernel.Permission.Error Tests`.Test.Unit {
     @Test
-    func `denied case exists`() {
-        let error = ISO.`9945`.Kernel.Permission.Error.denied
-        if case .denied = error {
+    func `forbidden case exists`() {
+        let error = ISO.`9945`.Kernel.Permission.Error.forbidden
+        if case .forbidden = error {
 
         } else {
-            Issue.record("Expected .denied case")
+            Issue.record("Expected .forbidden case")
         }
     }
 
@@ -47,31 +47,31 @@ extension `ISO.9945.Kernel.Permission.Error Tests`.Test.Unit {
 
     @Test
     func `all cases are distinct`() {
-        let denied = ISO.`9945`.Kernel.Permission.Error.denied
+        let forbidden = ISO.`9945`.Kernel.Permission.Error.forbidden
         let notPermitted = ISO.`9945`.Kernel.Permission.Error.notPermitted
         let readOnly = ISO.`9945`.Kernel.Permission.Error.readOnlyFilesystem
 
-        #expect(denied != notPermitted)
-        #expect(denied != readOnly)
+        #expect(forbidden != notPermitted)
+        #expect(forbidden != readOnly)
         #expect(notPermitted != readOnly)
     }
 
     @Test
     func `Permission.Error conforms to Swift.Error`() {
-        let error: any Swift::Error = ISO.`9945`.Kernel.Permission.Error.denied
+        let error: any Swift::Error = ISO.`9945`.Kernel.Permission.Error.forbidden
         #expect(error is ISO.`9945`.Kernel.Permission.Error)
     }
 
     @Test
     func `Permission.Error is Sendable`() {
-        let error: any Sendable = ISO.`9945`.Kernel.Permission.Error.denied
+        let error: any Sendable = ISO.`9945`.Kernel.Permission.Error.forbidden
         #expect(error is ISO.`9945`.Kernel.Permission.Error)
     }
 
     @Test
     func `Permission.Error is Equatable`() {
-        let a = ISO.`9945`.Kernel.Permission.Error.denied
-        let b = ISO.`9945`.Kernel.Permission.Error.denied
+        let a = ISO.`9945`.Kernel.Permission.Error.forbidden
+        let b = ISO.`9945`.Kernel.Permission.Error.forbidden
         let c = ISO.`9945`.Kernel.Permission.Error.notPermitted
 
         #expect(a == b)
@@ -81,20 +81,20 @@ extension `ISO.9945.Kernel.Permission.Error Tests`.Test.Unit {
     @Test
     func `Permission.Error is Hashable`() {
         var set = Set<ISO.`9945`.Kernel.Permission.Error>()
-        set.insert(.denied)
+        set.insert(.forbidden)
         set.insert(.notPermitted)
         set.insert(.readOnlyFilesystem)
-        set.insert(.denied)
+        set.insert(.forbidden)
 
         #expect(set.count == 3)
-        #expect(set.contains(.denied))
+        #expect(set.contains(.forbidden))
         #expect(set.contains(.notPermitted))
         #expect(set.contains(.readOnlyFilesystem))
     }
 
     @Test
-    func `denied description is meaningful`() {
-        let error = ISO.`9945`.Kernel.Permission.Error.denied
+    func `forbidden description is meaningful`() {
+        let error = ISO.`9945`.Kernel.Permission.Error.forbidden
         #expect(error.description == "permission denied")
     }
 
@@ -115,7 +115,7 @@ extension `ISO.9945.Kernel.Permission.Error Tests`.Test.Unit {
     @Test
     func `CustomStringConvertible works for all cases`() {
         let cases: [ISO.`9945`.Kernel.Permission.Error] = [
-            .denied, .notPermitted, .readOnlyFilesystem,
+            .forbidden, .notPermitted, .readOnlyFilesystem,
         ]
 
         for error in cases {

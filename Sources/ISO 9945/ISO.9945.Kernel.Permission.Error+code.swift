@@ -4,7 +4,7 @@ extension ISO.`9945`.Kernel.Permission.Error {
     public init?(code: Error::Error.Code) {
         switch code {
         case .EACCES:
-            self = .denied
+            self = .forbidden
 
         case .EPERM:
             self = .notPermitted

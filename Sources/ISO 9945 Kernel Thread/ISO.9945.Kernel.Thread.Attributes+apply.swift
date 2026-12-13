@@ -12,7 +12,7 @@ extension ISO.`9945`.Kernel.Thread.Attributes {
         to attr: inout pthread_attr_t
     ) throws(ISO.`9945`.Kernel.Thread.Error) {
         if let stack {
-            let result = unsafe pthread_attr_setstacksize(&attr, stack.size)
+            let result = unsafe pthread_attr_setstacksize(&attr, Int(clamping: UInt(stack.size)))
             guard result == 0 else {
                 throw .stack(.posix(result))
             }

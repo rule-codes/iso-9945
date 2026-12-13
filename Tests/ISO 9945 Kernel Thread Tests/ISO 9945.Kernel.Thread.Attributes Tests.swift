@@ -58,7 +58,7 @@ extension `ISO 9945.Kernel.Thread.Attributes Tests`.Test.Unit {
         let requested = 4 << 20
         let observed = Atomic<Int>(0)
         let handle = try ISO.`9945`.Kernel.Thread.create(
-            .init(stack: .init(size: requested))
+            .init(stack: .init(size: Cardinal(UInt(requested))))
         ) {
             observed.store(currentStackSize(), ordering: .releasing)
         }

@@ -94,9 +94,9 @@ extension `Path.Resolution.Error Tests`.Test.Unit {
 
 extension `ISO.9945.Kernel.Permission.Error Tests`.Test.Unit {
     @Test
-    func `denied from EACCES`() {
+    func `forbidden from EACCES`() {
         let error = ISO.`9945`.Kernel.Permission.Error(code: .posix(EACCES))
-        #expect(error == .denied)
+        #expect(error == .forbidden)
     }
 
     @Test
