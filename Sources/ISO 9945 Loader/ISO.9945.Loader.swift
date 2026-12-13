@@ -1,9 +1,9 @@
 #if LoaderVocabulary
     public import ISO_9945
-    public import Loader_Vocabulary
+    public import Loader
 
     extension ISO.`9945` {
 
-        public typealias Loader = Loader_Vocabulary::Loader
+        public typealias Loader = Loader::Loader
     }
 #endif

@@ -150,7 +150,7 @@ let package = Package(
             branch: "main"
         ),
         .package(
-            url: "https://github.com/rule-codes/loader-vocabulary",
+            url: "https://github.com/rule-codes/loader",
             branch: "main"
         ),
         .package(
@@ -467,7 +467,7 @@ let package = Package(
                     name: "ISO 9945 Shims",
                     condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux])
                 ),
-                .product(name: "Loader Vocabulary", package: "loader-vocabulary"),
+                .product(name: "Loader", package: "loader"),
             ]
         ),
 
@@ -654,7 +654,7 @@ let package = Package(
                 .target(name: "ISO 9945 Kernel Test Support"),
                 .product(name: "Error", package: "error"),
                 .product(name: "Path", package: "path"),
-                .product(name: "Loader Vocabulary", package: "loader-vocabulary"),
+                .product(name: "Loader", package: "loader"),
             ]
         ),
     ] + testHelperTargets,

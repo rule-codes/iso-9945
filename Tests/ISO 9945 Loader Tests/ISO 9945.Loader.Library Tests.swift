@@ -1,7 +1,7 @@
 #if LoaderVocabulary
     import ISO_9945
     import ISO_9945_Loader
-    import Loader_Vocabulary
+    import Loader
     import Testing
 
     enum `ISO.9945.Loader.Library Tests` {}

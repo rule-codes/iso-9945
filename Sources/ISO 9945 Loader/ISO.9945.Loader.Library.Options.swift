@@ -1,6 +1,6 @@
 #if LoaderVocabulary
     public import ISO_9945
-    public import Loader_Vocabulary
+    public import Loader
 
     #if canImport(Darwin)
         internal import Darwin

@@ -1,6 +1,6 @@
 #if LoaderVocabulary && (canImport(Darwin) || canImport(Glibc) || canImport(Musl))
 
-    public import Loader_Vocabulary
+    public import Loader
     import String
     public import ISO_9945
 
