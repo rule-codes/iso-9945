@@ -12,6 +12,8 @@ extension ISO.`9945`.Kernel.Thread {
     // swift-linter:disable:next unchecked sendable without reason
     // REASON: the only stored field is a pthread_cond_t, which POSIX defines for use by several threads; it is read and written only through pthread_cond_* calls, which synchronize, and only after init.
     public final class Condition: @unchecked Sendable {
+        // swift-linter:disable:next lock without reason
+        // REASON: this type is the primitive itself, the binding of POSIX's pthread_cond_t, on which a thread parks until another signals it; an actor or an atomic cannot park a thread.
         private var cond: pthread_cond_t
 
         public init() {

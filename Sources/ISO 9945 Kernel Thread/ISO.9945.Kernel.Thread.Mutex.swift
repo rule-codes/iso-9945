@@ -12,6 +12,8 @@ extension ISO.`9945`.Kernel.Thread {
     // swift-linter:disable:next unchecked sendable without reason
     // REASON: the only stored field is a pthread_mutex_t, which POSIX defines for use by several threads; it is read and written only through pthread_mutex_* calls, which synchronize, and only after init.
     public final class Mutex: @unchecked Sendable {
+        // swift-linter:disable:next lock without reason
+        // REASON: this type is the lock primitive itself, the binding of POSIX's pthread_mutex_t; a condition wait needs this mutex and no actor, atomic or Mutex can stand in for it.
         // swift-linter:disable:next legacy lock
         // REASON: this type is the binding of POSIX's pthread_mutex_t, which pthread_cond_wait needs; Lock<Value> and Mutex are built above it, not below.
         private var mutex: pthread_mutex_t
