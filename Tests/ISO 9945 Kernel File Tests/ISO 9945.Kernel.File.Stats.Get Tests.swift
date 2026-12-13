@@ -1,10 +1,9 @@
-import ISO_9945_Kernel_Test_Support
-import Tagged
-import Testing
-
-#if canImport(Darwin)
+#if File && canImport(Darwin)
     import Darwin
     @_spi(Syscall) import ISO_9945
+    import ISO_9945_Kernel_Test_Support
+    import Tagged
+    import Testing
 
     extension ISO.`9945`.Kernel.File.Stats {
         @Suite
