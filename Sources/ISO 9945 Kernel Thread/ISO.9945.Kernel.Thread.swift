@@ -14,8 +14,17 @@ extension ISO.`9945`.Kernel {
 extension ISO.`9945`.Kernel.Thread {
 
     public static func create(
+        _ attributes: ISO.`9945`.Kernel.Thread.Attributes = ISO.`9945`.Kernel.Thread.Attributes(),
         _ body: @escaping @Sendable () -> Void
     ) throws(ISO.`9945`.Kernel.Thread.Error) -> ISO.`9945`.Kernel.Thread.Handle {
+        var attr = pthread_attr_t()
+        let initialized = unsafe pthread_attr_init(&attr)
+        guard initialized == 0 else {
+            throw .attributes(.posix(initialized))
+        }
+        defer { _ = unsafe pthread_attr_destroy(&attr) }
+        try attributes.apply(to: &attr)
+
         let context = UnsafeMutablePointer<(@Sendable () -> Void)>.allocate(capacity: 1)
         unsafe context.initialize(to: body)
 
@@ -24,7 +33,7 @@ extension ISO.`9945`.Kernel.Thread {
 
             let result = unsafe pthread_create(
                 &thread,
-                nil,
+                &attr,
                 { ctx in
                     let bodyPtr = unsafe ctx.assumingMemoryBound(to: (@Sendable () -> Void).self)
                     let work = unsafe bodyPtr.move()
@@ -48,7 +57,7 @@ extension ISO.`9945`.Kernel.Thread {
 
             let result = unsafe pthread_create(
                 &thread,
-                nil,
+                &attr,
                 { ctx in
                     guard let ctx = unsafe ctx else { return nil }
                     let bodyPtr = unsafe ctx.assumingMemoryBound(to: (@Sendable () -> Void).self)
@@ -74,7 +83,7 @@ extension ISO.`9945`.Kernel.Thread {
 
             let result = unsafe pthread_create(
                 &thread,
-                nil,
+                &attr,
                 { ctx in
                     guard let ctx = unsafe ctx else { return nil }
                     let bodyPtr = unsafe ctx.assumingMemoryBound(to: (@Sendable () -> Void).self)
