@@ -27,7 +27,7 @@
                 throw ISO.`9945`.Kernel.Socket.Error.current()
             }
 
-            return ISO.`9945`.Kernel.Descriptor(_raw: fd)
+            return try ISO.`9945`.Kernel.Socket.seal(ISO.`9945`.Kernel.Descriptor(_raw: fd))
         }
     }
 #endif

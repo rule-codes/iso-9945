@@ -39,7 +39,7 @@
             }
 
             return Result(
-                descriptor: ISO.`9945`.Kernel.Descriptor(_raw: acceptedFd),
+                descriptor: try ISO.`9945`.Kernel.Socket.seal(ISO.`9945`.Kernel.Descriptor(_raw: acceptedFd)),
                 address: storage,
                 length: ISO.`9945`.Kernel.Socket.Address.Length(UInt(addrLen))
             )

@@ -1,4 +1,7 @@
 #if Socket
+    public import ISO_9945
+    public import Pair
+
     #if canImport(Darwin)
         internal import Darwin
     #elseif canImport(Glibc)
@@ -18,10 +21,9 @@
 
     extension ISO.`9945`.Kernel.Socket.Pair {
 
-        public typealias Descriptors = Pair<Int32, Int32>
+        public typealias Descriptors = Pair<ISO.`9945`.Kernel.Descriptor, ISO.`9945`.Kernel.Descriptor>
 
-        @_spi(Syscall)
-        public static func create() throws(Error) -> Descriptors {
+        public static func create() throws(ISO.`9945`.Kernel.Socket.Error) -> Descriptors {
             var fds: [Int32] = [0, 0]
             #if canImport(Darwin)
                 let result = unsafe Darwin.socketpair(AF_UNIX, SOCK_STREAM, 0, &fds)
@@ -37,9 +39,14 @@
                 )
             #endif
             guard result == 0 else {
-                throw currentError()
+                throw ISO.`9945`.Kernel.Socket.Error.current()
             }
-            return Descriptors(fds[0], fds[1])
+            let first = ISO.`9945`.Kernel.Descriptor(_raw: fds[0])
+            let second = ISO.`9945`.Kernel.Descriptor(_raw: fds[1])
+            return Descriptors(
+                try ISO.`9945`.Kernel.Socket.seal(first),
+                try ISO.`9945`.Kernel.Socket.seal(second)
+            )
         }
     }
 #endif

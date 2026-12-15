@@ -603,6 +603,14 @@ let package = Package(
             ]
         ),
         .testTarget(
+            name: "ISO 9945 Kernel Socket Tests",
+            dependencies: [
+                .target(name: "ISO 9945"),
+                .target(name: "ISO 9945 Kernel Socket"),
+                .target(name: "ISO 9945 Kernel Socket Address"),
+            ]
+        ),
+        .testTarget(
             name: "ISO 9945 Kernel Socket Address Tests",
             dependencies: [
                 .target(name: "ISO 9945 Kernel Socket Address"),

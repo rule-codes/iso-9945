@@ -42,6 +42,18 @@
         }
     }
 
+    extension ISO.`9945`.Kernel.Socket {
+
+        internal static func seal(
+            _ descriptor: consuming ISO.`9945`.Kernel.Descriptor
+        ) throws(ISO.`9945`.Kernel.Socket.Error) -> ISO.`9945`.Kernel.Descriptor {
+            guard fcntl(descriptor._rawValue, F_SETFD, FD_CLOEXEC) == 0 else {
+                throw ISO.`9945`.Kernel.Socket.Error.current()
+            }
+            return descriptor
+        }
+    }
+
     extension ISO.`9945`.Kernel.Socket.Error {
 
         internal static func current() -> Self {
