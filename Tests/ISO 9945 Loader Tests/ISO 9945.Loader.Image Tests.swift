@@ -1,4 +1,4 @@
-#if LoaderVocabulary && (canImport(Darwin) || canImport(Glibc) || canImport(Musl))
+#if Loader && (canImport(Darwin) || canImport(Glibc) || canImport(Musl))
     import ISO_9945
     import ISO_9945_Loader
     import Loader

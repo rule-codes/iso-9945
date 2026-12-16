@@ -129,7 +129,7 @@ let package = Package(
     ],
     traits: [
         .trait(name: "Coder", description: "Coder integration for utility invocations"),
-        .trait(name: "LoaderVocabulary", description: "Dynamic library loader (dlopen/dlsym)"),
+        .trait(name: "Loader", description: "Dynamic library loader (dlopen/dlsym)"),
         .trait(name: "File", description: "Files, descriptors and their I/O"),
         .trait(name: "Socket", description: "Sockets", enabledTraits: ["File"]),
         .trait(name: "Directory", description: "Directory streams"),
