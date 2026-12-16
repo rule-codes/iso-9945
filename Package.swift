@@ -468,6 +468,7 @@ let package = Package(
                     condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux])
                 ),
                 .product(name: "Loader", package: "loader"),
+                .product(name: "String", package: "string"),
             ]
         ),
 
@@ -663,6 +664,7 @@ let package = Package(
                 .product(name: "Error", package: "error"),
                 .product(name: "Path", package: "path"),
                 .product(name: "Loader", package: "loader"),
+                .product(name: "String", package: "string"),
             ]
         ),
     ] + testHelperTargets,

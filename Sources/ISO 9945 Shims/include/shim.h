@@ -60,4 +60,14 @@ static inline int iso9945_shm_open(const char *name, int oflag, mode_t mode) {
 
 #endif
 
+#if defined(__APPLE__) || defined(__linux__)
+
+/// POSIX.1-2024 dladdr: the pathname of the mapped object file that holds
+/// `address`, or NULL when no mapped object holds it. The text belongs to the
+/// loader and stays valid while that object is loaded. Defined in shim.c,
+/// which asks for dladdr's declaration where the C library hides it.
+const char *iso9945_dladdr_fname(const void *address);
+
+#endif
+
 #endif
