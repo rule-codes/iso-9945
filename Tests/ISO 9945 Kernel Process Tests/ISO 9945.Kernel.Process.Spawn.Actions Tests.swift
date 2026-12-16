@@ -180,6 +180,7 @@
             @Test
             func `an isolated spawn keeps a stray descriptor from the child`() throws {
                 let pipe = try ISO.`9945`.Kernel.Pipe.pipe()
+                #expect(fcntl(pipe.read._raw, F_SETFD, 0) == 0)
                 let script = "[ -e /dev/fd/\(pipe.read._raw) ]"
 
                 let plain = try ISO.`9945`.Kernel.Process.Spawn.Actions()

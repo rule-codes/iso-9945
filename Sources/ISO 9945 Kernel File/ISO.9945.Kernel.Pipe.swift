@@ -4,6 +4,7 @@
     #if canImport(Darwin)
         internal import Darwin
     #elseif canImport(Glibc)
+        internal import ISO_9945_Shims
         internal import Glibc
     #elseif canImport(Musl)
         internal import Musl
@@ -48,10 +49,8 @@
                 unsafe ptr.withMemoryRebound(to: Int32.self, capacity: 2) { fdPtr in
                     #if canImport(Darwin)
                         unsafe Darwin.pipe(fdPtr)
-                    #elseif canImport(Musl)
-                        unsafe Musl.pipe(fdPtr)
-                    #elseif canImport(Glibc)
-                        unsafe Glibc.pipe(fdPtr)
+                    #elseif os(Linux)
+                        unsafe iso9945_pipe_close_on_exec(fdPtr)
                     #endif
                 }
             }
@@ -59,6 +58,15 @@
             guard result == 0 else {
                 throw Error.current()
             }
+
+            #if canImport(Darwin)
+                guard fcntl(fds.0, F_SETFD, FD_CLOEXEC) == 0, fcntl(fds.1, F_SETFD, FD_CLOEXEC) == 0 else {
+                    let error = Error.current()
+                    _ = Darwin.close(fds.0)
+                    _ = Darwin.close(fds.1)
+                    throw error
+                }
+            #endif
 
             return Descriptors(
                 read: ISO.`9945`.Kernel.Descriptor(_rawValue: fds.0),

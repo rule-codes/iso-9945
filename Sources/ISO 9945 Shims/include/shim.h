@@ -70,4 +70,13 @@ const char *iso9945_dladdr_fname(const void *address);
 
 #endif
 
+#if defined(__linux__)
+
+/// POSIX.1-2024 pipe2 with O_CLOEXEC: a pipe whose two ends close on exec from
+/// the start. Defined in shim.c, which asks for pipe2's declaration where the C
+/// library hides it.
+int iso9945_pipe_close_on_exec(int descriptors[2]);
+
+#endif
+
 #endif
