@@ -11,7 +11,7 @@
             public var length: ISO.`9945`.Kernel.Socket.Address.Length
 
             @inlinable
-            package init(
+            public init(
                 descriptor: consuming ISO.`9945`.Kernel.Descriptor,
                 address: ISO.`9945`.Kernel.Socket.Address.Storage,
                 length: ISO.`9945`.Kernel.Socket.Address.Length
