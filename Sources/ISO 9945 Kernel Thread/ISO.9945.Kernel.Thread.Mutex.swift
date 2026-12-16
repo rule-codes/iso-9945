@@ -19,7 +19,7 @@ extension ISO.`9945`.Kernel.Thread {
         private var mutex: pthread_mutex_t
 
         public init() {
-            #if canImport(Darwin)
+            #if canImport(Darwin) || canImport(Musl)
                 // swift-linter:disable:next legacy lock
                 // REASON: this type is the binding of POSIX's pthread_mutex_t, which pthread_cond_wait needs; Lock<Value> and Mutex are built above it, not below.
                 self.mutex = pthread_mutex_t()
@@ -72,7 +72,7 @@ extension ISO.`9945`.Kernel.Thread.Mutex {
 extension ISO.`9945`.Kernel.Thread.Mutex {
 
     func withUnsafeMutablePointer<T>(_ body: (UnsafeMutablePointer<pthread_mutex_t>) -> T) -> T {
-        #if canImport(Darwin)
+        #if canImport(Darwin) || canImport(Musl)
             Swift::withUnsafeMutablePointer(to: &mutex, body)
         #else
             unsafe Swift::withUnsafeMutablePointer(to: &mutex, body)

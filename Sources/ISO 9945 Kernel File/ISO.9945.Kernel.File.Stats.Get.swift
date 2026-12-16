@@ -69,7 +69,7 @@
                 }
             #elseif canImport(Musl)
                 var sb = Musl.stat()
-                guard stat(path, &sb) == 0 else {
+                guard unsafe stat(path, &sb) == 0 else {
                     throw Error(posixErrno: errno)
                 }
             #elseif canImport(Glibc)

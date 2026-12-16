@@ -4,10 +4,13 @@
     #if canImport(Darwin)
         internal import Darwin
     #elseif canImport(Glibc)
-        internal import ISO_9945_Shims
         internal import Glibc
     #elseif canImport(Musl)
         internal import Musl
+    #endif
+
+    #if os(Linux)
+        internal import ISO_9945_Shims
     #endif
 
     extension ISO.`9945`.Kernel.Pipe {
