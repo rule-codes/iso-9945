@@ -17,6 +17,7 @@ extension `ISO.9945.Kernel.Name Tests`.Test.Unit {
     func `current names the running system`() throws {
         let name = try #require(ISO.`9945`.Kernel.Name.current)
         #expect(!name.system.isEmpty)
+        #expect(!name.node.isEmpty)
         #expect(!name.release.isEmpty)
         #expect(!name.machine.isEmpty)
     }

@@ -12,16 +12,20 @@ extension ISO.`9945`.Kernel {
 
         public var system: Swift::String
 
+        public var node: Swift::String
+
         public var release: Swift::String
 
         public var machine: Swift::String
 
         public init(
             system: Swift::String,
+            node: Swift::String,
             release: Swift::String,
             machine: Swift::String
         ) {
             self.system = system
+            self.node = node
             self.release = release
             self.machine = machine
         }
@@ -40,6 +44,11 @@ extension ISO.`9945`.Kernel.Name {
                 unsafe Swift::String(cString: $0)
             }
         }
+        let node = withUnsafePointer(to: &buf.nodename) {
+            unsafe $0.withMemoryRebound(to: CChar.self, capacity: capacity) {
+                unsafe Swift::String(cString: $0)
+            }
+        }
         let release = withUnsafePointer(to: &buf.release) {
             unsafe $0.withMemoryRebound(to: CChar.self, capacity: capacity) {
                 unsafe Swift::String(cString: $0)
@@ -50,6 +59,6 @@ extension ISO.`9945`.Kernel.Name {
                 unsafe Swift::String(cString: $0)
             }
         }
-        return Self(system: system, release: release, machine: machine)
+        return Self(system: system, node: node, release: release, machine: machine)
     }
 }
