@@ -2,23 +2,28 @@
 
 import PackageDescription
 
-let testHelperTargets: [Target] = [
-    .executableTarget(
-        name: "iso-9945-test-helper",
-        dependencies: [],
-        path: "Tests/Support/POSIX Helper"
-    ),
-    .executableTarget(
-        name: "iso-9945-lock-helper",
-        dependencies: [
-            .target(name: "ISO 9945 Kernel Lock"),
-            .target(name: "ISO 9945 Kernel File"),
-            .target(name: "ISO 9945 Kernel Process"),
-            .target(name: "ISO 9945 Kernel Thread"),
-        ],
-        path: "Tests/Support/Lock Helper"
-    ),
-]
+#if os(Windows)
+    // The helpers use POSIX APIs and have no `main` on Windows.
+    let testHelperTargets: [Target] = []
+#else
+    let testHelperTargets: [Target] = [
+        .executableTarget(
+            name: "iso-9945-test-helper",
+            dependencies: [],
+            path: "Tests/Support/POSIX Helper"
+        ),
+        .executableTarget(
+            name: "iso-9945-lock-helper",
+            dependencies: [
+                .target(name: "ISO 9945 Kernel Lock"),
+                .target(name: "ISO 9945 Kernel File"),
+                .target(name: "ISO 9945 Kernel Process"),
+                .target(name: "ISO 9945 Kernel Thread"),
+            ],
+            path: "Tests/Support/Lock Helper"
+        ),
+    ]
+#endif
 
 let package = Package(
     name: "iso-9945",
@@ -229,11 +234,11 @@ let package = Package(
             dependencies: [
                 .target(name: "ISO 9945"),
                 .target(name: "ISO 9945 Utility"),
-                .product(name: "Checkpoint", package: "checkpoint"),
-                .product(name: "Coder", package: "coder"),
-                .product(name: "Cursor", package: "cursor"),
-                .product(name: "Parser", package: "parser"),
-                .product(name: "Serializer", package: "serializer"),
+                .product(name: "Checkpoint", package: "checkpoint", condition: .when(traits: ["Coder"])),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["Coder"])),
+                .product(name: "Cursor", package: "cursor", condition: .when(traits: ["Coder"])),
+                .product(name: "Parser", package: "parser", condition: .when(traits: ["Coder"])),
+                .product(name: "Serializer", package: "serializer", condition: .when(traits: ["Coder"])),
             ]
         ),
         .testTarget(
@@ -301,7 +306,7 @@ let package = Package(
             name: "ISO 9945 Kernel Directory",
             dependencies: [
                 .target(name: "ISO 9945"),
-                .product(name: "String", package: "string"),
+                .product(name: "String", package: "string", condition: .when(traits: ["Directory"])),
             ]
         ),
 
@@ -311,10 +316,11 @@ let package = Package(
                 .target(name: "ISO 9945"),
                 .target(name: "ISO 9945 Kernel Clock"),
                 .target(name: "ISO 9945 Kernel System"),
-                .product(name: "Clock", package: "clock"),
+                .product(name: "Clock", package: "clock", condition: .when(traits: ["Lock"])),
                 .product(
                     name: "Memory Allocation",
-                    package: "memory"
+                    package: "memory",
+                    condition: .when(traits: ["Lock"])
                 ),
             ]
         ),
@@ -329,12 +335,12 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Socket",
             dependencies: [
-                .product(name: "Standard Library Extensions Span", package: "standard-library-extensions"),
+                .product(name: "Standard Library Extensions Span", package: "standard-library-extensions", condition: .when(traits: ["Socket"])),
                 .target(name: "ISO 9945"),
                 .target(name: "ISO 9945 Kernel File"),
                 .target(name: "ISO 9945 Kernel Poll"),
                 .target(name: "ISO 9945 Kernel Socket Address"),
-                .product(name: "Pair", package: "pair"),
+                .product(name: "Pair", package: "pair", condition: .when(traits: ["Socket"])),
             ]
         ),
 
@@ -388,7 +394,7 @@ let package = Package(
                     name: "ISO 9945 Shims",
                     condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux])
                 ),
-                .product(name: "Terminal", package: "terminal"),
+                .product(name: "Terminal", package: "terminal", condition: .when(traits: ["Terminal"])),
             ]
         ),
 
@@ -396,7 +402,7 @@ let package = Package(
             name: "ISO 9945 Kernel Environment",
             dependencies: [
                 .target(name: "ISO 9945"),
-                .product(name: "String", package: "string"),
+                .product(name: "String", package: "string", condition: .when(traits: ["Environment"])),
             ]
         ),
 
@@ -467,8 +473,8 @@ let package = Package(
                     name: "ISO 9945 Shims",
                     condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux])
                 ),
-                .product(name: "Loader", package: "loader"),
-                .product(name: "String", package: "string"),
+                .product(name: "Loader", package: "loader", condition: .when(traits: ["Loader"])),
+                .product(name: "String", package: "string", condition: .when(traits: ["Loader"])),
             ]
         ),
 

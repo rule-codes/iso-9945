@@ -1,56 +1,60 @@
-public import String
+#if !os(Windows)
 
-extension ISO.`9945`.Kernel.Directory {
+    public import String
 
-    // swift-linter:disable:next unfrozen public type
-    // REASON: rawName is a stored property behind @_spi(Syscall), which a frozen struct may not hold.
-    public struct Entry: Sendable {
+    extension ISO.`9945`.Kernel.Directory {
 
-        @_spi(Syscall)
-        public let rawName: [UInt8]
+        // swift-linter:disable:next unfrozen public type
+        // REASON: rawName is a stored property behind @_spi(Syscall), which a frozen struct may not hold.
+        public struct Entry: Sendable {
 
-        public let inode: ISO.`9945`.Kernel.Inode?
+            @_spi(Syscall)
+            public let rawName: [UInt8]
 
-        public let type: ISO.`9945`.Kernel.File.Stats.Kind?
+            public let inode: ISO.`9945`.Kernel.Inode?
 
-        @_spi(Syscall)
-        public init(
-            rawName: [UInt8],
-            inode: ISO.`9945`.Kernel.Inode? = nil,
-            type: ISO.`9945`.Kernel.File.Stats.Kind? = nil
-        ) {
-            precondition(
-                rawName.last == 0,
-                "Directory.Entry rawName must be a non-empty, null-terminated sequence"
-            )
-            self.rawName = rawName
-            self.inode = inode
-            self.type = type
+            public let type: ISO.`9945`.Kernel.File.Stats.Kind?
+
+            @_spi(Syscall)
+            public init(
+                rawName: [UInt8],
+                inode: ISO.`9945`.Kernel.Inode? = nil,
+                type: ISO.`9945`.Kernel.File.Stats.Kind? = nil
+            ) {
+                precondition(
+                    rawName.last == 0,
+                    "Directory.Entry rawName must be a non-empty, null-terminated sequence"
+                )
+                self.rawName = rawName
+                self.inode = inode
+                self.type = type
+            }
+
+        }
+    }
+
+    extension ISO.`9945`.Kernel.Directory.Entry {
+
+        public var isDotOrDotDot: Bool {
+            rawName == [0x2E, 0x00] || rawName == [0x2E, 0x2E, 0x00]
         }
 
-    }
-}
-
-extension ISO.`9945`.Kernel.Directory.Entry {
-
-    public var isDotOrDotDot: Bool {
-        rawName == [0x2E, 0x00] || rawName == [0x2E, 0x2E, 0x00]
-    }
-
-    public func withName<R, E: Swift::Error>(
-        _ body: (borrowing Path.Borrowed) throws(E) -> R
-    ) throws(E) -> R {
-        let result: Swift::Result<R, E> = rawName.withUnsafeBufferPointer { buffer in
-            guard let base = buffer.baseAddress else {
-                preconditionFailure("A non-empty name buffer has a base address")
+        public func withName<R, E: Swift::Error>(
+            _ body: (borrowing Path.Borrowed) throws(E) -> R
+        ) throws(E) -> R {
+            let result: Swift::Result<R, E> = rawName.withUnsafeBufferPointer { buffer in
+                guard let base = buffer.baseAddress else {
+                    preconditionFailure("A non-empty name buffer has a base address")
+                }
+                let view = unsafe Path.Borrowed(base, count: Cardinal(UInt(buffer.endIndex - 1)))
+                do throws(E) {
+                    return .success(try body(view))
+                } catch {
+                    return .failure(error)
+                }
             }
-            let view = unsafe Path.Borrowed(base, count: Cardinal(UInt(buffer.endIndex - 1)))
-            do throws(E) {
-                return .success(try body(view))
-            } catch {
-                return .failure(error)
-            }
+            return try result.get()
         }
-        return try result.get()
     }
-}
+
+#endif
