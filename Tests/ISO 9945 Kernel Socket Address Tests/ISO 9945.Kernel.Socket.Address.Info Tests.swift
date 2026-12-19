@@ -77,7 +77,7 @@ extension `ISO 9945.Kernel.Socket.Address.Info Tests`.`Socket Address Info Tests
             Issue.record("Expected an IPv4 downcast")
             return
         }
-        #expect(typed.address == UInt32(0x7F00_0001).bigEndian)
+        #expect(typed.address == .loopback)
     }
 
     @Test

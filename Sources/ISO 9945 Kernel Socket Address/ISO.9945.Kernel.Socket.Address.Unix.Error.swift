@@ -21,9 +21,7 @@ extension ISO.`9945`.Kernel.Socket.Address.Unix {
         MemoryLayout<sockaddr_un>.size - pathOffset
     }
 
-    // swift-linter:disable:next raw concept
-    // REASON: A socket address's sun_path text, capacity-limited bytes rather than a file; looked at Path, which refuses the empty text an unnamed socket has.
-    public init(path: Swift::String) throws(Error) {
+    public init(path: Path) throws(Error) {
         let bytes = Array(path.utf8)
         guard bytes.count + 1 <= Self.pathCapacity else {
             throw .pathTooLong(length: bytes.count, capacity: Self.pathCapacity)
@@ -40,15 +38,13 @@ extension ISO.`9945`.Kernel.Socket.Address.Unix {
         #endif
     }
 
-    // swift-linter:disable:next raw concept
-    // REASON: A socket address's sun_path text, read back from the kernel and empty for an unnamed socket; looked at Path, which refuses empty text.
-    public var path: Swift::String {
+    public var path: Path {
         withUnsafeBytes(of: cValue.sun_path) { bytes in
             var length = 0
             while length < bytes.count && (unsafe bytes[length]) != 0 {
                 length += 1
             }
-            return unsafe Swift::String(decoding: bytes[..<length], as: UTF8.self)
+            return Path(unsafe Swift::String(decoding: bytes[..<length], as: UTF8.self))
         }
     }
 }

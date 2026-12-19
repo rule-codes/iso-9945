@@ -146,6 +146,8 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-768", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-791", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/carrier",
             branch: "main"
@@ -328,7 +330,9 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Socket Address",
             dependencies: [
-                .target(name: "ISO 9945")
+                .target(name: "ISO 9945"),
+                .product(name: "IETF RFC 768", package: "ietf-rfc-768"),
+                .product(name: "IETF RFC 791", package: "ietf-rfc-791"),
             ]
         ),
 

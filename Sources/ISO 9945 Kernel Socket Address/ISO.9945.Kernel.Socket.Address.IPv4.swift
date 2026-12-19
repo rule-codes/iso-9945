@@ -11,13 +11,11 @@ extension ISO.`9945`.Kernel.Socket.Address {
     public struct IPv4: Sendable, Equatable {
         internal var cValue: sockaddr_in
 
-        // swift-linter:disable:next raw concept
-        // REASON: A socket address's port as the kernel holds it, 16 bits, where 0 asks for any free port; looked at RFC_3986.URI.Port, a URI component, and swift-rfc-3986 doesn't belong under a system-call wrapper.
-        public init(address: UInt32 = 0, port: UInt16 = 0) {
+        public init(address: IETF.RFC.`791`.IPv4.Address = .any, port: IETF.RFC.`768`.Port = 0) {
             self.cValue = sockaddr_in()
             self.cValue.sin_family = sa_family_t(AF_INET)
             self.cValue.sin_port = port.bigEndian
-            self.cValue.sin_addr.s_addr = address
+            self.cValue.sin_addr.s_addr = address.bigEndian
             #if canImport(Darwin)
 
                 self.cValue.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
@@ -32,16 +30,14 @@ extension ISO.`9945`.Kernel.Socket.Address.IPv4 {
         .inet
     }
 
-    // swift-linter:disable:next raw concept
-    // REASON: A socket address's port as the kernel holds it, 16 bits, where 0 asks for any free port; looked at RFC_3986.URI.Port, a URI component, and swift-rfc-3986 doesn't belong under a system-call wrapper.
-    public var port: UInt16 {
-        get { UInt16(bigEndian: cValue.sin_port) }
+    public var port: IETF.RFC.`768`.Port {
+        get { IETF.RFC.`768`.Port(bigEndian: cValue.sin_port) }
         set { cValue.sin_port = newValue.bigEndian }
     }
 
-    public var address: UInt32 {
-        get { cValue.sin_addr.s_addr }
-        set { cValue.sin_addr.s_addr = newValue }
+    public var address: IETF.RFC.`791`.IPv4.Address {
+        get { IETF.RFC.`791`.IPv4.Address(bigEndian: cValue.sin_addr.s_addr) }
+        set { cValue.sin_addr.s_addr = newValue.bigEndian }
     }
 
     public static var size: ISO.`9945`.Kernel.Socket.Address.Length {
@@ -51,16 +47,12 @@ extension ISO.`9945`.Kernel.Socket.Address.IPv4 {
 
 extension ISO.`9945`.Kernel.Socket.Address.IPv4 {
 
-    // swift-linter:disable:next raw concept
-    // REASON: A socket address's port as the kernel holds it, 16 bits, where 0 asks for any free port; looked at RFC_3986.URI.Port, a URI component, and swift-rfc-3986 doesn't belong under a system-call wrapper.
-    public static func any(port: UInt16) -> Self {
-        Self(address: UInt32(INADDR_ANY).bigEndian, port: port)
+    public static func any(port: IETF.RFC.`768`.Port) -> Self {
+        Self(address: .any, port: port)
     }
 
-    // swift-linter:disable:next raw concept
-    // REASON: A socket address's port as the kernel holds it, 16 bits, where 0 asks for any free port; looked at RFC_3986.URI.Port, a URI component, and swift-rfc-3986 doesn't belong under a system-call wrapper.
-    public static func loopback(port: UInt16) -> Self {
-        Self(address: UInt32(INADDR_LOOPBACK).bigEndian, port: port)
+    public static func loopback(port: IETF.RFC.`768`.Port) -> Self {
+        Self(address: .loopback, port: port)
     }
 }
 
