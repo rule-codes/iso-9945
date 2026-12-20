@@ -1,25 +1,13 @@
 #if File
     @_spi(Syscall) import ISO_9945
 
-    #if canImport(Darwin)
-        internal import Darwin
-    #elseif canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     extension ISO.`9945`.Kernel.File.Flush {
 
         @_spi(Syscall)
         public static func fsync(fd: Int32) throws(Error) {
-            #if canImport(Darwin)
-                let result = Darwin.fsync(fd)
-            #elseif canImport(Musl)
-                let result = Musl.fsync(fd)
-            #elseif canImport(Glibc)
-                let result = Glibc.fsync(fd)
-            #endif
+            let result = ISO_9945_C_Library::fsync(fd)
 
             if result == 0 {
                 return
@@ -30,40 +18,12 @@
 
         #if canImport(Glibc) || canImport(Musl)
 
+            // SOURCE: POSIX.1-2024, fdatasync; Darwin's C library does not declare it.
             @_spi(Syscall)
             public static func fdatasync(fd: Int32) throws(Error) {
-                #if canImport(Musl)
-                    let result = Musl.fdatasync(fd)
-                #elseif canImport(Glibc)
-                    let result = Glibc.fdatasync(fd)
-                #endif
+                let result = ISO_9945_C_Library::fdatasync(fd)
 
                 if result == 0 {
-                    return
-                }
-
-                throw Error.current()
-            }
-        #endif
-
-        #if canImport(Darwin)
-
-            @_spi(Syscall)
-            public static func fullFsync(fd: Int32) throws(Error) {
-                let result = Darwin.fcntl(fd, F_FULLFSYNC)
-
-                if result != -1 {
-                    return
-                }
-
-                throw Error.current()
-            }
-
-            @_spi(Syscall)
-            public static func barrierFsync(fd: Int32) throws(Error) {
-                let result = Darwin.fcntl(fd, F_BARRIERFSYNC)
-
-                if result != -1 {
                     return
                 }
 
@@ -80,25 +40,11 @@
 
         #if canImport(Glibc) || canImport(Musl)
 
+            // SOURCE: POSIX.1-2024, fdatasync; Darwin's C library does not declare it.
             public static func fdatasync(
                 _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor
             ) throws(Error) {
                 try fdatasync(fd: descriptor._rawValue)
-            }
-        #endif
-
-        #if canImport(Darwin)
-
-            public static func fullFsync(
-                _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor
-            ) throws(Error) {
-                try fullFsync(fd: descriptor._rawValue)
-            }
-
-            public static func barrierFsync(
-                _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor
-            ) throws(Error) {
-                try barrierFsync(fd: descriptor._rawValue)
             }
         #endif
     }

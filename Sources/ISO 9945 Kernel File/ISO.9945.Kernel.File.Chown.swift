@@ -1,13 +1,7 @@
 #if File
     @_spi(Syscall) import ISO_9945
 
-    #if canImport(Darwin)
-        internal import Darwin
-    #elseif canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     extension ISO.`9945`.Kernel.File.Chown {
 
@@ -28,13 +22,7 @@
             gid: ISO.`9945`.Kernel.Group.ID
         ) throws(Error) {
             let cPath = unsafe UnsafePointer<CChar>(path)
-            #if canImport(Darwin)
-                let result = unsafe Darwin.chown(cPath, uid.underlying, gid.underlying)
-            #elseif canImport(Musl)
-                let result = unsafe Musl.chown(cPath, uid.underlying, gid.underlying)
-            #elseif canImport(Glibc)
-                let result = unsafe Glibc.chown(cPath, uid.underlying, gid.underlying)
-            #endif
+            let result = unsafe ISO_9945_C_Library::chown(cPath, uid.underlying, gid.underlying)
 
             guard result == 0 else {
                 throw Error.current()
@@ -58,13 +46,7 @@
             gid: ISO.`9945`.Kernel.Group.ID
         ) throws(Error) {
             let cPath = unsafe UnsafePointer<CChar>(path)
-            #if canImport(Darwin)
-                let result = unsafe Darwin.lchown(cPath, uid.underlying, gid.underlying)
-            #elseif canImport(Musl)
-                let result = unsafe Musl.lchown(cPath, uid.underlying, gid.underlying)
-            #elseif canImport(Glibc)
-                let result = unsafe Glibc.lchown(cPath, uid.underlying, gid.underlying)
-            #endif
+            let result = unsafe ISO_9945_C_Library::lchown(cPath, uid.underlying, gid.underlying)
 
             guard result == 0 else {
                 throw Error.current()
@@ -80,13 +62,7 @@
             uid: ISO.`9945`.Kernel.User.ID,
             gid: ISO.`9945`.Kernel.Group.ID
         ) throws(Error) {
-            #if canImport(Darwin)
-                let result = Darwin.fchown(fd, uid.underlying, gid.underlying)
-            #elseif canImport(Musl)
-                let result = Musl.fchown(fd, uid.underlying, gid.underlying)
-            #elseif canImport(Glibc)
-                let result = Glibc.fchown(fd, uid.underlying, gid.underlying)
-            #endif
+            let result = ISO_9945_C_Library::fchown(fd, uid.underlying, gid.underlying)
 
             guard result == 0 else {
                 throw Error.current()

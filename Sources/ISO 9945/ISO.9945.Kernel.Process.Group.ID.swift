@@ -1,12 +1,5 @@
+internal import ISO_9945_C_Library
 public import Tagged
-
-#if canImport(Darwin)
-    internal import Darwin
-#elseif canImport(Glibc)
-    internal import Glibc
-#elseif canImport(Musl)
-    internal import Musl
-#endif
 
 extension ISO.`9945`.Kernel.Process.Group {
 

@@ -1,30 +1,12 @@
-#if canImport(Darwin)
-    internal import Darwin
-#elseif canImport(Glibc)
-    internal import Glibc
-#elseif canImport(Musl)
-    internal import Musl
-#endif
+internal import ISO_9945_C_Library
 
 extension ISO.`9945`.Kernel.Process.ID {
 
     public static var current: Self {
-        #if canImport(Darwin)
-            Self(Darwin.getpid())
-        #elseif canImport(Musl)
-            Self(Musl.getpid())
-        #elseif canImport(Glibc)
-            Self(Glibc.getpid())
-        #endif
+        Self(ISO_9945_C_Library::getpid())
     }
 
     public static var parent: Self {
-        #if canImport(Darwin)
-            Self(Darwin.getppid())
-        #elseif canImport(Musl)
-            Self(Musl.getppid())
-        #elseif canImport(Glibc)
-            Self(Glibc.getppid())
-        #endif
+        Self(ISO_9945_C_Library::getppid())
     }
 }

@@ -1,13 +1,7 @@
 #if File
     @_spi(Syscall) import ISO_9945
 
-    #if canImport(Darwin)
-        internal import Darwin
-    #elseif canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     extension ISO.`9945`.Kernel.File {
 
@@ -53,12 +47,6 @@
     }
 
     private func platformTruncate(_ path: UnsafePointer<CChar>, _ length: off_t) -> Int32 {
-        #if canImport(Darwin)
-            unsafe Darwin.truncate(path, length)
-        #elseif canImport(Glibc)
-            unsafe Glibc.truncate(path, length)
-        #elseif canImport(Musl)
-            unsafe Musl.truncate(path, length)
-        #endif
+        unsafe ISO_9945_C_Library::truncate(path, length)
     }
 #endif

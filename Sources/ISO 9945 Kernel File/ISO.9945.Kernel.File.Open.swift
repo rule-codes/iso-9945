@@ -1,13 +1,7 @@
 #if File
     @_spi(Syscall) import ISO_9945
 
-    #if canImport(Darwin)
-        internal import Darwin
-    #elseif canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     extension ISO.`9945`.Kernel.File.Open {
 
@@ -50,19 +44,19 @@
             #if canImport(Darwin)
                 let flags = accessMode | Int32(options)
 
-                let fd = unsafe Darwin.open(cPath, flags, mode_t(permissions.rawValue))
+                let fd = unsafe Darwin.open(cPath, flags, mode_t(UInt16(permissions)))
                 guard fd >= 0 else {
                     throw ISO.`9945`.Kernel.File.Open.Error.current()
                 }
             #elseif canImport(Musl)
                 let flags = accessMode | Int32(options)
-                let fd = unsafe Musl.open(cPath, flags, mode_t(permissions.rawValue))
+                let fd = unsafe Musl.open(cPath, flags, mode_t(UInt16(permissions)))
                 guard fd >= 0 else {
                     throw ISO.`9945`.Kernel.File.Open.Error.current()
                 }
             #elseif canImport(Glibc)
                 let flags = accessMode | Int32(options)
-                let fd = unsafe Glibc.open(cPath, flags, mode_t(permissions.rawValue))
+                let fd = unsafe Glibc.open(cPath, flags, mode_t(UInt16(permissions)))
                 guard fd >= 0 else {
                     throw ISO.`9945`.Kernel.File.Open.Error.current()
                 }

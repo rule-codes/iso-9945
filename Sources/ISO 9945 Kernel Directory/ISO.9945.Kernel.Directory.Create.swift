@@ -1,13 +1,7 @@
 #if Directory
     @_spi(Syscall) import ISO_9945
 
-    #if canImport(Darwin)
-        internal import Darwin
-    #elseif canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     extension ISO.`9945`.Kernel.Directory.Create {
 
@@ -31,13 +25,7 @@
         ) throws(Error) {
             let cPath = unsafe UnsafePointer<CChar>(path)
 
-            #if canImport(Darwin)
-                let result = unsafe Darwin.mkdir(cPath, mode_t(permissions.rawValue))
-            #elseif canImport(Musl)
-                let result = unsafe Musl.mkdir(cPath, mode_t(permissions.rawValue))
-            #elseif canImport(Glibc)
-                let result = unsafe Glibc.mkdir(cPath, mode_t(permissions.rawValue))
-            #endif
+            let result = unsafe ISO_9945_C_Library::mkdir(cPath, mode_t(UInt16(permissions)))
 
             guard result == 0 else {
                 throw Error.current()
@@ -57,11 +45,11 @@
             let cPath = unsafe UnsafePointer<CChar>(path)
 
             #if canImport(Darwin)
-                return unsafe Darwin.mkdirat(descriptor, cPath, mode_t(permissions.rawValue))
+                return unsafe Darwin.mkdirat(descriptor, cPath, mode_t(UInt16(permissions)))
             #elseif canImport(Musl)
-                return unsafe Musl.mkdirat(descriptor, cPath, mode_t(permissions.rawValue))
+                return unsafe Musl.mkdirat(descriptor, cPath, mode_t(UInt16(permissions)))
             #elseif canImport(Glibc)
-                return unsafe Glibc.mkdirat(descriptor, cPath, mode_t(permissions.rawValue))
+                return unsafe Glibc.mkdirat(descriptor, cPath, mode_t(UInt16(permissions)))
             #else
                 #error(
                     "ISO.9945.Kernel.Directory.Create.mkdirat: unsupported platform (no Darwin, Glibc, or Musl)"

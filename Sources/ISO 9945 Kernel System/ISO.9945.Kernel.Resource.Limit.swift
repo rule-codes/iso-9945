@@ -1,10 +1,4 @@
-#if canImport(Darwin)
-    internal import Darwin
-#elseif canImport(Glibc)
-    internal import Glibc
-#elseif canImport(Musl)
-    internal import Musl
-#endif
+internal import ISO_9945_C_Library
 
 extension ISO.`9945`.Kernel.Resource {
 
@@ -62,11 +56,11 @@ extension ISO.`9945`.Kernel.Resource.Limit {
         _ limit: UnsafeMutablePointer<rlimit>
     ) -> Int32 {
         #if canImport(Glibc)
-            unsafe Glibc.getrlimit(__rlimit_resource_t(UInt32(resource.rawValue)), limit)
+            unsafe Glibc.getrlimit(__rlimit_resource_t(UInt32(Int32(resource))), limit)
         #elseif canImport(Musl)
-            unsafe Musl.getrlimit(resource.rawValue, limit)
+            unsafe Musl.getrlimit(Int32(resource), limit)
         #else
-            unsafe Darwin.getrlimit(resource.rawValue, limit)
+            unsafe Darwin.getrlimit(Int32(resource), limit)
         #endif
     }
 
@@ -75,11 +69,11 @@ extension ISO.`9945`.Kernel.Resource.Limit {
         _ limit: UnsafeMutablePointer<rlimit>
     ) -> Int32 {
         #if canImport(Glibc)
-            unsafe Glibc.setrlimit(__rlimit_resource_t(UInt32(resource.rawValue)), limit)
+            unsafe Glibc.setrlimit(__rlimit_resource_t(UInt32(Int32(resource))), limit)
         #elseif canImport(Musl)
-            unsafe Musl.setrlimit(resource.rawValue, limit)
+            unsafe Musl.setrlimit(Int32(resource), limit)
         #else
-            unsafe Darwin.setrlimit(resource.rawValue, limit)
+            unsafe Darwin.setrlimit(Int32(resource), limit)
         #endif
     }
 }

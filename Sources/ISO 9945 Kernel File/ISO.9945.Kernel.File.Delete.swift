@@ -1,13 +1,7 @@
 #if File
     @_spi(Syscall) import ISO_9945
 
-    #if canImport(Darwin)
-        internal import Darwin
-    #elseif canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     extension ISO.`9945`.Kernel.File.Delete {
 
@@ -21,13 +15,7 @@
         internal static func _delete(_ path: UnsafePointer<Path.Char>) throws(Error) {
             let cPath = unsafe UnsafePointer<CChar>(path)
 
-            #if canImport(Darwin)
-                let result = unsafe Darwin.unlink(cPath)
-            #elseif canImport(Musl)
-                let result = unsafe Musl.unlink(cPath)
-            #elseif canImport(Glibc)
-                let result = unsafe Glibc.unlink(cPath)
-            #endif
+            let result = unsafe ISO_9945_C_Library::unlink(cPath)
 
             try ISO.`9945`.Kernel.Syscall.require(result, .equals(0), orThrow: Error.current())
         }
@@ -45,13 +33,7 @@
         ) throws(Error) {
             let cPath = unsafe UnsafePointer<CChar>(path)
 
-            #if canImport(Darwin)
-                let result = unsafe Darwin.unlinkat(fd, cPath, flags)
-            #elseif canImport(Musl)
-                let result = unsafe Musl.unlinkat(fd, cPath, flags)
-            #elseif canImport(Glibc)
-                let result = unsafe Glibc.unlinkat(fd, cPath, flags)
-            #endif
+            let result = unsafe ISO_9945_C_Library::unlinkat(fd, cPath, flags)
 
             try ISO.`9945`.Kernel.Syscall.require(result, .equals(0), orThrow: Error.current())
         }

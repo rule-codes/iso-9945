@@ -1,13 +1,5 @@
-#if canImport(Darwin)
-    internal import Darwin
-    internal import ISO_9945_Process_Shims
-#elseif canImport(Glibc)
-    internal import Glibc
-    internal import ISO_9945_Process_Shims
-#elseif canImport(Musl)
-    internal import Musl
-    internal import ISO_9945_Process_Shims
-#endif
+internal import ISO_9945_C_Library
+internal import ISO_9945_Process_Shims
 
 extension ISO.`9945`.Kernel.Process {
 
@@ -25,13 +17,7 @@ extension ISO.`9945`.Kernel.Process.Execute {
         envp: UnsafePointer<UnsafePointer<CChar>?>
     ) throws(ISO.`9945`.Kernel.Process.Error) {
 
-        #if canImport(Darwin)
-            _ = unsafe swift_execve(path, argv, envp)
-        #elseif canImport(Glibc)
-            _ = unsafe swift_execve(path, argv, envp)
-        #elseif canImport(Musl)
-            _ = unsafe swift_execve(path, argv, envp)
-        #endif
+        _ = unsafe swift_execve(path, argv, envp)
         throw .execute(Error::Error.Code.captureErrno())
     }
 }

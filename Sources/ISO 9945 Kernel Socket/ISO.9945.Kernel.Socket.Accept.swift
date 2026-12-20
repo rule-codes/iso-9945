@@ -1,13 +1,7 @@
 #if Socket
     @_spi(Syscall) public import ISO_9945
 
-    #if canImport(Darwin)
-        internal import Darwin
-    #elseif canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     extension ISO.`9945`.Kernel.Socket {
 
@@ -51,12 +45,6 @@
         _ addr: UnsafeMutablePointer<sockaddr>,
         _ len: UnsafeMutablePointer<socklen_t>
     ) -> Int32 {
-        #if canImport(Darwin)
-            unsafe Darwin.accept(fd, addr, len)
-        #elseif canImport(Glibc)
-            unsafe Glibc.accept(fd, addr, len)
-        #elseif canImport(Musl)
-            unsafe Musl.accept(fd, addr, len)
-        #endif
+        unsafe ISO_9945_C_Library::accept(fd, addr, len)
     }
 #endif

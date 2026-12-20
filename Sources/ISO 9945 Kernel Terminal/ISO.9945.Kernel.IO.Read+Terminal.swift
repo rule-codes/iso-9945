@@ -1,11 +1,5 @@
 #if Terminal
-    #if canImport(Darwin)
-        internal import Darwin
-    #elseif canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     extension ISO.`9945`.Kernel.IO.Read {
 
@@ -18,22 +12,10 @@
             guard let baseAddress = buffer.baseAddress else {
                 return 0
             }
-            #if canImport(Darwin)
-                return try ISO.`9945`.Kernel.Syscall.count(
-                    unsafe Darwin.read(stream.rawValue, baseAddress, buffer.count),
-                    orThrow: Error.current()
-                )
-            #elseif canImport(Musl)
-                return try ISO.`9945`.Kernel.Syscall.count(
-                    unsafe Musl.read(stream.rawValue, baseAddress, buffer.count),
-                    orThrow: Error.current()
-                )
-            #elseif canImport(Glibc)
-                return try ISO.`9945`.Kernel.Syscall.count(
-                    unsafe Glibc.read(stream.rawValue, baseAddress, buffer.count),
-                    orThrow: Error.current()
-                )
-            #endif
+            return try ISO.`9945`.Kernel.Syscall.count(
+                unsafe ISO_9945_C_Library::read(Int32(stream), baseAddress, buffer.count),
+                orThrow: Error.current()
+            )
         }
     }
 

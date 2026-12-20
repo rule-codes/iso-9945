@@ -1,10 +1,4 @@
-#if canImport(Darwin)
-    internal import Darwin
-#elseif canImport(Glibc)
-    internal import Glibc
-#elseif canImport(Musl)
-    internal import Musl
-#endif
+internal import ISO_9945_C_Library
 
 extension ISO.`9945`.Kernel.Socket.Address.Unix {
 
@@ -33,9 +27,6 @@ extension ISO.`9945`.Kernel.Socket.Address.Unix {
             }
             unsafe dst[bytes.count] = 0
         }
-        #if canImport(Darwin)
-            cValue.sun_len = UInt8(Self.pathOffset + bytes.count + 1)
-        #endif
     }
 
     public var path: Path {

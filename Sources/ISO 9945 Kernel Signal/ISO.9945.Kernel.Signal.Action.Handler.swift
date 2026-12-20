@@ -1,10 +1,4 @@
-#if canImport(Darwin)
-    public import Darwin
-#elseif canImport(Glibc)
-    public import Glibc
-#elseif canImport(Musl)
-    public import Musl
-#endif
+public import ISO_9945_C_Library
 
 extension ISO.`9945`.Kernel.Signal.Action {
 

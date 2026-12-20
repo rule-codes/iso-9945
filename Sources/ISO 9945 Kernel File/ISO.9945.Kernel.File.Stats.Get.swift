@@ -1,35 +1,17 @@
 #if File
     @_spi(Syscall) import ISO_9945
 
-    #if canImport(Darwin)
-        internal import Darwin
-    #elseif canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     extension ISO.`9945`.Kernel.File.Stats {
 
         internal static func get(
             fd: Int32
         ) throws(ISO.`9945`.Kernel.File.Stats.Error) -> ISO.`9945`.Kernel.File.Stats {
-            #if canImport(Darwin)
-                var sb = Darwin.stat()
-                guard unsafe (Darwin.fstat(fd, &sb) == 0) else {
-                    throw Error(posixErrno: errno)
-                }
-            #elseif canImport(Musl)
-                var sb = Musl.stat()
-                guard unsafe (Musl.fstat(fd, &sb) == 0) else {
-                    throw Error(posixErrno: errno)
-                }
-            #elseif canImport(Glibc)
-                var sb = Glibc.stat()
-                guard unsafe (Glibc.fstat(fd, &sb) == 0) else {
-                    throw Error(posixErrno: errno)
-                }
-            #endif
+            var sb = ISO_9945_C_Library::stat()
+            guard unsafe (ISO_9945_C_Library::fstat(fd, &sb) == 0) else {
+                throw Error(posixErrno: errno)
+            }
             return ISO.`9945`.Kernel.File.Stats(from: sb)
         }
     }
@@ -135,6 +117,7 @@
     #if canImport(Darwin)
         extension ISO.`9945`.Kernel.File.Stats {
 
+            // SOURCE: POSIX.1-2024, sys/stat.h, st_atim, st_mtim, st_ctim; Darwin spells them st_*timespec.
             internal init(from sb: Darwin.stat) {
                 let atime = Time::Time.Instant(
                     _unchecked: (),

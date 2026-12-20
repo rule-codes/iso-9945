@@ -1,10 +1,4 @@
-#if canImport(Darwin)
-    internal import Darwin
-#elseif canImport(Glibc)
-    internal import Glibc
-#elseif canImport(Musl)
-    internal import Musl
-#endif
+internal import ISO_9945_C_Library
 
 extension ISO.`9945`.Kernel.Socket.Address {
 
@@ -14,9 +8,6 @@ extension ISO.`9945`.Kernel.Socket.Address {
         public init() {
             self.cValue = sockaddr_un()
             self.cValue.sun_family = sa_family_t(AF_UNIX)
-            #if canImport(Darwin)
-                self.cValue.sun_len = UInt8(Self.pathOffset + 1)
-            #endif
         }
     }
 }

@@ -1,10 +1,4 @@
-#if canImport(Darwin)
-    internal import Darwin
-#elseif canImport(Glibc)
-    internal import Glibc
-#elseif canImport(Musl)
-    internal import Musl
-#endif
+internal import ISO_9945_C_Library
 
 extension ISO.`9945`.Kernel.Socket.Address {
 
@@ -56,5 +50,56 @@ extension ISO.`9945`.Kernel.Socket.Address.Storage {
             }
             return try unsafe body(base, UInt32(buffer.count))
         }
+    }
+}
+
+extension ISO.`9945`.Kernel.Socket.Address.Storage {
+
+    public var ipv4: ISO.`9945`.Kernel.Socket.Address.IPv4? {
+        guard family == .inet else { return nil }
+        var result = ISO.`9945`.Kernel.Socket.Address.IPv4()
+        unsafe withUnsafeBytes { source, capacity in
+            Swift::withUnsafeMutableBytes(of: &result.cValue) { destination in
+                let count = min(MemoryLayout<sockaddr_in>.size, Int(capacity))
+                unsafe destination.copyMemory(
+                    from: UnsafeRawBufferPointer(start: source, count: count)
+                )
+            }
+        }
+        return result
+    }
+}
+
+extension ISO.`9945`.Kernel.Socket.Address.Storage {
+
+    public var ipv6: ISO.`9945`.Kernel.Socket.Address.IPv6? {
+        guard family == .inet6 else { return nil }
+        var result = ISO.`9945`.Kernel.Socket.Address.IPv6()
+        unsafe withUnsafeBytes { source, capacity in
+            Swift::withUnsafeMutableBytes(of: &result.cValue) { destination in
+                let count = min(MemoryLayout<sockaddr_in6>.size, Int(capacity))
+                unsafe destination.copyMemory(
+                    from: UnsafeRawBufferPointer(start: source, count: count)
+                )
+            }
+        }
+        return result
+    }
+}
+
+extension ISO.`9945`.Kernel.Socket.Address.Storage {
+
+    public var unix: ISO.`9945`.Kernel.Socket.Address.Unix? {
+        guard family == .unix else { return nil }
+        var result = ISO.`9945`.Kernel.Socket.Address.Unix()
+        unsafe withUnsafeBytes { source, capacity in
+            Swift::withUnsafeMutableBytes(of: &result.cValue) { destination in
+                let count = min(MemoryLayout<sockaddr_un>.size, Int(capacity))
+                unsafe destination.copyMemory(
+                    from: UnsafeRawBufferPointer(start: source, count: count)
+                )
+            }
+        }
+        return result
     }
 }

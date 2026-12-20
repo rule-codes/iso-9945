@@ -8,3 +8,11 @@ extension ISO.`9945`.Kernel.File.Seek {
         }
     }
 }
+
+extension Int32 {
+
+    @inlinable
+    public init(_ whence: ISO.`9945`.Kernel.File.Seek.Whence) {
+        self = whence.rawValue
+    }
+}

@@ -1,10 +1,4 @@
-#if canImport(Darwin)
-    internal import Darwin
-#elseif canImport(Glibc)
-    internal import Glibc
-#elseif canImport(Musl)
-    internal import Musl
-#endif
+internal import ISO_9945_C_Library
 
 extension ISO.`9945`.Kernel {
 
@@ -45,4 +39,12 @@ extension ISO.`9945`.Kernel.Resource {
     public static let stack = Self(RLIMIT_STACK)
 
     public static let address = Self(RLIMIT_AS)
+}
+
+extension Int32 {
+
+    @inlinable
+    public init(_ resource: ISO.`9945`.Kernel.Resource) {
+        self = resource.rawValue
+    }
 }

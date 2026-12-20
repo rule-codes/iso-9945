@@ -1,13 +1,9 @@
 @_spi(Syscall) import ISO_9945
+internal import ISO_9945_C_Library
 import Memory
 
 #if canImport(Darwin)
-    internal import Darwin
     internal import ISO_9945_Shims
-#elseif canImport(Glibc)
-    internal import Glibc
-#elseif canImport(Musl)
-    internal import Musl
 #endif
 
 extension Memory.Shared {
@@ -43,9 +39,9 @@ extension Memory.Shared {
             let fd = unsafe iso9945_shm_open(name, flags, mode_t(UInt16(permissions)))
         #elseif canImport(Glibc)
 
-            let fd = unsafe Glibc.shm_open(name, flags, mode_t(permissions.rawValue))
+            let fd = unsafe Glibc.shm_open(name, flags, mode_t(UInt16(permissions)))
         #elseif canImport(Musl)
-            let fd = unsafe Musl.shm_open(name, flags, mode_t(permissions.rawValue))
+            let fd = unsafe Musl.shm_open(name, flags, mode_t(UInt16(permissions)))
         #endif
 
         guard fd >= 0 else {

@@ -2,17 +2,7 @@
     @_spi(Syscall) import ISO_9945
     public import Standard_Library_Extensions_Span
 
-    #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
-        internal import Darwin
-    #elseif os(Linux)
-        #if canImport(Musl)
-            internal import Musl
-        #else
-            internal import Glibc
-        #endif
-    #else
-        #error("ISO.9945.Kernel.IO.Read: unsupported platform")
-    #endif
+    internal import ISO_9945_C_Library
 
     extension ISO.`9945`.Kernel.IO.Read {
 

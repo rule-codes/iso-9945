@@ -1,13 +1,7 @@
 #if File
     @_spi(Syscall) import ISO_9945
 
-    #if canImport(Darwin)
-        internal import Darwin
-    #elseif canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     extension ISO.`9945`.Kernel.File.Times {
 
@@ -51,13 +45,7 @@
 
             let flags: Int32 = followSymlinks ? 0 : AT_SYMLINK_NOFOLLOW
 
-            #if canImport(Darwin)
-                let result = unsafe Darwin.utimensat(AT_FDCWD, cPath, &times, flags)
-            #elseif canImport(Musl)
-                let result = unsafe Musl.utimensat(AT_FDCWD, cPath, &times, flags)
-            #elseif canImport(Glibc)
-                let result = unsafe Glibc.utimensat(AT_FDCWD, cPath, &times, flags)
-            #endif
+            let result = unsafe ISO_9945_C_Library::utimensat(AT_FDCWD, cPath, &times, flags)
 
             guard result == 0 else {
                 throw Error.current()
@@ -87,13 +75,7 @@
             times[1].tv_sec = modificationSeconds
             times[1].tv_nsec = Int(modificationTime.nanoseconds)
 
-            #if canImport(Darwin)
-                let result = unsafe Darwin.futimens(fd, &times)
-            #elseif canImport(Musl)
-                let result = unsafe Musl.futimens(fd, &times)
-            #elseif canImport(Glibc)
-                let result = unsafe Glibc.futimens(fd, &times)
-            #endif
+            let result = unsafe ISO_9945_C_Library::futimens(fd, &times)
 
             guard result == 0 else {
                 throw Error.current()

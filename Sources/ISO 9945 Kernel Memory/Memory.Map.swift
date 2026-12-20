@@ -1,13 +1,6 @@
 @_spi(Syscall) import ISO_9945
+internal import ISO_9945_C_Library
 import Memory
-
-#if canImport(Darwin)
-    internal import Darwin
-#elseif canImport(Glibc)
-    internal import Glibc
-#elseif canImport(Musl)
-    internal import Musl
-#endif
 
 extension Memory.Map {
 

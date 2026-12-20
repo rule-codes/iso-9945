@@ -1,13 +1,7 @@
 #if File
     @_spi(Syscall) import ISO_9945
 
-    #if canImport(Darwin)
-        internal import Darwin
-    #elseif canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     extension ISO.`9945`.Kernel.File.System.Stats {
 
@@ -18,16 +12,8 @@
         }
 
         internal static func get(unsafePath path: UnsafePointer<CChar>) throws(Error) -> Self {
-            #if canImport(Darwin)
-                var sb = Darwin.statvfs()
-                guard unsafe (statvfs(path, &sb) == 0) else { throw Error(code: .posix(errno)) }
-            #elseif canImport(Musl)
-                var sb = Musl.statvfs()
-                guard unsafe (statvfs(path, &sb) == 0) else { throw Error(code: .posix(errno)) }
-            #elseif canImport(Glibc)
-                var sb = Glibc.statvfs()
-                guard unsafe (statvfs(path, &sb) == 0) else { throw Error(code: .posix(errno)) }
-            #endif
+            var sb = ISO_9945_C_Library::statvfs()
+            guard unsafe (statvfs(path, &sb) == 0) else { throw Error(code: .posix(errno)) }
             return Self(
                 type: ISO.`9945`.Kernel.File.System.Kind(0),
                 blockSize: ISO.`9945`.Kernel.File.System.Block.Size(UInt64(sb.f_frsize)),

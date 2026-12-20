@@ -1,11 +1,5 @@
 #if File
-    #if canImport(Darwin)
-        internal import Darwin
-    #elseif canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     extension Path.Canonical {
 
@@ -16,13 +10,7 @@
             try unsafe path.withUnsafePointer { cString throws(Path.Canonical.Error) in
                 let unsafePath = unsafe UnsafePointer<CChar>(cString)
 
-                #if canImport(Darwin)
-                    let result = unsafe Darwin.realpath(unsafePath, nil)
-                #elseif canImport(Musl)
-                    let result = unsafe Musl.realpath(unsafePath, nil)
-                #elseif canImport(Glibc)
-                    let result = unsafe Glibc.realpath(unsafePath, nil)
-                #endif
+                let result = unsafe ISO_9945_C_Library::realpath(unsafePath, nil)
 
                 guard let result = unsafe result else {
                     throw .current()
@@ -48,13 +36,7 @@
             try unsafe path.withUnsafePointer { cString throws(Path.Canonical.Error) in
                 let unsafePath = unsafe UnsafePointer<CChar>(cString)
 
-                #if canImport(Darwin)
-                    let result = unsafe Darwin.realpath(unsafePath, nil)
-                #elseif canImport(Musl)
-                    let result = unsafe Musl.realpath(unsafePath, nil)
-                #elseif canImport(Glibc)
-                    let result = unsafe Glibc.realpath(unsafePath, nil)
-                #endif
+                let result = unsafe ISO_9945_C_Library::realpath(unsafePath, nil)
 
                 guard let result = unsafe result else {
                     throw .current()

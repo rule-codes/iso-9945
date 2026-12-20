@@ -1,10 +1,4 @@
-#if canImport(Darwin)
-    internal import Darwin
-#elseif canImport(Glibc)
-    internal import Glibc
-#elseif canImport(Musl)
-    internal import Musl
-#endif
+internal import ISO_9945_C_Library
 
 extension ISO.`9945`.Kernel.Socket.Address {
 
@@ -15,10 +9,6 @@ extension ISO.`9945`.Kernel.Socket.Address {
             self.cValue = sockaddr_in6()
             self.cValue.sin6_family = sa_family_t(AF_INET6)
             self.cValue.sin6_port = port.bigEndian
-            #if canImport(Darwin)
-
-                self.cValue.sin6_len = UInt8(MemoryLayout<sockaddr_in6>.size)
-            #endif
         }
 
         public init(
@@ -35,10 +25,6 @@ extension ISO.`9945`.Kernel.Socket.Address {
             self.cValue.sin6_port = port.bigEndian
             self.cValue.sin6_flowinfo = flowInfo
             self.cValue.sin6_scope_id = scopeId
-            #if canImport(Darwin)
-
-                self.cValue.sin6_len = UInt8(MemoryLayout<sockaddr_in6>.size)
-            #endif
 
             withUnsafeMutableBytes(of: &self.cValue.sin6_addr) { dst in
                 withUnsafeBytes(of: address) { src in

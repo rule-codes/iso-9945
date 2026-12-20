@@ -1,10 +1,4 @@
-#if canImport(Darwin)
-    internal import Darwin
-#elseif canImport(Glibc)
-    internal import Glibc
-#elseif canImport(Musl)
-    internal import Musl
-#endif
+internal import ISO_9945_C_Library
 
 extension ISO.`9945`.Kernel {
 
@@ -19,13 +13,7 @@ extension ISO.`9945`.Kernel {
 
         deinit {
             guard isValid else { return }
-            #if canImport(Darwin)
-                _ = Darwin.close(_raw)
-            #elseif canImport(Glibc)
-                _ = Glibc.close(_raw)
-            #elseif canImport(Musl)
-                _ = Musl.close(_raw)
-            #endif
+            _ = ISO_9945_C_Library::close(_raw)
         }
     }
 }

@@ -1,13 +1,7 @@
 #if File
     @_spi(Syscall) import ISO_9945
 
-    #if canImport(Darwin)
-        internal import Darwin
-    #elseif canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     extension ISO.`9945`.Kernel.IO.Write {
 
@@ -19,13 +13,7 @@
                 return 0
             }
 
-            #if canImport(Darwin)
-                let result = unsafe Darwin.write(fd, baseAddress, buffer.count)
-            #elseif canImport(Musl)
-                let result = unsafe Musl.write(fd, baseAddress, buffer.count)
-            #elseif canImport(Glibc)
-                let result = unsafe Glibc.write(fd, baseAddress, buffer.count)
-            #endif
+            let result = unsafe ISO_9945_C_Library::write(fd, baseAddress, buffer.count)
 
             return try ISO.`9945`.Kernel.Syscall.count(result, orThrow: Error.current())
         }

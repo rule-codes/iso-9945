@@ -1,13 +1,7 @@
 #if File
     @_spi(Syscall) import ISO_9945
 
-    #if canImport(Darwin)
-        internal import Darwin
-    #elseif canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     extension ISO.`9945`.Kernel.File.Seek {
 
@@ -19,11 +13,11 @@
             whence: Whence
         ) throws(Error) -> Int64 {
             #if canImport(Darwin)
-                let result = Darwin.lseek(fd, offset, whence.rawValue)
+                let result = Darwin.lseek(fd, offset, Int32(whence))
             #elseif canImport(Musl)
-                let result = Musl.lseek(fd, off_t(offset), whence.rawValue)
+                let result = Musl.lseek(fd, off_t(offset), Int32(whence))
             #elseif canImport(Glibc)
-                let result = Glibc.lseek(fd, off_t(offset), whence.rawValue)
+                let result = Glibc.lseek(fd, off_t(offset), Int32(whence))
             #endif
 
             guard result >= 0 else {

@@ -258,6 +258,7 @@ let package = Package(
         .target(
             name: "ISO 9945",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .product(name: "ISO", package: "iso"),
                 .product(name: "Memory", package: "memory"),
                 .product(
@@ -279,6 +280,11 @@ let package = Package(
         ),
 
         .target(
+            name: "ISO 9945 C Library",
+            dependencies: []
+        ),
+
+        .target(
             name: "ISO 9945 Process Shims",
             dependencies: []
         ),
@@ -290,6 +296,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel File",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .product(name: "Standard Library Extensions Span", package: "standard-library-extensions"),
                 .target(name: "ISO 9945"),
                 .target(
@@ -307,6 +314,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Directory",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945"),
                 .product(name: "String", package: "string", condition: .when(traits: ["Directory"])),
             ]
@@ -315,6 +323,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Lock",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945"),
                 .target(name: "ISO 9945 Kernel Clock"),
                 .target(name: "ISO 9945 Kernel System"),
@@ -330,6 +339,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Socket Address",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945"),
                 .product(name: "IETF RFC 768", package: "ietf-rfc-768"),
                 .product(name: "IETF RFC 791", package: "ietf-rfc-791"),
@@ -339,6 +349,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Socket",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .product(name: "Standard Library Extensions Span", package: "standard-library-extensions", condition: .when(traits: ["Socket"])),
                 .target(name: "ISO 9945"),
                 .target(name: "ISO 9945 Kernel File"),
@@ -351,6 +362,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Memory",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945"),
                 .target(
                     name: "ISO 9945 Shims",
@@ -367,13 +379,15 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Signal",
             dependencies: [
-                .target(name: "ISO 9945")
+                .target(name: "ISO 9945 C Library"),
+                .target(name: "ISO 9945"),
             ]
         ),
 
         .target(
             name: "ISO 9945 Kernel Process",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945"),
                 .target(
                     name: "ISO 9945 Process Shims",
@@ -386,13 +400,15 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Thread",
             dependencies: [
-                .target(name: "ISO 9945")
+                .target(name: "ISO 9945 C Library"),
+                .target(name: "ISO 9945"),
             ]
         ),
 
         .target(
             name: "ISO 9945 Kernel Terminal",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945"),
                 .target(
                     name: "ISO 9945 Shims",
@@ -405,6 +421,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Environment",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945"),
                 .product(name: "String", package: "string", condition: .when(traits: ["Environment"])),
             ]
@@ -413,6 +430,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Clock",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945"),
                 .target(
                     name: "ISO 9945 Shims",
@@ -425,6 +443,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Time",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945"),
                 .product(name: "Time", package: "time"),
             ]
@@ -433,6 +452,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel System",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945"),
                 .product(name: "CPU", package: "cpu"),
                 .product(name: "Cardinal", package: "cardinal"),
@@ -443,6 +463,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Identity",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945"),
                 .product(name: "Tagged", package: "tagged"),
             ]
@@ -451,13 +472,15 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Poll",
             dependencies: [
-                .target(name: "ISO 9945")
+                .target(name: "ISO 9945 C Library"),
+                .target(name: "ISO 9945"),
             ]
         ),
 
         .target(
             name: "ISO 9945 Glob",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945"),
                 .target(
                     name: "ISO 9945 Shims",
@@ -472,6 +495,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Loader",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945"),
                 .target(
                     name: "ISO 9945 Shims",

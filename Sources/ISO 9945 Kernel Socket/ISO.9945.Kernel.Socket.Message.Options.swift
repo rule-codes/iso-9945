@@ -1,17 +1,5 @@
 #if Socket
-    #if canImport(Darwin)
-        internal import Darwin
-    #elseif canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #elseif canImport(Android)
-        internal import Android
-    #else
-        #error(
-            "ISO.9945.Kernel.Socket.Message.Options: unsupported platform (no Darwin, Glibc, Musl, or Android)"
-        )
-    #endif
+    internal import ISO_9945_C_Library
 
     extension ISO.`9945`.Kernel.Socket.Message.Options {
 
@@ -32,6 +20,7 @@
         public static let dontWait = Self(rawValue: Int32(MSG_DONTWAIT))
 
         #if canImport(Glibc) || canImport(Musl) || canImport(Android)
+            // SOURCE: POSIX.1-2024, send, MSG_NOSIGNAL; Darwin's C library does not define it.
             public static let noSignal = Self(rawValue: Int32(MSG_NOSIGNAL))
         #endif
     }

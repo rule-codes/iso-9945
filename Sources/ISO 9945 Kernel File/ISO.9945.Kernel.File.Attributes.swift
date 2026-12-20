@@ -1,13 +1,7 @@
 #if File
     @_spi(Syscall) import ISO_9945
 
-    #if canImport(Darwin)
-        internal import Darwin
-    #elseif canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     extension ISO.`9945`.Kernel.File.Attributes {
 
@@ -26,13 +20,7 @@
             path: UnsafePointer<Path.Char>
         ) throws(Error) {
             let cPath = unsafe UnsafePointer<CChar>(path)
-            #if canImport(Darwin)
-                let result = unsafe Darwin.chmod(cPath, mode_t(permissions.rawValue))
-            #elseif canImport(Musl)
-                let result = unsafe Musl.chmod(cPath, mode_t(permissions.rawValue))
-            #elseif canImport(Glibc)
-                let result = unsafe Glibc.chmod(cPath, mode_t(permissions.rawValue))
-            #endif
+            let result = unsafe ISO_9945_C_Library::chmod(cPath, mode_t(UInt16(permissions)))
 
             guard result == 0 else {
                 throw Error.current()
@@ -47,13 +35,7 @@
             _ permissions: ISO.`9945`.Kernel.File.Permissions,
             fd: Int32
         ) throws(Error) {
-            #if canImport(Darwin)
-                let result = Darwin.fchmod(fd, mode_t(permissions.rawValue))
-            #elseif canImport(Musl)
-                let result = Musl.fchmod(fd, mode_t(permissions.rawValue))
-            #elseif canImport(Glibc)
-                let result = Glibc.fchmod(fd, mode_t(permissions.rawValue))
-            #endif
+            let result = ISO_9945_C_Library::fchmod(fd, mode_t(UInt16(permissions)))
 
             guard result == 0 else {
                 throw Error.current()

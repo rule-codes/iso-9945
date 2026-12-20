@@ -1,12 +1,5 @@
+internal import ISO_9945_C_Library
 public import Memory
-
-#if canImport(Darwin)
-    internal import Darwin
-#elseif canImport(Glibc)
-    internal import Glibc
-#elseif canImport(Musl)
-    internal import Musl
-#endif
 
 extension Memory.Page {
 

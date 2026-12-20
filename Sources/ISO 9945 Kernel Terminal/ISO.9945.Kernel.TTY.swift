@@ -1,13 +1,7 @@
 #if Terminal
     @_spi(Syscall) import ISO_9945
 
-    #if canImport(Darwin)
-        internal import Darwin
-    #elseif canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     #if canImport(ISO_9945_Shims)
         internal import ISO_9945_Shims

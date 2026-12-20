@@ -2,13 +2,7 @@
     public import ISO_9945
     public import Loader
 
-    #if canImport(Darwin)
-        internal import Darwin
-    #elseif canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     #if canImport(Darwin) || canImport(Glibc) || canImport(Musl)
 

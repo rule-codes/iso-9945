@@ -1,10 +1,4 @@
-#if canImport(Darwin)
-    internal import Darwin
-#elseif canImport(Glibc)
-    internal import Glibc
-#elseif canImport(Musl)
-    internal import Musl
-#endif
+internal import ISO_9945_C_Library
 
 extension ISO.`9945`.Kernel.Thread {
 
@@ -46,19 +40,17 @@ extension ISO.`9945`.Kernel.Thread.Condition {
             let (seconds, attoseconds) = timeout.components
             var ts = timespec()
             #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
-                ts.tv_sec = Int(seconds)
-                ts.tv_nsec = Int(attoseconds / 1_000_000_000)
-                let result = unsafe pthread_cond_timedwait_relative_np(&cond, mutexPtr, &ts)
+                unsafe clock_gettime(CLOCK_REALTIME, &ts)
             #else
                 unsafe clock_gettime(CLOCK_MONOTONIC, &ts)
-                ts.tv_sec += Int(seconds)
-                ts.tv_nsec += Int(attoseconds / 1_000_000_000)
-                if ts.tv_nsec >= 1_000_000_000 {
-                    ts.tv_sec += 1
-                    ts.tv_nsec -= 1_000_000_000
-                }
-                let result = unsafe pthread_cond_timedwait(&cond, mutexPtr, &ts)
             #endif
+            ts.tv_sec += Int(seconds)
+            ts.tv_nsec += Int(attoseconds / 1_000_000_000)
+            if ts.tv_nsec >= 1_000_000_000 {
+                ts.tv_sec += 1
+                ts.tv_nsec -= 1_000_000_000
+            }
+            let result = unsafe pthread_cond_timedwait(&cond, mutexPtr, &ts)
             return result == 0
         }
     }

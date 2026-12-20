@@ -1,13 +1,7 @@
 #if File
     @_spi(Syscall) import ISO_9945
 
-    #if canImport(Darwin)
-        internal import Darwin
-    #elseif canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     extension ISO.`9945`.Kernel.Link.Symbolic {
 
@@ -19,13 +13,7 @@
             let cTarget = unsafe UnsafePointer<CChar>(target)
             let cLinkPath = unsafe UnsafePointer<CChar>(linkPath)
 
-            #if canImport(Darwin)
-                let result = unsafe Darwin.symlink(cTarget, cLinkPath)
-            #elseif canImport(Musl)
-                let result = unsafe Musl.symlink(cTarget, cLinkPath)
-            #elseif canImport(Glibc)
-                let result = unsafe Glibc.symlink(cTarget, cLinkPath)
-            #endif
+            let result = unsafe ISO_9945_C_Library::symlink(cTarget, cLinkPath)
 
             guard result == 0 else {
                 throw Error.currentCreate()
@@ -43,13 +31,7 @@
                 throw .bufferTooSmall
             }
 
-            #if canImport(Darwin)
-                let count = unsafe Darwin.readlink(cPath, base, buffer.count)
-            #elseif canImport(Musl)
-                let count = unsafe Musl.readlink(cPath, base, buffer.count)
-            #elseif canImport(Glibc)
-                let count = unsafe Glibc.readlink(cPath, base, buffer.count)
-            #endif
+            let count = unsafe ISO_9945_C_Library::readlink(cPath, base, buffer.count)
 
             guard count >= 0 else {
                 throw Error.currentRead()
@@ -72,13 +54,7 @@
             let cTarget = unsafe UnsafePointer<CChar>(target)
             let cLinkPath = unsafe UnsafePointer<CChar>(linkPath)
 
-            #if canImport(Darwin)
-                let result = unsafe Darwin.symlinkat(cTarget, fd, cLinkPath)
-            #elseif canImport(Musl)
-                let result = unsafe Musl.symlinkat(cTarget, fd, cLinkPath)
-            #elseif canImport(Glibc)
-                let result = unsafe Glibc.symlinkat(cTarget, fd, cLinkPath)
-            #endif
+            let result = unsafe ISO_9945_C_Library::symlinkat(cTarget, fd, cLinkPath)
 
             guard result == 0 else {
                 throw Error.currentCreate()
@@ -130,13 +106,7 @@
                     let buffer = UnsafeMutablePointer<CChar>.allocate(capacity: bufferSize)
                     defer { unsafe buffer.deallocate() }
 
-                    #if canImport(Darwin)
-                        let count = unsafe Darwin.readlink(cPath, buffer, bufferSize)
-                    #elseif canImport(Musl)
-                        let count = unsafe Musl.readlink(cPath, buffer, bufferSize)
-                    #elseif canImport(Glibc)
-                        let count = unsafe Glibc.readlink(cPath, buffer, bufferSize)
-                    #endif
+                    let count = unsafe ISO_9945_C_Library::readlink(cPath, buffer, bufferSize)
 
                     guard count >= 0 else {
                         throw Error.currentRead()
@@ -167,13 +137,7 @@
                     let buffer = UnsafeMutablePointer<CChar>.allocate(capacity: bufferSize + 1)
                     defer { unsafe buffer.deallocate() }
 
-                    #if canImport(Darwin)
-                        let count = unsafe Darwin.readlink(cPath, buffer, bufferSize)
-                    #elseif canImport(Musl)
-                        let count = unsafe Musl.readlink(cPath, buffer, bufferSize)
-                    #elseif canImport(Glibc)
-                        let count = unsafe Glibc.readlink(cPath, buffer, bufferSize)
-                    #endif
+                    let count = unsafe ISO_9945_C_Library::readlink(cPath, buffer, bufferSize)
 
                     guard count >= 0 else {
                         throw Error.currentRead()

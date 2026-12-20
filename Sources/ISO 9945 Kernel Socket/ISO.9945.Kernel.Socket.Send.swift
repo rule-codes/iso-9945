@@ -1,17 +1,7 @@
 #if Socket
     @_spi(Syscall) public import ISO_9945
 
-    #if canImport(Darwin)
-        internal import Darwin
-    #elseif canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #elseif canImport(Android)
-        internal import Android
-    #else
-        #error("ISO.9945.Kernel.Socket.Send: unsupported platform (no Darwin, Glibc, Musl, or Android)")
-    #endif
+    internal import ISO_9945_C_Library
 
     extension ISO.`9945`.Kernel.Socket {
 

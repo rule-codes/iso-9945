@@ -1,11 +1,5 @@
 #if Directory
-    #if canImport(Darwin)
-        internal import Darwin
-    #elseif canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     extension ISO.`9945`.Kernel.Directory.Working {
 
@@ -18,13 +12,7 @@
                 throw .invalidBuffer
             }
 
-            #if canImport(Darwin)
-                let result = unsafe Darwin.getcwd(base, buffer.count)
-            #elseif canImport(Musl)
-                let result = unsafe Musl.getcwd(base, buffer.count)
-            #elseif canImport(Glibc)
-                let result = unsafe Glibc.getcwd(base, buffer.count)
-            #endif
+            let result = unsafe ISO_9945_C_Library::getcwd(base, buffer.count)
 
             guard unsafe (result != nil) else {
                 throw ISO.`9945`.Kernel.Directory.Working.Error.current()
@@ -60,13 +48,7 @@
                         return
                     }
 
-                    #if canImport(Darwin)
-                        let cwdResult = unsafe Darwin.getcwd(base, buffer.count)
-                    #elseif canImport(Musl)
-                        let cwdResult = unsafe Musl.getcwd(base, buffer.count)
-                    #elseif canImport(Glibc)
-                        let cwdResult = unsafe Glibc.getcwd(base, buffer.count)
-                    #endif
+                    let cwdResult = unsafe ISO_9945_C_Library::getcwd(base, buffer.count)
 
                     guard unsafe (cwdResult != nil) else {
                         let code = Error::Error.Code.captureErrno()
@@ -117,13 +99,7 @@
                         return
                     }
 
-                    #if canImport(Darwin)
-                        let cwdResult = unsafe Darwin.getcwd(base, buffer.count)
-                    #elseif canImport(Musl)
-                        let cwdResult = unsafe Musl.getcwd(base, buffer.count)
-                    #elseif canImport(Glibc)
-                        let cwdResult = unsafe Glibc.getcwd(base, buffer.count)
-                    #endif
+                    let cwdResult = unsafe ISO_9945_C_Library::getcwd(base, buffer.count)
 
                     guard unsafe (cwdResult != nil) else {
                         let code = Error::Error.Code.captureErrno()

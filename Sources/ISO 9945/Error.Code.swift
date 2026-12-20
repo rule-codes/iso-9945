@@ -1,10 +1,4 @@
-#if canImport(Darwin)
-    internal import Darwin
-#elseif canImport(Glibc)
-    internal import Glibc
-#elseif canImport(Musl)
-    internal import Musl
-#endif
+internal import ISO_9945_C_Library
 
 extension Error::Error.Code {
 
@@ -13,145 +7,51 @@ extension Error::Error.Code {
     }
 }
 
-#if canImport(Darwin)
-    extension Error::Error.Code {
-        public static let success = Self.posix(0)
-        public static let ENOENT = Self.posix(Darwin.ENOENT)
-        public static let EACCES = Self.posix(Darwin.EACCES)
-        public static let EPERM = Self.posix(Darwin.EPERM)
-        public static let EEXIST = Self.posix(Darwin.EEXIST)
-        public static let EISDIR = Self.posix(Darwin.EISDIR)
-        public static let ENOTDIR = Self.posix(Darwin.ENOTDIR)
-        public static let ENOTEMPTY = Self.posix(Darwin.ENOTEMPTY)
-        public static let EBADF = Self.posix(Darwin.EBADF)
-        public static let EINVAL = Self.posix(Darwin.EINVAL)
-        public static let EINTR = Self.posix(Darwin.EINTR)
-        public static let EMFILE = Self.posix(Darwin.EMFILE)
-        public static let ENFILE = Self.posix(Darwin.ENFILE)
-        public static let EIO = Self.posix(Darwin.EIO)
-        public static let ENOSPC = Self.posix(Darwin.ENOSPC)
-        public static let EROFS = Self.posix(Darwin.EROFS)
-        public static let EAGAIN = Self.posix(Darwin.EAGAIN)
-        public static let EWOULDBLOCK = Self.posix(Darwin.EWOULDBLOCK)
-        public static let EXDEV = Self.posix(Darwin.EXDEV)
-        public static let ELOOP = Self.posix(Darwin.ELOOP)
-        public static let ENAMETOOLONG = Self.posix(Darwin.ENAMETOOLONG)
-        public static let ENOMEM = Self.posix(Darwin.ENOMEM)
-        public static let EPIPE = Self.posix(Darwin.EPIPE)
-        public static let ECONNRESET = Self.posix(Darwin.ECONNRESET)
-        public static let ECONNABORTED = Self.posix(Darwin.ECONNABORTED)
-        public static let ENOTCONN = Self.posix(Darwin.ENOTCONN)
-        public static let ECONNREFUSED = Self.posix(Darwin.ECONNREFUSED)
-        public static let EADDRINUSE = Self.posix(Darwin.EADDRINUSE)
-        public static let ESPIPE = Self.posix(Darwin.ESPIPE)
-        public static let EBUSY = Self.posix(Darwin.EBUSY)
-        public static let EMLINK = Self.posix(Darwin.EMLINK)
-        public static let EDQUOT = Self.posix(Darwin.EDQUOT)
-        public static let EOVERFLOW = Self.posix(Darwin.EOVERFLOW)
-        public static let EFAULT = Self.posix(Darwin.EFAULT)
-        public static let ENOLCK = Self.posix(Darwin.ENOLCK)
-        public static let EDEADLK = Self.posix(Darwin.EDEADLK)
-        public static let ENOTSUP = Self.posix(Darwin.ENOTSUP)
-        public static let ENOBUFS = Self.posix(Darwin.ENOBUFS)
-        public static let EOPNOTSUPP = Self.posix(Darwin.EOPNOTSUPP)
-        public static let ENOSYS = Self.posix(Darwin.ENOSYS)
-        public static let ENXIO = Self.posix(Darwin.ENXIO)
-        public static let ENODEV = Self.posix(Darwin.ENODEV)
-        public static let EINPROGRESS = Self.posix(Darwin.EINPROGRESS)
-    }
-#elseif canImport(Glibc)
-    extension Error::Error.Code {
-        public static let success = Self.posix(0)
-        public static let ENOENT = Self.posix(Glibc.ENOENT)
-        public static let EACCES = Self.posix(Glibc.EACCES)
-        public static let EPERM = Self.posix(Glibc.EPERM)
-        public static let EEXIST = Self.posix(Glibc.EEXIST)
-        public static let EISDIR = Self.posix(Glibc.EISDIR)
-        public static let ENOTDIR = Self.posix(Glibc.ENOTDIR)
-        public static let ENOTEMPTY = Self.posix(Glibc.ENOTEMPTY)
-        public static let EBADF = Self.posix(Glibc.EBADF)
-        public static let EINVAL = Self.posix(Glibc.EINVAL)
-        public static let EINTR = Self.posix(Glibc.EINTR)
-        public static let EMFILE = Self.posix(Glibc.EMFILE)
-        public static let ENFILE = Self.posix(Glibc.ENFILE)
-        public static let EIO = Self.posix(Glibc.EIO)
-        public static let ENOSPC = Self.posix(Glibc.ENOSPC)
-        public static let EROFS = Self.posix(Glibc.EROFS)
-        public static let EAGAIN = Self.posix(Glibc.EAGAIN)
-        public static let EWOULDBLOCK = Self.posix(Glibc.EWOULDBLOCK)
-        public static let EXDEV = Self.posix(Glibc.EXDEV)
-        public static let ELOOP = Self.posix(Glibc.ELOOP)
-        public static let ENAMETOOLONG = Self.posix(Glibc.ENAMETOOLONG)
-        public static let ENOMEM = Self.posix(Glibc.ENOMEM)
-        public static let EPIPE = Self.posix(Glibc.EPIPE)
-        public static let ECONNRESET = Self.posix(Glibc.ECONNRESET)
-        public static let ECONNABORTED = Self.posix(Glibc.ECONNABORTED)
-        public static let ENOTCONN = Self.posix(Glibc.ENOTCONN)
-        public static let ECONNREFUSED = Self.posix(Glibc.ECONNREFUSED)
-        public static let EADDRINUSE = Self.posix(Glibc.EADDRINUSE)
-        public static let ESPIPE = Self.posix(Glibc.ESPIPE)
-        public static let EBUSY = Self.posix(Glibc.EBUSY)
-        public static let EMLINK = Self.posix(Glibc.EMLINK)
-        public static let EDQUOT = Self.posix(Glibc.EDQUOT)
-        public static let EOVERFLOW = Self.posix(Glibc.EOVERFLOW)
-        public static let EFAULT = Self.posix(Glibc.EFAULT)
-        public static let ENOLCK = Self.posix(Glibc.ENOLCK)
-        public static let EDEADLK = Self.posix(Glibc.EDEADLK)
-        public static let ENOTSUP = Self.posix(Glibc.ENOTSUP)
-        public static let ENOBUFS = Self.posix(Glibc.ENOBUFS)
-        public static let EOPNOTSUPP = Self.posix(Glibc.EOPNOTSUPP)
-        public static let ENOSYS = Self.posix(Glibc.ENOSYS)
-        public static let ENXIO = Self.posix(Glibc.ENXIO)
-        public static let ENODEV = Self.posix(Glibc.ENODEV)
-        public static let EINPROGRESS = Self.posix(Glibc.EINPROGRESS)
-    }
-#elseif canImport(Musl)
-    extension Error::Error.Code {
-        public static let success = Self.posix(0)
-        public static let ENOENT = Self.posix(Musl.ENOENT)
-        public static let EACCES = Self.posix(Musl.EACCES)
-        public static let EPERM = Self.posix(Musl.EPERM)
-        public static let EEXIST = Self.posix(Musl.EEXIST)
-        public static let EISDIR = Self.posix(Musl.EISDIR)
-        public static let ENOTDIR = Self.posix(Musl.ENOTDIR)
-        public static let ENOTEMPTY = Self.posix(Musl.ENOTEMPTY)
-        public static let EBADF = Self.posix(Musl.EBADF)
-        public static let EINVAL = Self.posix(Musl.EINVAL)
-        public static let EINTR = Self.posix(Musl.EINTR)
-        public static let EMFILE = Self.posix(Musl.EMFILE)
-        public static let ENFILE = Self.posix(Musl.ENFILE)
-        public static let EIO = Self.posix(Musl.EIO)
-        public static let ENOSPC = Self.posix(Musl.ENOSPC)
-        public static let EROFS = Self.posix(Musl.EROFS)
-        public static let EAGAIN = Self.posix(Musl.EAGAIN)
-        public static let EWOULDBLOCK = Self.posix(Musl.EWOULDBLOCK)
-        public static let EXDEV = Self.posix(Musl.EXDEV)
-        public static let ELOOP = Self.posix(Musl.ELOOP)
-        public static let ENAMETOOLONG = Self.posix(Musl.ENAMETOOLONG)
-        public static let ENOMEM = Self.posix(Musl.ENOMEM)
-        public static let EPIPE = Self.posix(Musl.EPIPE)
-        public static let ECONNRESET = Self.posix(Musl.ECONNRESET)
-        public static let ECONNABORTED = Self.posix(Musl.ECONNABORTED)
-        public static let ENOTCONN = Self.posix(Musl.ENOTCONN)
-        public static let ECONNREFUSED = Self.posix(Musl.ECONNREFUSED)
-        public static let EADDRINUSE = Self.posix(Musl.EADDRINUSE)
-        public static let ESPIPE = Self.posix(Musl.ESPIPE)
-        public static let EBUSY = Self.posix(Musl.EBUSY)
-        public static let EMLINK = Self.posix(Musl.EMLINK)
-        public static let EDQUOT = Self.posix(Musl.EDQUOT)
-        public static let EOVERFLOW = Self.posix(Musl.EOVERFLOW)
-        public static let EFAULT = Self.posix(Musl.EFAULT)
-        public static let ENOLCK = Self.posix(Musl.ENOLCK)
-        public static let EDEADLK = Self.posix(Musl.EDEADLK)
-        public static let ENOTSUP = Self.posix(Musl.ENOTSUP)
-        public static let ENOBUFS = Self.posix(Musl.ENOBUFS)
-        public static let EOPNOTSUPP = Self.posix(Musl.EOPNOTSUPP)
-        public static let ENOSYS = Self.posix(Musl.ENOSYS)
-        public static let ENXIO = Self.posix(Musl.ENXIO)
-        public static let ENODEV = Self.posix(Musl.ENODEV)
-        public static let EINPROGRESS = Self.posix(Musl.EINPROGRESS)
-    }
-#endif
+extension Error::Error.Code {
+    public static let success = Self.posix(0)
+    public static let ENOENT = Self.posix(ISO_9945_C_Library::ENOENT)
+    public static let EACCES = Self.posix(ISO_9945_C_Library::EACCES)
+    public static let EPERM = Self.posix(ISO_9945_C_Library::EPERM)
+    public static let EEXIST = Self.posix(ISO_9945_C_Library::EEXIST)
+    public static let EISDIR = Self.posix(ISO_9945_C_Library::EISDIR)
+    public static let ENOTDIR = Self.posix(ISO_9945_C_Library::ENOTDIR)
+    public static let ENOTEMPTY = Self.posix(ISO_9945_C_Library::ENOTEMPTY)
+    public static let EBADF = Self.posix(ISO_9945_C_Library::EBADF)
+    public static let EINVAL = Self.posix(ISO_9945_C_Library::EINVAL)
+    public static let EINTR = Self.posix(ISO_9945_C_Library::EINTR)
+    public static let EMFILE = Self.posix(ISO_9945_C_Library::EMFILE)
+    public static let ENFILE = Self.posix(ISO_9945_C_Library::ENFILE)
+    public static let EIO = Self.posix(ISO_9945_C_Library::EIO)
+    public static let ENOSPC = Self.posix(ISO_9945_C_Library::ENOSPC)
+    public static let EROFS = Self.posix(ISO_9945_C_Library::EROFS)
+    public static let EAGAIN = Self.posix(ISO_9945_C_Library::EAGAIN)
+    public static let EWOULDBLOCK = Self.posix(ISO_9945_C_Library::EWOULDBLOCK)
+    public static let EXDEV = Self.posix(ISO_9945_C_Library::EXDEV)
+    public static let ELOOP = Self.posix(ISO_9945_C_Library::ELOOP)
+    public static let ENAMETOOLONG = Self.posix(ISO_9945_C_Library::ENAMETOOLONG)
+    public static let ENOMEM = Self.posix(ISO_9945_C_Library::ENOMEM)
+    public static let EPIPE = Self.posix(ISO_9945_C_Library::EPIPE)
+    public static let ECONNRESET = Self.posix(ISO_9945_C_Library::ECONNRESET)
+    public static let ECONNABORTED = Self.posix(ISO_9945_C_Library::ECONNABORTED)
+    public static let ENOTCONN = Self.posix(ISO_9945_C_Library::ENOTCONN)
+    public static let ECONNREFUSED = Self.posix(ISO_9945_C_Library::ECONNREFUSED)
+    public static let EADDRINUSE = Self.posix(ISO_9945_C_Library::EADDRINUSE)
+    public static let ESPIPE = Self.posix(ISO_9945_C_Library::ESPIPE)
+    public static let EBUSY = Self.posix(ISO_9945_C_Library::EBUSY)
+    public static let EMLINK = Self.posix(ISO_9945_C_Library::EMLINK)
+    public static let EDQUOT = Self.posix(ISO_9945_C_Library::EDQUOT)
+    public static let EOVERFLOW = Self.posix(ISO_9945_C_Library::EOVERFLOW)
+    public static let EFAULT = Self.posix(ISO_9945_C_Library::EFAULT)
+    public static let ENOLCK = Self.posix(ISO_9945_C_Library::ENOLCK)
+    public static let EDEADLK = Self.posix(ISO_9945_C_Library::EDEADLK)
+    public static let ENOTSUP = Self.posix(ISO_9945_C_Library::ENOTSUP)
+    public static let ENOBUFS = Self.posix(ISO_9945_C_Library::ENOBUFS)
+    public static let EOPNOTSUPP = Self.posix(ISO_9945_C_Library::EOPNOTSUPP)
+    public static let ENOSYS = Self.posix(ISO_9945_C_Library::ENOSYS)
+    public static let ENXIO = Self.posix(ISO_9945_C_Library::ENXIO)
+    public static let ENODEV = Self.posix(ISO_9945_C_Library::ENODEV)
+    public static let EINPROGRESS = Self.posix(ISO_9945_C_Library::EINPROGRESS)
+}
 
 #if !os(Windows)
 
@@ -176,3 +76,25 @@ extension Error::Error.Code {
     }
 
 #endif
+
+extension Error::Error.Code {
+
+    public var posixMessage: Swift::String? {
+        switch self {
+        case .posix(let rawValue):
+            var buffer = [CChar](repeating: 0, count: 256)
+
+            let result = unsafe strerror_r(rawValue, &buffer, buffer.count)
+            guard result == 0 else { return nil }
+            return buffer.withUnsafeBufferPointer { (pointer: UnsafeBufferPointer<CChar>) -> Swift::String in
+                guard let base = pointer.baseAddress else {
+                    preconditionFailure("A non-empty buffer has a base address")
+                }
+                return unsafe Swift::String(cString: base)
+            }
+
+        case .win32:
+            return nil
+        }
+    }
+}

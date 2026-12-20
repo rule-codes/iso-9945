@@ -1,13 +1,7 @@
 #if File
     @_spi(Syscall) import ISO_9945
 
-    #if canImport(Darwin)
-        internal import Darwin
-    #elseif canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     extension ISO.`9945`.Kernel.Link {
 
@@ -31,13 +25,7 @@
             let cLinkPath = unsafe UnsafePointer<CChar>(linkPath)
             let cExistingPath = unsafe UnsafePointer<CChar>(existingPath)
 
-            #if canImport(Darwin)
-                let result = unsafe Darwin.link(cExistingPath, cLinkPath)
-            #elseif canImport(Musl)
-                let result = unsafe Musl.link(cExistingPath, cLinkPath)
-            #elseif canImport(Glibc)
-                let result = unsafe Glibc.link(cExistingPath, cLinkPath)
-            #endif
+            let result = unsafe ISO_9945_C_Library::link(cExistingPath, cLinkPath)
 
             guard result == 0 else {
                 throw Error.current()
@@ -60,13 +48,7 @@
             let cExistingPath = unsafe UnsafePointer<CChar>(existingPath)
             let cLinkPath = unsafe UnsafePointer<CChar>(linkPath)
 
-            #if canImport(Darwin)
-                let result = unsafe Darwin.linkat(existingFd, cExistingPath, linkFd, cLinkPath, flags)
-            #elseif canImport(Musl)
-                let result = unsafe Musl.linkat(existingFd, cExistingPath, linkFd, cLinkPath, flags)
-            #elseif canImport(Glibc)
-                let result = unsafe Glibc.linkat(existingFd, cExistingPath, linkFd, cLinkPath, flags)
-            #endif
+            let result = unsafe ISO_9945_C_Library::linkat(existingFd, cExistingPath, linkFd, cLinkPath, flags)
 
             guard result == 0 else {
                 throw Error.current()

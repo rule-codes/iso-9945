@@ -1,10 +1,4 @@
-#if canImport(Darwin)
-    internal import Darwin
-#elseif canImport(Glibc)
-    internal import Glibc
-#elseif canImport(Musl)
-    internal import Musl
-#endif
+internal import ISO_9945_C_Library
 
 extension ISO.`9945`.Kernel {
 
@@ -22,13 +16,7 @@ extension ISO.`9945`.Kernel.Close {
         descriptor._raw = -1
 
         let result: Int32
-        #if canImport(Darwin)
-            result = Darwin.close(raw)
-        #elseif canImport(Glibc)
-            result = Glibc.close(raw)
-        #elseif canImport(Musl)
-            result = Musl.close(raw)
-        #endif
+        result = ISO_9945_C_Library::close(raw)
         if result == -1 {
             throw .platform(Error::Error(code: .posix(errno)))
         }

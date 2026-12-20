@@ -1,10 +1,4 @@
-#if canImport(Darwin)
-    internal import Darwin
-#elseif canImport(Glibc)
-    internal import Glibc
-#elseif canImport(Musl)
-    internal import Musl
-#endif
+internal import ISO_9945_C_Library
 
 extension ISO.`9945`.Kernel.Socket.Address {
 
@@ -16,10 +10,6 @@ extension ISO.`9945`.Kernel.Socket.Address {
             self.cValue.sin_family = sa_family_t(AF_INET)
             self.cValue.sin_port = port.bigEndian
             self.cValue.sin_addr.s_addr = address.bigEndian
-            #if canImport(Darwin)
-
-                self.cValue.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
-            #endif
         }
     }
 }

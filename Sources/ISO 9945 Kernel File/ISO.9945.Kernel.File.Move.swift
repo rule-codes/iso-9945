@@ -1,13 +1,7 @@
 #if File
     @_spi(Syscall) import ISO_9945
 
-    #if canImport(Darwin)
-        internal import Darwin
-    #elseif canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     extension ISO.`9945`.Kernel.File.Move {
 
@@ -21,13 +15,7 @@
             let cOldPath = unsafe UnsafePointer<CChar>(oldPath)
             let cNewPath = unsafe UnsafePointer<CChar>(newPath)
 
-            #if canImport(Darwin)
-                let result = unsafe Darwin.rename(cOldPath, cNewPath)
-            #elseif canImport(Musl)
-                let result = unsafe Musl.rename(cOldPath, cNewPath)
-            #elseif canImport(Glibc)
-                let result = unsafe Glibc.rename(cOldPath, cNewPath)
-            #endif
+            let result = unsafe ISO_9945_C_Library::rename(cOldPath, cNewPath)
 
             guard result == 0 else {
                 throw Error.current()
@@ -61,13 +49,7 @@
             let cOldPath = unsafe UnsafePointer<CChar>(oldPath)
             let cNewPath = unsafe UnsafePointer<CChar>(newPath)
 
-            #if canImport(Darwin)
-                let result = unsafe Darwin.renameat(oldFd, cOldPath, newFd, cNewPath)
-            #elseif canImport(Musl)
-                let result = unsafe Musl.renameat(oldFd, cOldPath, newFd, cNewPath)
-            #elseif canImport(Glibc)
-                let result = unsafe Glibc.renameat(oldFd, cOldPath, newFd, cNewPath)
-            #endif
+            let result = unsafe ISO_9945_C_Library::renameat(oldFd, cOldPath, newFd, cNewPath)
 
             guard result == 0 else {
                 throw Error.current()

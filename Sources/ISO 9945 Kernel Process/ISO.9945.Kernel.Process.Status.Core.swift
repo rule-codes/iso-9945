@@ -1,13 +1,5 @@
-#if canImport(Darwin)
-    internal import Darwin
-    internal import ISO_9945_Process_Shims
-#elseif canImport(Glibc)
-    internal import Glibc
-    internal import ISO_9945_Process_Shims
-#elseif canImport(Musl)
-    internal import Musl
-    internal import ISO_9945_Process_Shims
-#endif
+internal import ISO_9945_C_Library
+internal import ISO_9945_Process_Shims
 
 extension ISO.`9945`.Kernel.Process.Status {
 

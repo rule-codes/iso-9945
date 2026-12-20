@@ -1,24 +1,12 @@
 #if File
     @_spi(Syscall) import ISO_9945
 
-    #if canImport(Darwin)
-        internal import Darwin
-    #elseif canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
-    #endif
+    internal import ISO_9945_C_Library
 
     extension ISO.`9945`.Kernel.Descriptor.Duplicate {
 
         package static func duplicate(fd: Int32) throws(Error) -> Int32 {
-            #if canImport(Darwin)
-                let result = Darwin.dup(fd)
-            #elseif canImport(Musl)
-                let result = Musl.dup(fd)
-            #elseif canImport(Glibc)
-                let result = Glibc.dup(fd)
-            #endif
+            let result = ISO_9945_C_Library::dup(fd)
 
             guard result >= 0 else {
                 throw Error.current()
@@ -31,13 +19,7 @@
             fd: Int32,
             toFd newFd: Int32
         ) throws(Error) {
-            #if canImport(Darwin)
-                let result = Darwin.dup2(fd, newFd)
-            #elseif canImport(Musl)
-                let result = Musl.dup2(fd, newFd)
-            #elseif canImport(Glibc)
-                let result = Glibc.dup2(fd, newFd)
-            #endif
+            let result = ISO_9945_C_Library::dup2(fd, newFd)
 
             guard result >= 0 else {
                 throw Error.current()

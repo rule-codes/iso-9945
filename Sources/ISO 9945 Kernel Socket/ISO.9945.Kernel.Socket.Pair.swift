@@ -2,16 +2,11 @@
     public import ISO_9945
     public import Pair
 
-    #if canImport(Darwin)
-        internal import Darwin
-    #elseif canImport(Glibc)
+    internal import ISO_9945_C_Library
+    #if canImport(Glibc)
         internal import Glibc
-    #elseif canImport(Musl)
-        internal import Musl
     #elseif canImport(Android)
         internal import Android
-    #else
-        #error("ISO.9945.Kernel.Socket.Pair: unsupported platform (no Darwin, Glibc, Musl, or Android)")
     #endif
 
     extension ISO.`9945`.Kernel.Socket {
