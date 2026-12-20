@@ -34,7 +34,7 @@ extension `ISO.9945.Kernel.Process.Error Tests`.Test.Unit {
         #expect(error is ISO.`9945`.Kernel.Process.Error)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `error is Equatable`() {
         let code = Error::Error.Code.posix(1)
         #expect(
@@ -45,7 +45,7 @@ extension `ISO.9945.Kernel.Process.Error Tests`.Test.Unit {
         )
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `code accessor returns underlying code`() {
         let code = Error::Error.Code.posix(42)
         let errors: [ISO.`9945`.Kernel.Process.Error] = [
@@ -61,7 +61,7 @@ extension `ISO.9945.Kernel.Process.Error Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `isInterrupted returns true for EINTR`() {
         let code = Error::Error.Code.posix(EINTR)
         let error = ISO.`9945`.Kernel.Process.Error.wait(code)
@@ -71,7 +71,7 @@ extension `ISO.9945.Kernel.Process.Error Tests`.Test.Unit {
         #expect(!nonInterrupted.isInterrupted)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `all error cases are distinct`() {
         let code = Error::Error.Code.posix(1)
         let cases: [ISO.`9945`.Kernel.Process.Error] = [
@@ -93,7 +93,7 @@ extension `ISO.9945.Kernel.Process.Error Tests`.Test.Unit {
 }
 
 extension `ISO.9945.Kernel.Process.Error Tests`.Test.Unit {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `semantic classification works`() {
         let resourceLimit = ISO.`9945`.Kernel.Process.Error.fork(.posix(EAGAIN))
         #expect(resourceLimit.semantic == .resourceLimit)

@@ -133,7 +133,7 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
 #if canImport(Darwin)
 
     extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `lock.immediate throws contention when held by another thread`() throws {
             let mutex = ISO.`9945`.Kernel.Thread.Mutex()
 
@@ -202,7 +202,7 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `lock blocks until mutex is available`() throws {
             let mutex = ISO.`9945`.Kernel.Thread.Mutex()
 
@@ -263,7 +263,7 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `mutex protects shared counter from data races`() throws {
             let mutex = ISO.`9945`.Kernel.Thread.Mutex()
 

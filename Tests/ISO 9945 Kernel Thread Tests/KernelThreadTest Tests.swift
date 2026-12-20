@@ -11,7 +11,7 @@ extension `KernelThreadTest Tests` {
 }
 
 extension `KernelThreadTest Tests`.Test.Unit {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Harness wait throws Timeout when the predicate never holds within the limit`() {
         let harness = KernelThreadTest.Harness<Int>(0, limit: .milliseconds(50))
         #expect(throws: KernelThreadTest.Timeout()) {
@@ -19,7 +19,7 @@ extension `KernelThreadTest Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Harness wait returns once an update satisfies the predicate`() throws {
         let harness = KernelThreadTest.Harness<Int>(0, limit: .seconds(5))
         harness.update { $0 = 1 }

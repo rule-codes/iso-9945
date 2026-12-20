@@ -23,25 +23,25 @@ extension `ISO.9945.Kernel.Thread.Condition Tests` {
 }
 
 extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `init creates valid condition`() {
         let condition = ISO.`9945`.Kernel.Thread.Condition()
         _ = condition
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `signal with no waiters is no-op`() {
         let condition = ISO.`9945`.Kernel.Thread.Condition()
         condition.signal()
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `broadcast with no waiters is no-op`() {
         let condition = ISO.`9945`.Kernel.Thread.Condition()
         condition.broadcast()
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `wait with timeout can return false`() {
 
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
@@ -67,7 +67,7 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
         )
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `timed wait lasts at least its timeout`() {
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
         let condition = ISO.`9945`.Kernel.Thread.Condition()
@@ -87,7 +87,7 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
         #expect(elapsed < .seconds(5))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `multiple conditions are independent`() {
 
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
@@ -116,7 +116,7 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
         #expect(sawTimeout2 == true)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `signal and broadcast can be called repeatedly`() {
         let condition = ISO.`9945`.Kernel.Thread.Condition()
 
@@ -130,7 +130,7 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
 #if canImport(Darwin)
 
     extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `signal wakes waiting thread`() throws {
             let mutex = ISO.`9945`.Kernel.Thread.Mutex()
             let condition = ISO.`9945`.Kernel.Thread.Condition()
@@ -214,7 +214,7 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `broadcast wakes all waiting threads`() throws {
             let mutex = ISO.`9945`.Kernel.Thread.Mutex()
             let condition = ISO.`9945`.Kernel.Thread.Condition()
@@ -296,7 +296,7 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
             #expect(woken == threadCount, "All \(threadCount) threads should wake, got \(woken)")
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `wait releases mutex while waiting`() throws {
             let mutex = ISO.`9945`.Kernel.Thread.Mutex()
             let condition = ISO.`9945`.Kernel.Thread.Condition()
@@ -392,7 +392,7 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `wait reacquires mutex before returning`() throws {
             let mutex = ISO.`9945`.Kernel.Thread.Mutex()
             let condition = ISO.`9945`.Kernel.Thread.Condition()
@@ -497,7 +497,7 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
             #expect(observed == true, "Thread should hold mutex immediately after wait returns")
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `producer-consumer pattern works correctly`() throws {
             let mutex = ISO.`9945`.Kernel.Thread.Mutex()
             let condition = ISO.`9945`.Kernel.Thread.Condition()

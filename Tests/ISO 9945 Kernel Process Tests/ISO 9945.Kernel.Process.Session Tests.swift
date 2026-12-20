@@ -31,14 +31,14 @@
             #expect(sessionID.underlying > 0)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `spawned child can create new session`() throws {
             let child = try POSIXTestHelper.spawn("create-session")
             let result = try ISO.`9945`.Kernel.Process.Wait.wait(.process(child))
             #expect(result?.status.exit.code == 0, "Child should successfully create new session")
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `setsid fails if already group leader`() throws {
             let child = try POSIXTestHelper.spawn("double-setsid")
             let result = try ISO.`9945`.Kernel.Process.Wait.wait(.process(child))

@@ -103,7 +103,7 @@
     }
 
     extension ISO.`9945`.Kernel.Process.Wait.Test.Integration {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `wait(.process) collects specific child status`() throws {
 
             let childPID = try POSIXTestHelper.spawn("exit", "99")
@@ -114,7 +114,7 @@
             #expect(result?.status.exit.code == 99)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `wait(.process(id)) waits for specific child`() throws {
 
             let child = try POSIXTestHelper.spawn("exit", "77")
@@ -124,7 +124,7 @@
             #expect(result?.status.exit.code == 77)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `wait with no.hang returns nil when child exists but is not reportable`() throws {
 
             let child = try POSIXTestHelper.spawn("stop-exit", "42")
@@ -164,7 +164,7 @@
             #expect(exited.status.exit.code == 42)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `ECHILD when no children exist`() throws {
 
             let child = try POSIXTestHelper.spawn("exit", "0")
@@ -179,7 +179,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `status classification matches exited`() throws {
 
             let child = try POSIXTestHelper.spawn("exit", "55")

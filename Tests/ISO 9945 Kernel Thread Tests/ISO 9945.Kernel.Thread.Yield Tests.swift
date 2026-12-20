@@ -24,7 +24,7 @@ extension `ISO 9945.Kernel.Thread.Yield Tests` {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `yield from concurrent tasks`() async {
 
             let iterations = 100
@@ -47,7 +47,7 @@ extension `ISO 9945.Kernel.Thread.Yield Tests` {
     import Darwin
 
     extension `ISO 9945.Kernel.Thread.Yield Tests`.`Thread Yield Tests` {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `yield from multiple OS threads`() throws {
 
             let threadCount = 4

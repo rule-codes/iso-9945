@@ -166,7 +166,7 @@
             try token.release()
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Lock with deadline times out when contested by another process`() throws {
 
             let pathString = try makeLockTestFile(prefix: "posix-lock-deadline")
@@ -268,7 +268,7 @@
     }
 
     extension `ISO 9945.Kernel.Lock.Integration Tests`.`POSIX Lock Integration` {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `release allows cross-process acquisition`() throws {
             let path = try makeLockTestFile(prefix: "posix-lock-release-verify")
             defer { KernelIOTest.cleanup(path: path) }
@@ -287,7 +287,7 @@
             #expect(exitedCleanly, "Helper should exit cleanly after acquiring released lock")
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `withExclusive releases lock visible to other process`() throws {
             let path = try makeLockTestFile(prefix: "posix-lock-with-release-verify")
             defer { KernelIOTest.cleanup(path: path) }
@@ -302,7 +302,7 @@
             #expect(exitedCleanly, "Helper should acquire lock after withExclusive released it")
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Token release allows cross-process acquisition`() throws {
             let path = try makeLockTestFile(prefix: "posix-lock-token-release-verify")
             defer { KernelIOTest.cleanup(path: path) }

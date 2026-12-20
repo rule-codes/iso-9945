@@ -27,7 +27,7 @@
             return "/usr/bin/true"
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `spawn with /usr/bin/true or /bin/true succeeds`() throws {
             let path = Self.findTruePath()
             let argv = [path]
@@ -81,7 +81,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `spawn passes arguments to program`() throws {
             let argv = ["/bin/sh", "-c", "exit 42"]
             let envp: [Swift::String] = []
@@ -98,7 +98,7 @@
             #expect(result?.status.exit.code == 42, "Shell should exit with code 42")
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `spawn passes environment to program`() throws {
 
             let argv = ["/bin/sh", "-c", "exit ${TEST_EXIT_CODE:-99}"]

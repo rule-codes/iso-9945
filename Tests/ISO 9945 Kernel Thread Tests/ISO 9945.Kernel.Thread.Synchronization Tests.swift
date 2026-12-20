@@ -97,21 +97,21 @@ extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization
 }
 
 extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization Tests`.`Condition Unit` {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `condition can signal without waiters`() {
         let condition = ISO.`9945`.Kernel.Thread.Condition()
         condition.signal()
 
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `condition can broadcast without waiters`() {
         let condition = ISO.`9945`.Kernel.Thread.Condition()
         condition.broadcast()
 
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `wait with timeout returns false on timeout`() {
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
         let condition = ISO.`9945`.Kernel.Thread.Condition()
@@ -138,7 +138,7 @@ private func smallSleep(milliseconds: UInt32) {
 }
 
 extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization Tests`.Integration {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `signal wakes one waiter`() throws {
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
         let condition = ISO.`9945`.Kernel.Thread.Condition()
@@ -167,7 +167,7 @@ extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization
         #expect(waiterWoken.load(ordering: .acquiring) == true)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `broadcast wakes all waiters`() throws {
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
         let condition = ISO.`9945`.Kernel.Thread.Condition()
@@ -213,7 +213,7 @@ extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization
         #expect(waitersWoken.load(ordering: .acquiring) == numWaiters)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `wait with timeout eventually times out`() throws {
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
         let condition = ISO.`9945`.Kernel.Thread.Condition()
@@ -252,7 +252,7 @@ extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization
         #expect(counter.load(ordering: .acquiring) == numThreads * iterations)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `condition variable wait/signal ping-pong`() throws {
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
         let condition = ISO.`9945`.Kernel.Thread.Condition()

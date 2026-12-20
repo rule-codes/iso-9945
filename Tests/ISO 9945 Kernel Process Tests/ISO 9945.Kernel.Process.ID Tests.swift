@@ -15,7 +15,7 @@ extension `ISO 9945.Kernel.Process.ID Tests` {
             #expect(parent.rawValue > 0)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `spawned child's parent matches spawner's current`() throws {
             #if os(macOS)
                 let ourPID = ISO.`9945`.Kernel.Process.ID.current

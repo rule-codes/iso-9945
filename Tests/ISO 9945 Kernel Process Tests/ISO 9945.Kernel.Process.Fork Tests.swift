@@ -54,7 +54,7 @@
     }
 
     extension ISO.`9945`.Kernel.Process.Fork.Test.Integration {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `spawned child process can exit with code`() throws {
 
             let child = try POSIXTestHelper.spawn("exit", "42")
@@ -66,7 +66,7 @@
             #expect(result?.status.exit.code == 42)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `spawned child PID is positive`() throws {
 
             let child = try POSIXTestHelper.spawn("exit", "0")
@@ -79,7 +79,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `child PID matches wait result PID`() throws {
 
             let child = try POSIXTestHelper.spawn("exit", "0")

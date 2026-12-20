@@ -59,7 +59,7 @@
                 }
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `Spawn /bin/echo with stdout redirected to a pipe captures the output`() throws {
                 let pipe = try ISO.`9945`.Kernel.Pipe.pipe()
                 var actions = try ISO.`9945`.Kernel.Process.Spawn.Actions()
@@ -103,7 +103,7 @@
                 #expect(result?.status.exit.code == 0)
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `Spawn /bin/pwd with addchdir → child's cwd is the supplied path`() throws {
                 let pipe = try ISO.`9945`.Kernel.Pipe.pipe()
                 var actions = try ISO.`9945`.Kernel.Process.Spawn.Actions()
@@ -177,7 +177,7 @@
                 return result?.status.exit.code
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `an isolated spawn keeps a stray descriptor from the child`() throws {
                 let pipe = try ISO.`9945`.Kernel.Pipe.pipe()
                 #expect(fcntl(pipe.read._raw, F_SETFD, 0) == 0)
@@ -191,7 +191,7 @@
                 #expect(try shellExitCode(script, actions: actions, isolation: .isolated) == 1)
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `an isolated spawn clears the signal mask`() throws {
                 var blocked = sigset_t()
                 var previous = sigset_t()

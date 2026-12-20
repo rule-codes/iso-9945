@@ -95,7 +95,7 @@
     #endif
 
     extension `ISO.9945.Kernel.Termios.Attributes Tests`.Test.`Edge Case` {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `POSIX.1-2024 tcgetattr on a pipe fails with ENOTTY`() throws {
             var fds: [Int32] = [-1, -1]
             try #require(unsafe pipe(&fds) == 0)
