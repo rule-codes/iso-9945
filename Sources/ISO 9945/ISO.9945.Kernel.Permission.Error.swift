@@ -24,3 +24,27 @@ extension ISO.`9945`.Kernel.Permission.Error: CustomStringConvertible {
         }
     }
 }
+
+#if !os(Windows)
+
+    extension ISO.`9945`.Kernel.Permission.Error {
+
+        @inlinable
+        public init?(code: Error::Error.Code) {
+            switch code {
+            case .EACCES:
+                self = .forbidden
+
+            case .EPERM:
+                self = .notPermitted
+
+            case .EROFS:
+                self = .readOnlyFilesystem
+
+            default:
+                return nil
+            }
+        }
+    }
+
+#endif

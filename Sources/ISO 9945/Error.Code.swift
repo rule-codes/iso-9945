@@ -152,3 +152,27 @@ extension Error::Error.Code {
         public static let EINPROGRESS = Self.posix(Musl.EINPROGRESS)
     }
 #endif
+
+#if !os(Windows)
+
+    extension Error::Error.Code {
+
+        @inlinable
+        public var isInProgress: Bool {
+            self == .EINPROGRESS
+        }
+    }
+
+#endif
+
+#if !os(Windows)
+
+    extension Error::Error.Code {
+
+        @inlinable
+        public var isInterrupted: Bool {
+            self == .EINTR
+        }
+    }
+
+#endif
