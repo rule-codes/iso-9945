@@ -3,6 +3,7 @@
     public import ISO_9945
     public import Loader
     public import String
+    internal import ISO_9945_C_Library
     internal import ISO_9945_Shims
 
     extension ISO.`9945`.Loader.Image {
