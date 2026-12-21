@@ -25,12 +25,14 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests` {
 extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
     @Test
     func `init creates valid mutex`() {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
         _ = mutex
     }
 
     @Test
     func `lock and unlock complete successfully`() {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
         mutex.lock()
         mutex.unlock()
@@ -38,6 +40,7 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
 
     @Test
     func `lock.immediate succeeds when available`() throws {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
         try mutex.lock.immediate()
         mutex.unlock()
@@ -45,6 +48,7 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
 
     @Test
     func `lock.immediate and unlock cycle works repeatedly`() throws {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
         let iterations = 100
 
@@ -56,6 +60,7 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
 
     @Test
     func `withLock executes body`() {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
         var executed = false
 
@@ -68,6 +73,7 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
 
     @Test
     func `withLock returns value from body`() {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
 
         let result = mutex.withLock {
@@ -79,6 +85,7 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
 
     @Test
     func `withLock releases mutex after body`() throws {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
 
         mutex.withLock {}
@@ -89,6 +96,7 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
 
     @Test
     func `withLock releases mutex on throw`() throws {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
 
         struct TestError: Swift::Error {}
@@ -105,7 +113,9 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
 
     @Test
     func `multiple mutexes are independent`() throws {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex1 = ISO.`9945`.Kernel.Thread.Mutex()
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex2 = ISO.`9945`.Kernel.Thread.Mutex()
 
         mutex1.lock()
@@ -116,7 +126,9 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
 
     @Test
     func `nested withLock on different mutexes`() {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex1 = ISO.`9945`.Kernel.Thread.Mutex()
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex2 = ISO.`9945`.Kernel.Thread.Mutex()
         var innerExecuted = false
 
@@ -135,6 +147,7 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
     extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
         @Test(.timeLimit(.minutes(1)))
         func `lock.immediate throws contention when held by another thread`() throws {
+            // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
             let mutex = ISO.`9945`.Kernel.Thread.Mutex()
 
             struct State {
@@ -145,6 +158,7 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
             let harness = KernelThreadTest.Harness(State())
 
             final class Context: @unchecked Sendable {
+                // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
                 let mutex: ISO.`9945`.Kernel.Thread.Mutex
                 let harness: KernelThreadTest.Harness<State>
 
@@ -204,6 +218,7 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
 
         @Test(.timeLimit(.minutes(1)))
         func `lock blocks until mutex is available`() throws {
+            // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
             let mutex = ISO.`9945`.Kernel.Thread.Mutex()
 
             struct State {
@@ -213,6 +228,7 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
             let harness = KernelThreadTest.Harness(State())
 
             final class Context: @unchecked Sendable {
+                // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
                 let mutex: ISO.`9945`.Kernel.Thread.Mutex
                 let harness: KernelThreadTest.Harness<State>
 
@@ -265,6 +281,7 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
 
         @Test(.timeLimit(.minutes(1)))
         func `mutex protects shared counter from data races`() throws {
+            // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
             let mutex = ISO.`9945`.Kernel.Thread.Mutex()
 
             struct State {
@@ -274,6 +291,7 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
             let harness = KernelThreadTest.Harness(State())
 
             final class Context: @unchecked Sendable {
+                // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
                 let mutex: ISO.`9945`.Kernel.Thread.Mutex
                 let harness: KernelThreadTest.Harness<State>
                 let iterations: Int

@@ -25,18 +25,21 @@ extension `ISO.9945.Kernel.Thread.Condition Tests` {
 extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
     @Test(.timeLimit(.minutes(1)))
     func `init creates valid condition`() {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let condition = ISO.`9945`.Kernel.Thread.Condition()
         _ = condition
     }
 
     @Test(.timeLimit(.minutes(1)))
     func `signal with no waiters is no-op`() {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let condition = ISO.`9945`.Kernel.Thread.Condition()
         condition.signal()
     }
 
     @Test(.timeLimit(.minutes(1)))
     func `broadcast with no waiters is no-op`() {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let condition = ISO.`9945`.Kernel.Thread.Condition()
         condition.broadcast()
     }
@@ -44,7 +47,9 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
     @Test(.timeLimit(.minutes(1)))
     func `wait with timeout can return false`() {
 
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let condition = ISO.`9945`.Kernel.Thread.Condition()
 
         var sawTimeout = false
@@ -69,7 +74,9 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
 
     @Test(.timeLimit(.minutes(1)))
     func `timed wait lasts at least its timeout`() {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let condition = ISO.`9945`.Kernel.Thread.Condition()
         let clock = ContinuousClock()
 
@@ -90,8 +97,11 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
     @Test(.timeLimit(.minutes(1)))
     func `multiple conditions are independent`() {
 
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let condition1 = ISO.`9945`.Kernel.Thread.Condition()
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let condition2 = ISO.`9945`.Kernel.Thread.Condition()
 
         var sawTimeout1 = false
@@ -118,6 +128,7 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
 
     @Test(.timeLimit(.minutes(1)))
     func `signal and broadcast can be called repeatedly`() {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let condition = ISO.`9945`.Kernel.Thread.Condition()
 
         for _ in 0..<100 {
@@ -132,7 +143,9 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
     extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
         @Test(.timeLimit(.minutes(1)))
         func `signal wakes waiting thread`() throws {
+            // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
             let mutex = ISO.`9945`.Kernel.Thread.Mutex()
+            // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
             let condition = ISO.`9945`.Kernel.Thread.Condition()
 
             struct State {
@@ -150,7 +163,9 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
             var thread: pthread_t? = nil
 
             final class Context: @unchecked Sendable {
+                // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
                 let mutex: ISO.`9945`.Kernel.Thread.Mutex
+                // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
                 let condition: ISO.`9945`.Kernel.Thread.Condition
                 let harness: KernelThreadTest.Harness<State>
 
@@ -216,7 +231,9 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
 
         @Test(.timeLimit(.minutes(1)))
         func `broadcast wakes all waiting threads`() throws {
+            // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
             let mutex = ISO.`9945`.Kernel.Thread.Mutex()
+            // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
             let condition = ISO.`9945`.Kernel.Thread.Condition()
             let threadCount = 3
 
@@ -227,7 +244,9 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
             let harness = KernelThreadTest.Harness(State())
 
             final class Context: @unchecked Sendable {
+                // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
                 let mutex: ISO.`9945`.Kernel.Thread.Mutex
+                // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
                 let condition: ISO.`9945`.Kernel.Thread.Condition
                 let harness: KernelThreadTest.Harness<State>
 
@@ -298,7 +317,9 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
 
         @Test(.timeLimit(.minutes(1)))
         func `wait releases mutex while waiting`() throws {
+            // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
             let mutex = ISO.`9945`.Kernel.Thread.Mutex()
+            // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
             let condition = ISO.`9945`.Kernel.Thread.Condition()
 
             struct State {
@@ -315,7 +336,9 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
             let harness = KernelThreadTest.Harness(State())
 
             final class Context: @unchecked Sendable {
+                // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
                 let mutex: ISO.`9945`.Kernel.Thread.Mutex
+                // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
                 let condition: ISO.`9945`.Kernel.Thread.Condition
                 let harness: KernelThreadTest.Harness<State>
 
@@ -394,7 +417,9 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
 
         @Test(.timeLimit(.minutes(1)))
         func `wait reacquires mutex before returning`() throws {
+            // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
             let mutex = ISO.`9945`.Kernel.Thread.Mutex()
+            // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
             let condition = ISO.`9945`.Kernel.Thread.Condition()
 
             struct State {
@@ -412,7 +437,9 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
             let harness = KernelThreadTest.Harness(State())
 
             final class Context: @unchecked Sendable {
+                // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
                 let mutex: ISO.`9945`.Kernel.Thread.Mutex
+                // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
                 let condition: ISO.`9945`.Kernel.Thread.Condition
                 let harness: KernelThreadTest.Harness<State>
 
@@ -499,7 +526,9 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
 
         @Test(.timeLimit(.minutes(1)))
         func `producer-consumer pattern works correctly`() throws {
+            // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
             let mutex = ISO.`9945`.Kernel.Thread.Mutex()
+            // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
             let condition = ISO.`9945`.Kernel.Thread.Condition()
             let itemCount = 100
 
@@ -512,7 +541,9 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
             let harness = KernelThreadTest.Harness(State())
 
             final class Context: @unchecked Sendable {
+                // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
                 let mutex: ISO.`9945`.Kernel.Thread.Mutex
+                // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
                 let condition: ISO.`9945`.Kernel.Thread.Condition
                 let harness: KernelThreadTest.Harness<State>
                 let itemCount: Int

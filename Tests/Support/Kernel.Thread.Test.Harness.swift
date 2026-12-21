@@ -8,7 +8,9 @@ public enum KernelThreadTest {
     }
 
     public final class Harness<State: Sendable>: @unchecked Sendable {
+        // SAFETY: operating system threads block on this pair, which an actor cannot do; an atomic cannot put a thread to sleep.
         private let mutex: ISO.`9945`.Kernel.Thread.Mutex
+        // SAFETY: operating system threads block on this pair, which an actor cannot do; an atomic cannot put a thread to sleep.
         private let condition: ISO.`9945`.Kernel.Thread.Condition
         private var state: State
         private let limit: Swift::Duration

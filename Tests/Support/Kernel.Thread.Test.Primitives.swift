@@ -3,6 +3,7 @@ import Path
 
 public final class LockedBox<T> {
     private var value: T
+    // SAFETY: operating system threads block on this pair, which an actor cannot do; an atomic cannot put a thread to sleep.
     private let lock: ISO.`9945`.Kernel.Thread.Mutex
 
     public init(_ initial: T) {
@@ -20,7 +21,9 @@ public final class LockedBox<T> {
 extension LockedBox: @unchecked Sendable where T: Sendable {}
 
 public final class Gate: @unchecked Sendable {
+    // SAFETY: operating system threads block on this pair, which an actor cannot do; an atomic cannot put a thread to sleep.
     private let mutex: ISO.`9945`.Kernel.Thread.Mutex
+    // SAFETY: operating system threads block on this pair, which an actor cannot do; an atomic cannot put a thread to sleep.
     private let condition: ISO.`9945`.Kernel.Thread.Condition
     private var isOpen: Bool
 
@@ -53,7 +56,9 @@ public final class Gate: @unchecked Sendable {
 }
 
 public final class Signal: @unchecked Sendable {
+    // SAFETY: operating system threads block on this pair, which an actor cannot do; an atomic cannot put a thread to sleep.
     private let mutex: ISO.`9945`.Kernel.Thread.Mutex
+    // SAFETY: operating system threads block on this pair, which an actor cannot do; an atomic cannot put a thread to sleep.
     private let condition: ISO.`9945`.Kernel.Thread.Condition
     private var signaled: Bool
 

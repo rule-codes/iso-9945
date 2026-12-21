@@ -26,6 +26,7 @@ extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization
 extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization Tests`.`Mutex Unit` {
     @Test
     func `mutex can be locked and unlocked`() {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
         mutex.lock()
         mutex.unlock()
@@ -34,6 +35,7 @@ extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization
 
     @Test
     func `withLock executes body under lock`() {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
         var executed = false
 
@@ -46,6 +48,7 @@ extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization
 
     @Test
     func `withLock returns value from body`() {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
 
         let result = mutex.withLock {
@@ -57,6 +60,7 @@ extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization
 
     @Test
     func `lock.immediate fails when mutex held`() throws {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
         let held = Atomic<Bool>(false)
         let tryResult = Atomic<Bool>(false)
@@ -99,6 +103,7 @@ extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization
 extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization Tests`.`Condition Unit` {
     @Test(.timeLimit(.minutes(1)))
     func `condition can signal without waiters`() {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let condition = ISO.`9945`.Kernel.Thread.Condition()
         condition.signal()
 
@@ -106,6 +111,7 @@ extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization
 
     @Test(.timeLimit(.minutes(1)))
     func `condition can broadcast without waiters`() {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let condition = ISO.`9945`.Kernel.Thread.Condition()
         condition.broadcast()
 
@@ -113,7 +119,9 @@ extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization
 
     @Test(.timeLimit(.minutes(1)))
     func `wait with timeout returns false on timeout`() {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let condition = ISO.`9945`.Kernel.Thread.Condition()
 
         mutex.lock()
@@ -140,7 +148,9 @@ private func smallSleep(milliseconds: UInt32) {
 extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization Tests`.Integration {
     @Test(.timeLimit(.minutes(1)))
     func `signal wakes one waiter`() throws {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let condition = ISO.`9945`.Kernel.Thread.Condition()
         let waiterReady = Atomic<Bool>(false)
         let waiterWoken = Atomic<Bool>(false)
@@ -169,7 +179,9 @@ extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization
 
     @Test(.timeLimit(.minutes(1)))
     func `broadcast wakes all waiters`() throws {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let condition = ISO.`9945`.Kernel.Thread.Condition()
         let waitersReady = Atomic<Int>(0)
         let waitersWoken = Atomic<Int>(0)
@@ -215,7 +227,9 @@ extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization
 
     @Test(.timeLimit(.minutes(1)))
     func `wait with timeout eventually times out`() throws {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let condition = ISO.`9945`.Kernel.Thread.Condition()
         let timedOut = Atomic<Bool>(false)
 
@@ -233,6 +247,7 @@ extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization
 
     @Test
     func `mutex protects shared state`() throws {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
         let counter = Atomic<Int>(0)
         let iterations = 1000
@@ -254,7 +269,9 @@ extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization
 
     @Test(.timeLimit(.minutes(1)))
     func `condition variable wait/signal ping-pong`() throws {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let condition = ISO.`9945`.Kernel.Thread.Condition()
         let turn = Atomic<Int>(0)
         let pingCount = Atomic<Int>(0)
