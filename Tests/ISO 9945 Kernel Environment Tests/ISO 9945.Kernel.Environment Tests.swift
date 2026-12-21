@@ -1,3 +1,4 @@
+import String
 #if Environment
     import Error
     import ISO_9945_Kernel_Test_Support

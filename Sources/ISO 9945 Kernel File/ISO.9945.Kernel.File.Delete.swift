@@ -1,4 +1,5 @@
 #if File
+    public import String
     @_spi(Syscall) import ISO_9945
 
     internal import ISO_9945_C_Library

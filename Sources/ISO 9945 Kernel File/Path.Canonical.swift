@@ -1,4 +1,5 @@
 #if File
+    public import String
     internal import ISO_9945_C_Library
 
     extension Path.Canonical {

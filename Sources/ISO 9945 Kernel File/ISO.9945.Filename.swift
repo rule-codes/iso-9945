@@ -1,4 +1,5 @@
 #if File
+    public import String
     public import Binary
 
     extension ISO.`9945` {

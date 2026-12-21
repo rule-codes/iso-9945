@@ -1,4 +1,5 @@
 #if Environment
+    public import String
     internal import ISO_9945_C_Library
 
     extension ISO.`9945`.Kernel {

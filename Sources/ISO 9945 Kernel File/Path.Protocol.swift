@@ -1,4 +1,5 @@
 #if File
+    public import String
     extension Path.`Protocol` where Self: ~Copyable {
 
         @inlinable
