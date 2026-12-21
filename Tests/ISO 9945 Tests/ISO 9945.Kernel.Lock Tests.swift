@@ -94,7 +94,7 @@
 
         @Test
         func `Acquire.deadline case`() {
-            let deadline = Clock.Continuous.now
+            let deadline = Clock.Monotonic.now
             let acquire = ISO.`9945`.Kernel.Lock.Acquire.deadline(deadline)
 
             if case .deadline(let d) = acquire {

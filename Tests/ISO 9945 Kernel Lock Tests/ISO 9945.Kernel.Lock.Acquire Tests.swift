@@ -37,7 +37,7 @@
 
         @Test
         func `deadline case exists`() {
-            let deadline = Clock::Clock.Continuous.Instant(offset: .nanoseconds(5_000_000_000))
+            let deadline = Clock::Clock.Monotonic.Instant(offset: .nanoseconds(5_000_000_000))
             let acquire = ISO.`9945`.Kernel.Lock.Acquire.deadline(deadline)
             if case .deadline(let d) = acquire {
                 #expect(d == deadline)
@@ -72,7 +72,7 @@
 
         @Test
         func `deadlines with same instant are equal`() {
-            let instant = Clock::Clock.Continuous.Instant(offset: .nanoseconds(10_000_000_000))
+            let instant = Clock::Clock.Monotonic.Instant(offset: .nanoseconds(10_000_000_000))
             let a = ISO.`9945`.Kernel.Lock.Acquire.deadline(instant)
             let b = ISO.`9945`.Kernel.Lock.Acquire.deadline(instant)
             #expect(a == b)
@@ -81,10 +81,10 @@
         @Test
         func `deadlines with different instants are distinct`() {
             let a = ISO.`9945`.Kernel.Lock.Acquire.deadline(
-                Clock::Clock.Continuous.Instant(offset: .nanoseconds(1_000_000_000))
+                Clock::Clock.Monotonic.Instant(offset: .nanoseconds(1_000_000_000))
             )
             let b = ISO.`9945`.Kernel.Lock.Acquire.deadline(
-                Clock::Clock.Continuous.Instant(offset: .nanoseconds(2_000_000_000))
+                Clock::Clock.Monotonic.Instant(offset: .nanoseconds(2_000_000_000))
             )
             #expect(a != b)
         }
@@ -96,7 +96,7 @@
             let cases: [ISO.`9945`.Kernel.Lock.Acquire] = [
                 .try,
                 .wait,
-                .deadline(Clock::Clock.Continuous.Instant(offset: .nanoseconds(42))),
+                .deadline(Clock::Clock.Monotonic.Instant(offset: .nanoseconds(42))),
             ]
 
             for i in (0..<cases.count) {
@@ -108,7 +108,7 @@
 
         @Test
         func `deadline in the past`() {
-            let pastInstant = Clock::Clock.Continuous.Instant(offset: .nanoseconds(0))
+            let pastInstant = Clock::Clock.Monotonic.Instant(offset: .nanoseconds(0))
             let acquire = ISO.`9945`.Kernel.Lock.Acquire.deadline(pastInstant)
             if case .deadline(let deadline) = acquire {
                 #expect(deadline == pastInstant)

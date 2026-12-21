@@ -76,14 +76,14 @@
             descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
             range: ISO.`9945`.Kernel.Lock.Range,
             kind: ISO.`9945`.Kernel.Lock.Kind,
-            deadline: Clock.Continuous.Instant
+            deadline: Clock.Monotonic.Instant
         ) throws(ISO.`9945`.Kernel.Lock.Error) {
             var backoff: Swift.Duration = .milliseconds(1)
             let maxBackoff: Swift.Duration = .milliseconds(100)
 
             while true {
 
-                let now = Clock.Continuous.now
+                let now = Clock.Monotonic.now
                 if now >= deadline {
                     throw .timedOut
                 }
@@ -91,7 +91,7 @@
                 do throws(ISO.`9945`.Kernel.Lock.Error) {
                     try ISO.`9945`.Kernel.Lock.Immediate.lock(descriptor, range: range, kind: kind)
 
-                    if Clock.Continuous.now >= deadline {
+                    if Clock.Monotonic.now >= deadline {
 
                         try ISO.`9945`.Kernel.Lock.unlock(descriptor, range: range)
                         throw ISO.`9945`.Kernel.Lock.Error.timedOut
@@ -107,7 +107,7 @@
                     }
                 }
 
-                let remaining = deadline.offset - Clock.Continuous.now.offset
+                let remaining = deadline.offset - Clock.Monotonic.now.offset
                 if remaining <= .zero {
                     throw .timedOut
                 }

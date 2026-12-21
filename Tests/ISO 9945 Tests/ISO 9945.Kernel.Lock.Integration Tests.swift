@@ -49,8 +49,8 @@
             on fd: borrowing ISO.`9945`.Kernel.Descriptor,
             timeout: Swift.Duration = .milliseconds(2000)
         ) -> Bool {
-            let deadline = Clock.Continuous.Instant(offset: Clock.Continuous.now.offset + timeout)
-            while Clock.Continuous.now < deadline {
+            let deadline = Clock.Monotonic.Instant(offset: Clock.Monotonic.now.offset + timeout)
+            while Clock.Monotonic.now < deadline {
                 do {
 
                     try ISO.`9945`.Kernel.Lock.Immediate.lock(
@@ -181,7 +181,7 @@
             let detected = LockTestHelper.waitForContention(on: contentFd, timeout: .milliseconds(2000))
             #expect(detected, "Helper should have acquired the lock")
 
-            let deadline = Clock.Continuous.Instant(offset: Clock.Continuous.now.offset + .milliseconds(100))
+            let deadline = Clock.Monotonic.Instant(offset: Clock.Monotonic.now.offset + .milliseconds(100))
             #expect(throws: ISO.`9945`.Kernel.Lock.Error.self) {
                 _ = try ISO.`9945`.Kernel.Lock.Token(
                     descriptor: try openLockTestFile(pathString),

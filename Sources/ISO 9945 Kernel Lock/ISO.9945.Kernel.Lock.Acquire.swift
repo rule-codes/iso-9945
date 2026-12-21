@@ -9,7 +9,7 @@
 
             case wait
 
-            case deadline(Clock.Continuous.Instant)
+            case deadline(Clock.Monotonic.Instant)
         }
     }
 #endif
