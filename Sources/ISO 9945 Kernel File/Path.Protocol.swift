@@ -87,35 +87,21 @@
         @inlinable
         public borrowing func hasPrefix<Other: Path.`Protocol` & ~Copyable>(_ other: borrowing Other) -> Bool {
             guard isAbsolute == other.isAbsolute else { return false }
-            var mine = components.makeIterator()
-            var theirs = other.components.makeIterator()
-            while let component = theirs.next() {
-                guard let own = mine.next(), own == component else { return false }
-            }
-            return true
+            return _index(after: other) != nil
         }
 
         @inlinable
         public borrowing func relative<Other: Path.`Protocol` & ~Copyable>(to base: borrowing Other) -> Self? {
-            guard isAbsolute == base.isAbsolute else { return nil }
-            let own = components
-            var index = own.startIndex
-            var theirs = base.components.makeIterator()
-            while let component = theirs.next() {
-                guard index != own.endIndex, own[index] == component else { return nil }
-                index = own.index(after: index)
-            }
-            guard index != own.endIndex else {
+            guard isAbsolute == base.isAbsolute, let start = _index(after: base) else { return nil }
+            guard start < view.count else {
                 let dot: [Path.Char] = [0x2E]
                 return Self(dot.span)
             }
-            let path = own.path
-            let start = index
-            let count = path._lastNonSeparator(before: path.count) - start
+            let count = _lastNonSeparator(before: view.count) - start
             return unsafe Self(
                 count: Cardinal(UInt(count)),
-                initializingWith: { base in
-                    unsafe base.initialize(from: path.view.pointer + start, count: count)
+                initializingWith: { destination in
+                    unsafe destination.initialize(from: view.pointer + start, count: count)
                 }
             )
         }
@@ -136,6 +122,26 @@
     }
 
     extension Path.`Protocol` where Self: ~Copyable {
+
+        @inlinable
+        package borrowing func _index<Other: Path.`Protocol` & ~Copyable>(after prefix: borrowing Other) -> Int? {
+            var mine = _firstNonSeparator(from: 0)
+            var theirs = prefix._firstNonSeparator(from: 0)
+            while theirs < prefix.view.count {
+                guard mine < view.count else { return nil }
+                let end = _firstSeparator(from: mine) ?? view.count
+                let theirEnd = prefix._firstSeparator(from: theirs) ?? prefix.view.count
+                guard end - mine == theirEnd - theirs else { return nil }
+                for offset in 0..<(end - mine) {
+                    guard unsafe view.pointer[mine + offset] == prefix.view.pointer[theirs + offset] else {
+                        return nil
+                    }
+                }
+                mine = _firstNonSeparator(from: end)
+                theirs = prefix._firstNonSeparator(from: theirEnd)
+            }
+            return mine
+        }
 
         @inlinable
         package borrowing func _isSeparator(at index: Int) -> Bool {

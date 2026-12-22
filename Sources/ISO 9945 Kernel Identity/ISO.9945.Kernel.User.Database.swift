@@ -52,20 +52,20 @@ extension ISO.`9945`.Kernel.User.Database {
         while true {
             var pwd = unsafe passwd()
             var resultPtr: UnsafeMutablePointer<passwd>?
-            var buffer = [CChar](repeating: 0, count: bufferSize)
 
-            let rc = buffer.withUnsafeMutableBufferPointer { bufferPtr in
-                withUnsafeMutablePointer(to: &pwd) { pwdPtr in
+            let (rc, found) = Swift::withUnsafeTemporaryAllocation(of: CChar.self, capacity: bufferSize) {
+                buffer -> (Int32, Entry?) in
+                unsafe buffer.initialize(repeating: 0)
+                let rc = withUnsafeMutablePointer(to: &pwd) { pwdPtr in
                     withUnsafeMutablePointer(to: &resultPtr) { resultPtrPtr in
-                        unsafe lookup(bufferPtr, pwdPtr, resultPtrPtr)
+                        unsafe lookup(buffer, pwdPtr, resultPtrPtr)
                     }
                 }
+                guard rc == 0, let resultPtr = unsafe resultPtr else { return (rc, nil) }
+                return (rc, unsafe entry(from: resultPtr))
             }
 
-            if rc == 0 {
-                guard let resultPtr = unsafe resultPtr else { return nil }
-                return unsafe entry(from: resultPtr)
-            }
+            if rc == 0 { return found }
 
             if rc == ERANGE, bufferSize < maximumBufferSize {
                 bufferSize *= 2

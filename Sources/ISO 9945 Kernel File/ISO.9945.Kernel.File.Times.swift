@@ -36,17 +36,22 @@
             }
 
             let cPath = unsafe UnsafePointer<CChar>(path)
-            var times = [timespec](repeating: timespec(), count: 2)
-
-            times[0].tv_sec = accessSeconds
-            times[0].tv_nsec = Int(accessTime.nanoseconds)
-
-            times[1].tv_sec = modificationSeconds
-            times[1].tv_nsec = Int(modificationTime.nanoseconds)
-
             let flags: Int32 = followSymlinks ? 0 : AT_SYMLINK_NOFOLLOW
 
-            let result = unsafe ISO_9945_C_Library::utimensat(AT_FDCWD, cPath, &times, flags)
+            let result = Swift::withUnsafeTemporaryAllocation(of: timespec.self, capacity: 2) { buffer -> Int32 in
+                guard let times = buffer.baseAddress else {
+                    preconditionFailure("A non-empty buffer has a base address")
+                }
+                var access = timespec()
+                access.tv_sec = accessSeconds
+                access.tv_nsec = Int(accessTime.nanoseconds)
+                var modification = timespec()
+                modification.tv_sec = modificationSeconds
+                modification.tv_nsec = Int(modificationTime.nanoseconds)
+                unsafe times.initialize(to: access)
+                unsafe (times + 1).initialize(to: modification)
+                return unsafe ISO_9945_C_Library::utimensat(AT_FDCWD, cPath, times, flags)
+            }
 
             guard result == 0 else {
                 throw Error.current()
@@ -68,15 +73,20 @@
                 throw Error.unrepresentable
             }
 
-            var times = [timespec](repeating: timespec(), count: 2)
-
-            times[0].tv_sec = accessSeconds
-            times[0].tv_nsec = Int(accessTime.nanoseconds)
-
-            times[1].tv_sec = modificationSeconds
-            times[1].tv_nsec = Int(modificationTime.nanoseconds)
-
-            let result = unsafe ISO_9945_C_Library::futimens(fd, &times)
+            let result = Swift::withUnsafeTemporaryAllocation(of: timespec.self, capacity: 2) { buffer -> Int32 in
+                guard let times = buffer.baseAddress else {
+                    preconditionFailure("A non-empty buffer has a base address")
+                }
+                var access = timespec()
+                access.tv_sec = accessSeconds
+                access.tv_nsec = Int(accessTime.nanoseconds)
+                var modification = timespec()
+                modification.tv_sec = modificationSeconds
+                modification.tv_nsec = Int(modificationTime.nanoseconds)
+                unsafe times.initialize(to: access)
+                unsafe (times + 1).initialize(to: modification)
+                return unsafe ISO_9945_C_Library::futimens(fd, times)
+            }
 
             guard result == 0 else {
                 throw Error.current()

@@ -34,7 +34,7 @@
             _ body: (Swift::Span<Path.Char>) -> R
         ) throws(ISO.`9945`.Kernel.Directory.Working.Error) -> R {
 
-            var capacity = 4096
+            var capacity = 1024
             let maxCapacity = 1 << 20
 
             while true {
@@ -85,7 +85,7 @@
             _ body: (borrowing String.Borrowed) -> R
         ) throws(ISO.`9945`.Kernel.Directory.Working.Error) -> R {
 
-            var capacity = 4096
+            var capacity = 1024
             let maxCapacity = 1 << 20
 
             while true {

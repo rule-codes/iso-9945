@@ -9,7 +9,7 @@ extension ISO.`9945`.Kernel.User.Database.Error: CustomStringConvertible {
     public var description: Swift::String {
         switch self {
         case .lookup(let code):
-            return "user database lookup failed: \(code)"
+            return "user database lookup failed: " + Swift::String(describing: code)
         }
     }
 }

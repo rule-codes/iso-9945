@@ -11,7 +11,7 @@ extension ISO.`9945`.Kernel.User.Login.Error: CustomStringConvertible {
     public var description: Swift::String {
         switch self {
         case .lookup(let code):
-            return "login name lookup failed: \(code)"
+            return "login name lookup failed: " + Swift::String(describing: code)
         }
     }
 }

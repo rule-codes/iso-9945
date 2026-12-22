@@ -109,7 +109,17 @@
 
         public var description: Swift::String { string }
 
-        public var debugDescription: Swift::String { "ISO.`9945`.Filename(\"\(string)\")" }
+        public var debugDescription: Swift::String {
+            let prefix = "ISO.`9945`.Filename(\""
+            let suffix = "\")"
+            let name = string
+            var result = Swift::String()
+            result.reserveCapacity(prefix.utf8.count + name.utf8.count + suffix.utf8.count)
+            result += prefix
+            result += name
+            result += suffix
+            return result
+        }
     }
 
     extension ISO.`9945`.Filename: Binary.Serializable {
@@ -119,7 +129,9 @@
             _ filename: borrowing Self,
             into buffer: inout Buffer
         ) where Buffer.Element == Byte {
-            buffer.append(contentsOf: filename.string.utf8.map(Byte.init(bitPattern:)))
+            let view = filename.view
+            let units = unsafe UnsafeBufferPointer(start: view.pointer, count: filename.count)
+            unsafe buffer.append(contentsOf: units.lazy.map(Byte.init(bitPattern:)))
         }
     }
 #endif
