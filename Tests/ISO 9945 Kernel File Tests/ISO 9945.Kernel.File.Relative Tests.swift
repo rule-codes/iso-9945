@@ -175,5 +175,23 @@
                 try File.Times.set(access: .init(secondsSinceUnixEpoch: 0), modification: .init(secondsSinceUnixEpoch: 0), fd: -1)
             }
         }
+
+        @Test
+        func `option values and the read end of a pipe`() throws {
+            #expect(File.Advice(rawValue: 1).rawValue == 1)
+            #expect(File.At.Options(rawValue: 0).isEmpty)
+            let pipe = try Kernel.Pipe.pipe()
+            _ = try Kernel.Pipe.Close.read(pipe)
+            let other = try Kernel.Pipe.pipe()
+            var byte: UInt8 = 0
+            withUnsafeMutableBytes(of: &byte) { buffer in
+                #expect(throws: Kernel.IO.Read.Error.self) {
+                    try unsafe Kernel.IO.Read.read(other.write, into: buffer)
+                }
+                #expect(throws: Kernel.IO.Write.Error.self) {
+                    try unsafe Kernel.IO.Write.write(other.read, from: UnsafeRawBufferPointer(buffer))
+                }
+            }
+        }
     }
 #endif

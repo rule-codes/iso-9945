@@ -154,4 +154,21 @@ struct `ISO 9945.Kernel.Error.Value Tests` {
         }
         #expect(first == 0x61)
     }
+
+    @Test
+    func `descriptors compare and hash by their number`() {
+        let first = Kernel.Descriptor(_rawValue: -1)
+        let second = Kernel.Descriptor(_rawValue: -1)
+        let same = first == second
+        #expect(same)
+        var hasher = Hasher()
+        first.hash(into: &hasher)
+    }
+
+    @Test
+    func `access modes and deltas convert to numbers`() {
+        #expect(Kernel.File.Open.Access.readOnly.rawValue != Kernel.File.Open.Access.writeOnly.rawValue)
+        let delta = Kernel.File.Delta(Int64(9))
+        #expect(Int(Kernel.File.Size(delta)) == 9)
+    }
 }

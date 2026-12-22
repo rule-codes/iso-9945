@@ -21,5 +21,14 @@
         func `a permission code is told apart`() {
             #expect(Environment.Error(code: .EPERM) != Environment.Error(code: .EIO))
         }
+
+        @Test
+        func `each entry knows the length of its name and value`() {
+            var entries = Environment.entries()
+            while let entry = entries.next() {
+                #expect(entry.nameLength >= 0)
+                #expect(entry.valueLength >= 0)
+            }
+        }
     }
 #endif

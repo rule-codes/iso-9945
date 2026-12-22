@@ -49,11 +49,5 @@
         var cValue: iovec {
             unsafe iovec(iov_base: unsafe base, iov_len: Int(bitPattern: length))
         }
-
-        @unsafe
-        init(_ cValue: iovec) {
-            unsafe self.base = unsafe cValue.iov_base
-            unsafe self.length = unsafe Cardinal(UInt(cValue.iov_len))
-        }
     }
 #endif

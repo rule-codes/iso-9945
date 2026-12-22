@@ -15,5 +15,14 @@
             #expect(Process.Wait.Options.no.wait != Process.Wait.Options.no.hang)
             _ = try Process.Session.id(of: Process.ID.current)
         }
+
+        @Test
+        func `an open action can be listed for a later spawn`() throws {
+            var actions = try Process.Spawn.Actions()
+            let path: [UInt8] = Array("/dev/null".utf8) + [0]
+            try path.withUnsafeBufferPointer { buffer in
+                try unsafe actions.add(open: .stdin, path: buffer.baseAddress!, flags: 0, mode: 0)
+            }
+        }
     }
 #endif
