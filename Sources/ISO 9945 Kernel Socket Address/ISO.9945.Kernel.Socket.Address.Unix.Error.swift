@@ -8,7 +8,7 @@ extension ISO.`9945`.Kernel.Socket.Address.Unix {
     }
 
     internal static var pathOffset: Int {
-        MemoryLayout<sockaddr_un>.offset(of: \.sun_path) ?? 2
+        MemoryLayout<sockaddr_un>.size - MemoryLayout.size(ofValue: sockaddr_un().sun_path)
     }
 
     public static var pathCapacity: Int {

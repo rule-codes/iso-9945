@@ -658,6 +658,7 @@ let package = Package(
                 .target(name: "ISO 9945"),
                 .target(name: "ISO 9945 Kernel Socket"),
                 .target(name: "ISO 9945 Kernel Socket Address"),
+                .target(name: "ISO 9945 Kernel File"),
             ]
         ),
         .testTarget(

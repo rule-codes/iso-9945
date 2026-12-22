@@ -29,12 +29,8 @@ extension ISO.`9945`.Kernel.Socket.Address.Storage {
     public func withUnsafeBytes<R, E: Swift::Error>(
         _ body: (UnsafeRawPointer, UInt32) throws(E) -> R
     ) throws(E) -> R {
-        try Swift::withUnsafeBytes(of: cValue) {
-            (buffer: UnsafeRawBufferPointer) throws(E) -> R in
-            guard let base = buffer.baseAddress else {
-                preconditionFailure("A sockaddr_storage buffer is non-empty")
-            }
-            return try unsafe body(base, UInt32(buffer.count))
+        try Swift::withUnsafePointer(to: cValue) { (pointer: UnsafePointer<sockaddr_storage>) throws(E) -> R in
+            try unsafe body(UnsafeRawPointer(pointer), UInt32(MemoryLayout<sockaddr_storage>.size))
         }
     }
 
@@ -43,12 +39,9 @@ extension ISO.`9945`.Kernel.Socket.Address.Storage {
     public mutating func withUnsafeMutableBytes<R, E: Swift::Error>(
         _ body: (UnsafeMutableRawPointer, UInt32) throws(E) -> R
     ) throws(E) -> R {
-        try Swift::withUnsafeMutableBytes(of: &cValue) {
-            (buffer: UnsafeMutableRawBufferPointer) throws(E) -> R in
-            guard let base = buffer.baseAddress else {
-                preconditionFailure("A sockaddr_storage buffer is non-empty")
-            }
-            return try unsafe body(base, UInt32(buffer.count))
+        try Swift::withUnsafeMutablePointer(to: &cValue) {
+            (pointer: UnsafeMutablePointer<sockaddr_storage>) throws(E) -> R in
+            try unsafe body(UnsafeMutableRawPointer(pointer), UInt32(MemoryLayout<sockaddr_storage>.size))
         }
     }
 }
