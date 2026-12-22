@@ -328,11 +328,6 @@ let package = Package(
                 .target(name: "ISO 9945 Kernel Clock"),
                 .target(name: "ISO 9945 Kernel System"),
                 .product(name: "Clock", package: "clock", condition: .when(traits: ["Lock"])),
-                .product(
-                    name: "Memory Allocation",
-                    package: "memory",
-                    condition: .when(traits: ["Lock"])
-                ),
             ]
         ),
 
@@ -369,10 +364,6 @@ let package = Package(
                     condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux])
                 ),
                 .product(name: "Memory", package: "memory"),
-                .product(
-                    name: "Memory Allocation",
-                    package: "memory"
-                ),
             ]
         ),
 
@@ -455,7 +446,6 @@ let package = Package(
                 .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945"),
                 .product(name: "CPU", package: "cpu"),
-                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Memory", package: "memory"),
             ]
         ),
@@ -465,7 +455,6 @@ let package = Package(
             dependencies: [
                 .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945"),
-                .product(name: "Tagged", package: "tagged"),
             ]
         ),
 
@@ -486,8 +475,6 @@ let package = Package(
                     name: "ISO 9945 Shims",
                     condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux])
                 ),
-                .product(name: "Path", package: "path"),
-                .product(name: "ASCII", package: "ascii"),
                 .product(name: "String", package: "string"),
             ]
         ),
@@ -560,7 +547,6 @@ let package = Package(
             dependencies: [
                 .target(name: "ISO 9945 Glob"),
                 .target(name: "ISO 9945 Kernel Test Support"),
-                .product(name: "Error", package: "error"),
                 .product(name: "Path", package: "path"),
             ]
         ),
@@ -569,8 +555,6 @@ let package = Package(
             dependencies: [
                 .target(name: "ISO 9945 Kernel Clock"),
                 .target(name: "ISO 9945 Kernel Test Support"),
-                .product(name: "Error", package: "error"),
-                .product(name: "Path", package: "path"),
             ]
         ),
         .testTarget(
@@ -596,8 +580,6 @@ let package = Package(
             dependencies: [
                 .target(name: "ISO 9945 Kernel Identity"),
                 .target(name: "ISO 9945 Kernel Test Support"),
-                .product(name: "Error", package: "error"),
-                .product(name: "Path", package: "path"),
             ]
         ),
         .testTarget(
@@ -650,8 +632,6 @@ let package = Package(
             dependencies: [
                 .target(name: "ISO 9945 Kernel Socket Address"),
                 .target(name: "ISO 9945 Kernel Test Support"),
-                .product(name: "Error", package: "error"),
-                .product(name: "Path", package: "path"),
             ]
         ),
         .testTarget(
@@ -660,7 +640,6 @@ let package = Package(
                 .target(name: "ISO 9945 Kernel System"),
                 .target(name: "ISO 9945 Kernel Test Support"),
                 .product(name: "Error", package: "error"),
-                .product(name: "Path", package: "path"),
             ]
         ),
         .testTarget(
@@ -686,8 +665,6 @@ let package = Package(
             dependencies: [
                 .target(name: "ISO 9945 Kernel Time"),
                 .target(name: "ISO 9945 Kernel Test Support"),
-                .product(name: "Error", package: "error"),
-                .product(name: "Path", package: "path"),
             ]
         ),
         .testTarget(
@@ -695,8 +672,6 @@ let package = Package(
             dependencies: [
                 .target(name: "ISO 9945 Loader"),
                 .target(name: "ISO 9945 Kernel Test Support"),
-                .product(name: "Error", package: "error"),
-                .product(name: "Path", package: "path"),
                 .product(name: "Loader", package: "loader"),
                 .product(name: "String", package: "string"),
             ]
