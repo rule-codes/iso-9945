@@ -1,34 +1,449 @@
 # iso-9945
 
-Use this package when you need to make POSIX system calls from Swift on macOS or Linux with typed errors and owned descriptors: files, directories, locks, pipes, sockets, memory maps, signals, processes, threads, clocks and the environment. Start from `` ISO.`9945`.Kernel.Descriptor `` and the namespaces under `` ISO.`9945`.Kernel ``; the `ISO 9945 Kernel` product brings them all in. For shell-style pattern matching use `` ISO.`9945`.Glob ``, and for POSIX utility argument syntax use `` ISO.`9945`.Utility.Invocation ``.
+Use this package when you need to make POSIX system calls from Swift on macOS or Linux with typed errors and owned descriptors: files, directories, locks, pipes, sockets, memory maps, signals, processes, threads, clocks and the environment.
 
-## Laws
+Class: standard.
 
-- Each call makes one attempt and reports what the kernel said. A call a signal interrupts (EINTR) is not retried. `` ISO.`9945`.Kernel.File.Handle `` reads and writes report it as the `Interrupt` side of the thrown `Either`, and `` ISO.`9945`.Kernel.Thread.sleep(_:) `` returns the time left to sleep. The one exception is `Terminal.Stream.Write`, which retries until every byte is written.
-- `` ISO.`9945`.Kernel.Descriptor `` closes itself when it is destroyed and ignores any error from that close. `` ISO.`9945`.Kernel.Close.close(_:) `` consumes the descriptor, so it is never closed twice, even when the close reports an error.
-- A negative descriptor never reaches the kernel. Closing, reading or writing it fails as an invalid handle.
-- A file, pipe or terminal read or write through a buffer with no base address returns 0 without a system call. Socket sends and receives reach the kernel even with an empty buffer.
-- Opening a file classifies only path and descriptor failures, and `` ISO.`9945`.Kernel.IO.Read `` and `` ISO.`9945`.Kernel.IO.Write `` classify only descriptor and would-block failures. Anything else, such as permission denied, no space, EIO, a broken pipe or a reset connection, comes back as a platform error carrying the errno.
-- Opening a file with a mode that neither reads nor writes fails with EINVAL before the kernel is called.
-- `` ISO.`9945`.Kernel.Directory.Create.create(_:permissions:) `` uses `0o755` unless you pass other permissions.
-- Locks are POSIX record locks taken with `fcntl`. `` ISO.`9945`.Kernel.Lock.Token `` unlocks when it is destroyed and ignores an unlock failure. `` ISO.`9945`.Kernel.Lock.Token.release() `` can be called more than once.
-- A byte range that ends where it starts locks nothing and succeeds. A range that ends before it starts fails. `` ISO.`9945`.Kernel.Lock.Range.bytes(start:length:) `` stops at the largest offset instead of overflowing.
-- Waiting with a deadline polls with non-blocking attempts, sleeping 1 ms between them and doubling up to 100 ms. The deadline is measured on `Clock.Monotonic`. A lock obtained after the deadline has passed is released again and reported as timed out.
-- `Clock.Monotonic` reads CLOCK_MONOTONIC. POSIX leaves open whether it counts while the machine sleeps: on Darwin it does, on Linux it does not. The CPU clocks report zero if the clock can't be read.
-- `Time.Zone.Rule.local` reads `TZ` again for every instant, so a change takes effect at once. If the local time can't be computed, it gives UTC. Its offsets are east of UTC, so `TZ=XXX-2` gives +2 hours.
-- `` ISO.`9945`.Kernel.Thread.Condition.wait(mutex:timeout:) `` returns false only when the timeout passes. Any other wakeup, spurious ones included, returns true, so check your condition again. The timeout is measured as elapsed time on both platforms, so a wall clock change does not stretch or cut it.
-- `` ISO.`9945`.Kernel.Signal.Send.toGroup(_:pgid:) `` refuses process group 1 with EINVAL, since that would signal every process. `` ISO.`9945`.Kernel.Process.Wait.wait(_:options:) `` returns nil only when you asked not to hang and no child has changed state.
-- An `` ISO.`9945`.Kernel.Signal.Action.Handler.customInfo `` handler is always installed with SA_SIGINFO and an `` ISO.`9945`.Kernel.Signal.Action.Handler.custom `` handler never is, whatever flags you give `` ISO.`9945`.Kernel.Signal.Action.Configuration ``. `` ISO.`9945`.Kernel.Signal.Information.sender `` is nil unless the signal came from kill or sigqueue or is a SIGCHLD about a child. `` ISO.`9945`.Kernel.Signal.Information.fault `` is set only for SIGSEGV, SIGBUS, SIGILL and SIGFPE raised by a fault.
-- Spawning with `isolated: true` resets every signal to its default and clears the signal mask on every platform. Descriptor isolation needs `` ISO.`9945`.Kernel.Process.Spawn.Actions.isolate() `` as well: together the child gets standard input, output and error and the descriptors the actions set up, and nothing else. On Darwin, `isolated: true` alone also withholds standard input, output and error; on Linux, `isolate()` alone closes every descriptor from 3 up. With musl or glibc before 2.34, `isolate()` returns false.
-- `` ISO.`9945`.Kernel.Environment.set(_:to:overwrite:) `` and `` ISO.`9945`.Kernel.Environment.unset(_:) `` refuse an empty name or a name containing `=` before calling the C library. `` ISO.`9945`.Kernel.Environment.entries() `` skips entries that have no `=`.
-- `` ISO.`9945`.Kernel.User.Database `` and `` ISO.`9945`.Kernel.Group.Database `` lookups return nil when there is no such entry and throw only when the lookup itself fails. `` ISO.`9945`.Kernel.User.Login.name() `` returns nil when the process has no controlling terminal.
-- Reading a symbolic link's target starts with a 256-byte buffer and doubles it up to 64 KiB. A longer target fails as too long for the buffer. The working directory is read the same way, from 4 KiB up to 1 MiB.
-- A socket address's port is the one `` IETF.RFC.`768`.Port `` of TCP and UDP, and an IPv4 socket address holds an `` IETF.RFC.`791`.IPv4.Address ``; both are converted to network byte order for you. `` ISO.`9945`.Kernel.Socket.Address.IPv6.segments `` are in host order. A unix socket address's `` ISO.`9945`.Kernel.Socket.Address.Unix.Path `` is text that may be empty, as for an unnamed socket.
-- Every socket that `create`, `accept` and the socket `Pair` give is closed in a child process that executes another program. The flag is set by a second call, so a process that another thread starts between the two calls still gets the socket.
-- Only `` ISO.`9945`.Kernel.Socket.Connect.connect(_:address:) `` reports `interrupted`, and the connection attempt then goes on in the background. Every other `` ISO.`9945`.Kernel.Socket.Error `` is a platform error, an interrupted send or receive included.
-- `` ISO.`9945`.Kernel.Termios.Attributes.withRaw() `` turns off echo, canonical input, signal keys and output processing, sets 8-bit characters, and makes a read wait for at least one byte with no timeout.
-- Paths follow the POSIX grammar. Path text may not be empty or contain NUL or control characters. Components skip empty segments, so `a//b` has two. Appending joins with exactly one separator, and appending an absolute path gives that path. The parent of `/a` is `/`, and the root and a single relative component have none. A path relative to itself is `.`, and relative to a base that is not its prefix it is nil. A prefix must match whole components and be absolute or relative like the path.
-- `` ISO.`9945`.Filename `` is non-empty and has no `/` or NUL. Built from text, it also has no control character (below 0x20, or 0x7F); built from code units with `init(platformNative:)`, as a directory entry hands it back, it keeps them. Only a literal makes a filename without throwing; interpolated text goes through the throwing `init(_:)`.
-- `` ISO.`9945`.Utility.Name `` is 2 to 9 characters, each a lowercase ASCII letter or a digit. An option name is one ASCII letter or digit.
-- `` ISO.`9945`.Utility.Invocation.arguments `` puts `--` before the operands only when the first operand starts with `-` and is longer than one character. A lone `-` is an operand.
-- `` ISO.`9945`.Utility.Invocation.Coder `` expands a grouped run such as `-ab` into one option per character. An option that takes an argument ends the run and takes the rest of the word, or the next word if nothing is left. Options end at `--`, which is dropped, or at the first word that is not an option. Writing an invocation back puts every option argument in its own word.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/iso-9945", branch: "main")`
+- `.product(name: "ISO 9945", package: "iso-9945")`
+- `.product(name: "ISO 9945 Kernel File", package: "iso-9945")`
+- `.product(name: "ISO 9945 Kernel Directory", package: "iso-9945")`
+- `.product(name: "ISO 9945 Kernel Lock", package: "iso-9945")`
+- `.product(name: "ISO 9945 Kernel Socket Address", package: "iso-9945")`
+- `.product(name: "ISO 9945 Kernel Socket", package: "iso-9945")`
+- `.product(name: "ISO 9945 Kernel Memory", package: "iso-9945")`
+- `.product(name: "ISO 9945 Kernel Signal", package: "iso-9945")`
+- `.product(name: "ISO 9945 Kernel Process", package: "iso-9945")`
+- `.product(name: "ISO 9945 Kernel Thread", package: "iso-9945")`
+- `.product(name: "ISO 9945 Kernel Terminal", package: "iso-9945")`
+- `.product(name: "ISO 9945 Kernel Environment", package: "iso-9945")`
+- `.product(name: "ISO 9945 Kernel Clock", package: "iso-9945")`
+- `.product(name: "ISO 9945 Kernel Time", package: "iso-9945")`
+- `.product(name: "ISO 9945 Kernel System", package: "iso-9945")`
+- `.product(name: "ISO 9945 Kernel Identity", package: "iso-9945")`
+- `.product(name: "ISO 9945 Kernel Poll", package: "iso-9945")`
+- `.product(name: "ISO 9945 Glob", package: "iso-9945")`
+- `.product(name: "ISO 9945 Loader", package: "iso-9945")`
+- `.product(name: "ISO 9945 Utility", package: "iso-9945")`
+- `.product(name: "ISO 9945 Kernel Test Support", package: "iso-9945")`
+- `.product(name: "ISO 9945 Utility Coder", package: "iso-9945")`
+
+## Products
+
+- `ISO 9945` (library)
+- `ISO 9945 Kernel File` (library)
+- `ISO 9945 Kernel Directory` (library)
+- `ISO 9945 Kernel Lock` (library)
+- `ISO 9945 Kernel Socket Address` (library)
+- `ISO 9945 Kernel Socket` (library)
+- `ISO 9945 Kernel Memory` (library)
+- `ISO 9945 Kernel Signal` (library)
+- `ISO 9945 Kernel Process` (library)
+- `ISO 9945 Kernel Thread` (library)
+- `ISO 9945 Kernel Terminal` (library)
+- `ISO 9945 Kernel Environment` (library)
+- `ISO 9945 Kernel Clock` (library)
+- `ISO 9945 Kernel Time` (library)
+- `ISO 9945 Kernel System` (library)
+- `ISO 9945 Kernel Identity` (library)
+- `ISO 9945 Kernel Poll` (library)
+- `ISO 9945 Glob` (library)
+- `ISO 9945 Loader` (library)
+- `ISO 9945 Utility` (library)
+- `ISO 9945 Kernel Test Support` (library)
+- `ISO 9945 Utility Coder` (library)
+
+## Traits
+
+- `Coder`
+- `Loader`
+- `File`
+- `Socket`
+- `Directory`
+- `Environment`
+- `Lock`
+- `Clock`
+- `Terminal`
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### ISO_9945
+
+- `ISO.9945` (enum)
+- `ISO.9945.Kernel` (enum)
+- `ISO.9945.Kernel.Close` (enum)
+- `ISO.9945.Kernel.Close.Error` (enum)
+- `ISO.9945.Kernel.Descriptor` (struct)
+- `ISO.9945.Kernel.Descriptor.Duplicate` (enum)
+- `ISO.9945.Kernel.Descriptor.Duplicate.Error` (enum)
+- `ISO.9945.Kernel.Descriptor.Validity` (enum)
+- `ISO.9945.Kernel.Descriptor.Validity.Error` (enum)
+- `ISO.9945.Kernel.Descriptor.Validity.Error.Limit` (enum)
+- `ISO.9945.Kernel.Device` (struct)
+- `ISO.9945.Kernel.Directory` (enum)
+- `ISO.9945.Kernel.Directory.Create` (enum)
+- `ISO.9945.Kernel.Directory.Create.Error` (enum)
+- `ISO.9945.Kernel.Directory.Entry` (struct)
+- `ISO.9945.Kernel.Directory.Error` (enum)
+- `ISO.9945.Kernel.Directory.Remove` (enum)
+- `ISO.9945.Kernel.Directory.Remove.Error` (enum)
+- `ISO.9945.Kernel.Directory.Working` (enum)
+- `ISO.9945.Kernel.Directory.Working.Error` (enum)
+- `ISO.9945.Kernel.File` (enum)
+- `ISO.9945.Kernel.File.Attributes` (enum)
+- `ISO.9945.Kernel.File.Attributes.Error` (enum)
+- `ISO.9945.Kernel.File.Attributes.Error.IO` (enum)
+- `ISO.9945.Kernel.File.Attributes.Error.Path` (enum)
+- `ISO.9945.Kernel.File.Attributes.Error.Permission` (enum)
+- `ISO.9945.Kernel.File.Chown` (enum)
+- `ISO.9945.Kernel.File.Chown.Error` (enum)
+- `ISO.9945.Kernel.File.Chown.Error.IO` (enum)
+- `ISO.9945.Kernel.File.Chown.Error.Path` (enum)
+- `ISO.9945.Kernel.File.Chown.Error.Permission` (enum)
+- `ISO.9945.Kernel.File.Control` (enum)
+- `ISO.9945.Kernel.File.Control.Error` (enum)
+- `ISO.9945.Kernel.File.Delete` (enum)
+- `ISO.9945.Kernel.File.Delete.Error` (enum)
+- `ISO.9945.Kernel.File.Delta` (typealias)
+- `ISO.9945.Kernel.File.Flush` (enum)
+- `ISO.9945.Kernel.File.Flush.Error` (enum)
+- `ISO.9945.Kernel.File.Handle` (struct)
+- `ISO.9945.Kernel.File.Handle.Error` (enum)
+- `ISO.9945.Kernel.File.Handle.Operation` (enum)
+- `ISO.9945.Kernel.File.Move` (enum)
+- `ISO.9945.Kernel.File.Move.Error` (enum)
+- `ISO.9945.Kernel.File.Offset` (typealias)
+- `ISO.9945.Kernel.File.Open` (struct)
+- `ISO.9945.Kernel.File.Open.Access` (enum)
+- `ISO.9945.Kernel.File.Open.Blocking` (enum)
+- `ISO.9945.Kernel.File.Open.Cache` (enum)
+- `ISO.9945.Kernel.File.Open.Error` (enum)
+- `ISO.9945.Kernel.File.Open.Exec` (enum)
+- `ISO.9945.Kernel.File.Open.Exec.Close` (enum)
+- `ISO.9945.Kernel.File.Open.Options` (struct)
+- `ISO.9945.Kernel.File.Open.Underlying` (typealias)
+- `ISO.9945.Kernel.File.Permissions` (struct)
+- `ISO.9945.Kernel.File.Rename` (enum)
+- `ISO.9945.Kernel.File.Rename.Error` (enum)
+- `ISO.9945.Kernel.File.Seek` (enum)
+- `ISO.9945.Kernel.File.Seek.Error` (enum)
+- `ISO.9945.Kernel.File.Seek.Whence` (struct)
+- `ISO.9945.Kernel.File.Size` (typealias)
+- `ISO.9945.Kernel.File.Space` (enum)
+- `ISO.9945.Kernel.File.Stats` (struct)
+- `ISO.9945.Kernel.File.Stats.Error` (enum)
+- `ISO.9945.Kernel.File.Stats.Kind` (enum)
+- `ISO.9945.Kernel.File.Stats.Kind.Device` (enum)
+- `ISO.9945.Kernel.File.Stats.Kind.Link` (enum)
+- `ISO.9945.Kernel.File.Stats.Underlying` (typealias)
+- `ISO.9945.Kernel.File.System` (enum)
+- `ISO.9945.Kernel.File.System.Block` (enum)
+- `ISO.9945.Kernel.File.System.Block.Count` (typealias)
+- `ISO.9945.Kernel.File.System.Block.Size` (typealias)
+- `ISO.9945.Kernel.File.System.File` (enum)
+- `ISO.9945.Kernel.File.System.File.Count` (typealias)
+- `ISO.9945.Kernel.File.System.ID` (typealias)
+- `ISO.9945.Kernel.File.System.Kind` (struct)
+- `ISO.9945.Kernel.File.System.Name` (enum)
+- `ISO.9945.Kernel.File.System.Name.Length` (typealias)
+- `ISO.9945.Kernel.File.System.Stats` (struct)
+- `ISO.9945.Kernel.File.System.Stats.Error` (enum)
+- `ISO.9945.Kernel.File.Times` (enum)
+- `ISO.9945.Kernel.File.Times.Error` (enum)
+- `ISO.9945.Kernel.File.Times.Error.IO` (enum)
+- `ISO.9945.Kernel.File.Times.Error.Path` (enum)
+- `ISO.9945.Kernel.File.Times.Error.Permission` (enum)
+- `ISO.9945.Kernel.Group` (enum)
+- `ISO.9945.Kernel.Group.ID` (typealias)
+- `ISO.9945.Kernel.IO` (enum)
+- `ISO.9945.Kernel.IO.Blocking` (enum)
+- `ISO.9945.Kernel.IO.Blocking.Error` (enum)
+- `ISO.9945.Kernel.IO.Error` (enum)
+- `ISO.9945.Kernel.IO.Read` (enum)
+- `ISO.9945.Kernel.IO.Read.Error` (enum)
+- `ISO.9945.Kernel.IO.Write` (enum)
+- `ISO.9945.Kernel.IO.Write.Error` (enum)
+- `ISO.9945.Kernel.Inode` (struct)
+- `ISO.9945.Kernel.Interrupt` (enum)
+- `ISO.9945.Kernel.Link` (enum)
+- `ISO.9945.Kernel.Link.Count` (typealias)
+- `ISO.9945.Kernel.Link.Error` (enum)
+- `ISO.9945.Kernel.Link.Symbolic` (enum)
+- `ISO.9945.Kernel.Link.Symbolic.Error` (enum)
+- `ISO.9945.Kernel.Lock` (enum)
+- `ISO.9945.Kernel.Lock.Error` (enum)
+- `ISO.9945.Kernel.Permission` (enum)
+- `ISO.9945.Kernel.Permission.Error` (enum)
+- `ISO.9945.Kernel.Pipe` (enum)
+- `ISO.9945.Kernel.Pipe.Error` (enum)
+- `ISO.9945.Kernel.Process` (enum)
+- `ISO.9945.Kernel.Process.Group` (enum)
+- `ISO.9945.Kernel.Process.Group.ID` (typealias)
+- `ISO.9945.Kernel.Process.ID` (struct)
+- `ISO.9945.Kernel.Signal` (enum)
+- `ISO.9945.Kernel.Signal.Number` (struct)
+- `ISO.9945.Kernel.Socket` (enum)
+- `ISO.9945.Kernel.Socket.Backlog` (struct)
+- `ISO.9945.Kernel.Socket.Error` (enum)
+- `ISO.9945.Kernel.Socket.Message` (struct)
+- `ISO.9945.Kernel.Socket.Message.Options` (struct)
+- `ISO.9945.Kernel.Socket.Options` (struct)
+- `ISO.9945.Kernel.Socket.Shutdown` (enum)
+- `ISO.9945.Kernel.Socket.Shutdown.Error` (enum)
+- `ISO.9945.Kernel.Socket.Shutdown.How` (enum)
+- `ISO.9945.Kernel.Storage` (enum)
+- `ISO.9945.Kernel.Storage.Error` (enum)
+- `ISO.9945.Kernel.Syscall` (enum)
+- `ISO.9945.Kernel.Syscall.Rule` (struct)
+- `ISO.9945.Kernel.User` (enum)
+- `ISO.9945.Kernel.User.ID` (typealias)
+- `Interrupt` (typealias)
+- `Syscall` (typealias)
+
+### ISO_9945_Glob
+
+- `ISO.9945.Glob` (enum)
+- `ISO.9945.Glob.Expand` (enum)
+- `ISO.9945.Glob.Expand.Error` (enum)
+- `ISO.9945.Glob.Expand.Options` (struct)
+- `ISO.9945.Glob.Fnmatch` (enum)
+- `ISO.9945.Glob.Fnmatch.Error` (enum)
+- `ISO.9945.Glob.Fnmatch.Options` (struct)
+
+### ISO_9945_Kernel_Directory
+
+- `ISO.9945.Kernel.Directory.Stream` (class)
+
+### ISO_9945_Kernel_Environment
+
+- `ISO.9945.Kernel.Environment` (enum)
+- `ISO.9945.Kernel.Environment.Entries` (struct)
+- `ISO.9945.Kernel.Environment.Entry` (struct)
+- `ISO.9945.Kernel.Environment.Error` (enum)
+- `ISO.9945.Kernel.Environment.Error.Invalid` (enum)
+- `ISO.9945.Kernel.Environment.Existing` (enum)
+
+### ISO_9945_Kernel_File
+
+- `ISO.9945.Components` (struct)
+- `ISO.9945.Filename` (struct)
+- `ISO.9945.Filename.Error` (enum)
+- `ISO.9945.Kernel.Device.Major` (struct)
+- `ISO.9945.Kernel.Device.Minor` (struct)
+- `ISO.9945.Kernel.File.Advice` (struct)
+- `ISO.9945.Kernel.File.At` (struct)
+- `ISO.9945.Kernel.File.At.Options` (struct)
+- `ISO.9945.Kernel.File.Open.Mode` (struct)
+- `ISO.9945.Kernel.File.Truncate` (enum)
+- `ISO.9945.Kernel.IO.Vector` (enum)
+- `ISO.9945.Kernel.IO.Vector.Segment` (struct)
+- `ISO.9945.Kernel.Link.Symbolic.Following` (enum)
+- `ISO.9945.Kernel.Pipe.Close` (enum)
+- `ISO.9945.Kernel.Pipe.Descriptors` (typealias)
+- `Path.Component` (typealias)
+
+### ISO_9945_Kernel_Identity
+
+- `ISO.9945.Kernel.Group.Database` (enum)
+- `ISO.9945.Kernel.Group.Database.Entry` (struct)
+- `ISO.9945.Kernel.Group.Database.Error` (enum)
+- `ISO.9945.Kernel.Group.Effective` (enum)
+- `ISO.9945.Kernel.Group.Real` (enum)
+- `ISO.9945.Kernel.Group.Supplementary` (enum)
+- `ISO.9945.Kernel.User.Database` (enum)
+- `ISO.9945.Kernel.User.Database.Entry` (struct)
+- `ISO.9945.Kernel.User.Database.Error` (enum)
+- `ISO.9945.Kernel.User.Effective` (enum)
+- `ISO.9945.Kernel.User.Login` (enum)
+- `ISO.9945.Kernel.User.Login.Error` (enum)
+- `ISO.9945.Kernel.User.Real` (enum)
+
+### ISO_9945_Kernel_Lock
+
+- `ISO.9945.Kernel.Lock.Acquire` (enum)
+- `ISO.9945.Kernel.Lock.Immediate` (enum)
+- `ISO.9945.Kernel.Lock.Kind` (enum)
+- `ISO.9945.Kernel.Lock.Range` (enum)
+- `ISO.9945.Kernel.Lock.Scope` (enum)
+- `ISO.9945.Kernel.Lock.Scope.Error` (enum)
+- `ISO.9945.Kernel.Lock.Token` (struct)
+
+### ISO_9945_Kernel_Poll
+
+- `ISO.9945.Kernel.Poll` (enum)
+- `ISO.9945.Kernel.Poll.Entry` (struct)
+- `ISO.9945.Kernel.Poll.Events` (struct)
+
+### ISO_9945_Kernel_Process
+
+- `ISO.9945.Kernel.Process.Error` (enum)
+- `ISO.9945.Kernel.Process.Error.Semantic` (enum)
+- `ISO.9945.Kernel.Process.Execute` (enum)
+- `ISO.9945.Kernel.Process.Exit` (enum)
+- `ISO.9945.Kernel.Process.Fork` (enum)
+- `ISO.9945.Kernel.Process.Fork.Result` (enum)
+- `ISO.9945.Kernel.Process.Group.Process` (enum)
+- `ISO.9945.Kernel.Process.Group.Target` (enum)
+- `ISO.9945.Kernel.Process.Kill` (enum)
+- `ISO.9945.Kernel.Process.Session` (enum)
+- `ISO.9945.Kernel.Process.Session.ID` (typealias)
+- `ISO.9945.Kernel.Process.Spawn` (enum)
+- `ISO.9945.Kernel.Process.Spawn.Actions` (struct)
+- `ISO.9945.Kernel.Process.Spawn.Actions.Target` (struct)
+- `ISO.9945.Kernel.Process.Spawn.Isolation` (enum)
+- `ISO.9945.Kernel.Process.Status` (struct)
+- `ISO.9945.Kernel.Process.Status.Classification` (enum)
+- `ISO.9945.Kernel.Process.Status.Core` (struct)
+- `ISO.9945.Kernel.Process.Status.Exit` (struct)
+- `ISO.9945.Kernel.Process.Status.Stop` (struct)
+- `ISO.9945.Kernel.Process.Status.Terminating` (struct)
+- `ISO.9945.Kernel.Process.Wait` (enum)
+- `ISO.9945.Kernel.Process.Wait.Kind` (struct)
+- `ISO.9945.Kernel.Process.Wait.Options` (struct)
+- `ISO.9945.Kernel.Process.Wait.Options.No` (struct)
+- `ISO.9945.Kernel.Process.Wait.Result` (struct)
+- `ISO.9945.Kernel.Process.Wait.Selector` (enum)
+
+### ISO_9945_Kernel_Signal
+
+- `ISO.9945.Kernel.Signal.Action` (enum)
+- `ISO.9945.Kernel.Signal.Action.Configuration` (struct)
+- `ISO.9945.Kernel.Signal.Action.Handler` (enum)
+- `ISO.9945.Kernel.Signal.Action.Options` (struct)
+- `ISO.9945.Kernel.Signal.Error` (enum)
+- `ISO.9945.Kernel.Signal.Error.Semantic` (enum)
+- `ISO.9945.Kernel.Signal.Information` (struct)
+- `ISO.9945.Kernel.Signal.Information.Code` (struct)
+- `ISO.9945.Kernel.Signal.Mask` (enum)
+- `ISO.9945.Kernel.Signal.Mask.How` (struct)
+- `ISO.9945.Kernel.Signal.Send` (enum)
+- `ISO.9945.Kernel.Signal.Set` (struct)
+
+### ISO_9945_Kernel_Socket
+
+- `ISO.9945.Kernel.Socket.Accept` (enum)
+- `ISO.9945.Kernel.Socket.Accept.Result` (struct)
+- `ISO.9945.Kernel.Socket.Bind` (enum)
+- `ISO.9945.Kernel.Socket.Connect` (enum)
+- `ISO.9945.Kernel.Socket.Create` (enum)
+- `ISO.9945.Kernel.Socket.Listen` (enum)
+- `ISO.9945.Kernel.Socket.Message.Header` (struct)
+- `ISO.9945.Kernel.Socket.Message.Header.Control` (struct)
+- `ISO.9945.Kernel.Socket.Message.Header.Name` (struct)
+- `ISO.9945.Kernel.Socket.Message.Header.Vectors` (struct)
+- `ISO.9945.Kernel.Socket.Name` (enum)
+- `ISO.9945.Kernel.Socket.Option` (enum)
+- `ISO.9945.Kernel.Socket.Option.Level` (struct)
+- `ISO.9945.Kernel.Socket.Option.Name` (struct)
+- `ISO.9945.Kernel.Socket.Option.Setting` (enum)
+- `ISO.9945.Kernel.Socket.Pair` (enum)
+- `ISO.9945.Kernel.Socket.Pair.Descriptors` (typealias)
+- `ISO.9945.Kernel.Socket.Receive` (enum)
+- `ISO.9945.Kernel.Socket.Receive.Datagram` (struct)
+- `ISO.9945.Kernel.Socket.Send` (enum)
+
+### ISO_9945_Kernel_Socket_Address
+
+- `ISO.9945.Kernel.Socket.Address` (enum)
+- `ISO.9945.Kernel.Socket.Address.Family` (struct)
+- `ISO.9945.Kernel.Socket.Address.IPv4` (struct)
+- `ISO.9945.Kernel.Socket.Address.IPv6` (struct)
+- `ISO.9945.Kernel.Socket.Address.Info` (struct)
+- `ISO.9945.Kernel.Socket.Address.Info.Error` (enum)
+- `ISO.9945.Kernel.Socket.Address.Info.Hints` (struct)
+- `ISO.9945.Kernel.Socket.Address.Info.List` (struct)
+- `ISO.9945.Kernel.Socket.Address.Info.Options` (struct)
+- `ISO.9945.Kernel.Socket.Address.Length` (typealias)
+- `ISO.9945.Kernel.Socket.Address.Storage` (struct)
+- `ISO.9945.Kernel.Socket.Address.Unix` (struct)
+- `ISO.9945.Kernel.Socket.Address.Unix.Error` (enum)
+- `ISO.9945.Kernel.Socket.Address.Unix.Path` (struct)
+- `ISO.9945.Kernel.Socket.Kind` (struct)
+
+### ISO_9945_Kernel_System
+
+- `ISO.9945.Kernel.Name` (struct)
+- `ISO.9945.Kernel.Random` (enum)
+- `ISO.9945.Kernel.Resource` (struct)
+- `ISO.9945.Kernel.Resource.Limit` (struct)
+- `ISO.9945.Kernel.Resource.Limit.Error` (enum)
+
+### ISO_9945_Kernel_Terminal
+
+- `ISO.9945.Kernel.TTY` (enum)
+- `ISO.9945.Kernel.TTY.Size` (struct)
+- `ISO.9945.Kernel.Termios` (enum)
+- `ISO.9945.Kernel.Termios.Attributes` (struct)
+- `ISO.9945.Kernel.Termios.Attributes.Action` (struct)
+- `ISO.9945.Kernel.Termios.Attributes.Storage` (struct)
+
+### ISO_9945_Kernel_Test_Support
+
+- `Gate` (class)
+- `KernelIOTest` (enum)
+- `KernelIOTest.Temporary` (enum)
+- `KernelThreadTest` (enum)
+- `KernelThreadTest.Harness` (class)
+- `KernelThreadTest.Timeout` (struct)
+- `LockedBox` (class)
+- `POSIXTestHelper` (enum)
+- `Signal` (class)
+- `TestExecutable` (enum)
+- `TestExecutable.Failure` (enum)
+- `TestExecutable.NotFound` (struct)
+
+### ISO_9945_Kernel_Thread
+
+- `ISO.9945.Kernel.Thread` (enum)
+- `ISO.9945.Kernel.Thread.Attributes` (struct)
+- `ISO.9945.Kernel.Thread.Attributes.Stack` (struct)
+- `ISO.9945.Kernel.Thread.Condition` (class)
+- `ISO.9945.Kernel.Thread.Error` (enum)
+- `ISO.9945.Kernel.Thread.Handle` (struct)
+- `ISO.9945.Kernel.Thread.Key` (class)
+- `ISO.9945.Kernel.Thread.Mutex` (class)
+- `ISO.9945.Kernel.Thread.Mutex.Lock` (struct)
+- `ISO.9945.Kernel.Thread.Mutex.Lock.Error` (enum)
+- `ISO.9945.Kernel.Thread.Scheduling` (struct)
+- `ISO.9945.Kernel.Thread.Scheduling.Policy` (struct)
+
+### ISO_9945_Loader
+
+- `ISO.9945.Loader` (typealias)
+- `Loader.Library.Options` (struct)
+
+### ISO_9945_Utility
+
+- `ISO.9945.Utility` (enum)
+- `ISO.9945.Utility.Argument` (enum)
+- `ISO.9945.Utility.Invocation` (struct)
+- `ISO.9945.Utility.Name` (struct)
+- `ISO.9945.Utility.Name.Error` (enum)
+- `ISO.9945.Utility.Operand` (struct)
+- `ISO.9945.Utility.Option` (struct)
+- `ISO.9945.Utility.Option.Argument` (struct)
+- `ISO.9945.Utility.Option.Error` (enum)
+
+### ISO_9945_Utility_Coder
+
+- `ISO.9945.Utility.Coding` (typealias)
+- `ISO.9945.Utility.Invocation.Coder` (struct)
+- `ISO.9945.Utility.Invocation.Coder.Error` (enum)
+- `ISO.9945.Utility.Name.Coder` (struct)
+- `ISO.9945.Utility.Name.Coder.Error` (enum)
+- `ISO.9945.Utility.Operand.Coder` (struct)
+- `ISO.9945.Utility.Operand.Coder.Error` (enum)
+- `ISO.9945.Utility.Option.Coder` (struct)
+- `ISO.9945.Utility.Option.Coder.Error` (enum)
