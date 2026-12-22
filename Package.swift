@@ -256,9 +256,9 @@ let package = Package(
                 .target(name: "ISO 9945 Utility Coder"),
                 .target(name: "ISO 9945"),
                 .target(name: "ISO 9945 Utility"),
-                .product(name: "Coder", package: "coder"),
-                .product(name: "Parser", package: "parser"),
-                .product(name: "Serializer", package: "serializer"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["Coder"])),
+                .product(name: "Parser", package: "parser", condition: .when(traits: ["Coder"])),
+                .product(name: "Serializer", package: "serializer", condition: .when(traits: ["Coder"])),
             ]
         ),
 
@@ -711,7 +711,7 @@ let package = Package(
                 .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945 Loader"),
                 .target(name: "ISO 9945 Kernel Test Support"),
-                .product(name: "Loader", package: "loader"),
+                .product(name: "Loader", package: "loader", condition: .when(traits: ["Loader"])),
                 .product(name: "String", package: "string"),
             ]
         ),
