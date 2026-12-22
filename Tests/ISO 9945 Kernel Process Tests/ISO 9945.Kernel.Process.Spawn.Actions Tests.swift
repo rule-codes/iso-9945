@@ -149,6 +149,37 @@
                 #expect(result?.status.exit.code == 0)
             }
 
+            @Test(.timeLimit(.minutes(1)), arguments: [ISO.`9945`.Kernel.Process.Spawn.Isolation.inherited, .isolated])
+            func `a spawned child leads a group of its own when asked`(isolation: ISO.`9945`.Kernel.Process.Spawn.Isolation) throws {
+                for own in [false, true] {
+                    var actions = try ISO.`9945`.Kernel.Process.Spawn.Actions()
+                    if isolation == .isolated {
+                        guard try actions.isolate() else { return }
+                    }
+                    let argv: [Swift::String] = ["/bin/sleep", "30"]
+                    let envp: [Swift::String] = []
+                    let pid: ISO.`9945`.Kernel.Process.ID = try unsafe Path.scope.array(argv, envp) {
+                        (
+                            argvPtr: UnsafePointer<UnsafePointer<Path.Char>?>,
+                            envpPtr: UnsafePointer<UnsafePointer<Path.Char>?>
+                        ) throws(ISO.`9945`.Kernel.Process.Error) -> ISO.`9945`.Kernel.Process.ID in
+                        try unsafe ISO.`9945`.Kernel.Process.Spawn.spawn(
+                            path: argvPtr[0]!,
+                            argv: argvPtr,
+                            envp: envpPtr,
+                            actions: actions,
+                            isolation: isolation,
+                            group: own ? .same : nil
+                        )
+                    }
+                    #expect(try !ISO.`9945`.Kernel.Process.Wait.exit(of: pid, options: .no.hang))
+                    let group = try ISO.`9945`.Kernel.Process.Group.id(of: pid)
+                    #expect((group.underlying == Int32(pid)) == own)
+                    try ISO.`9945`.Kernel.Process.Kill.kill(pid, .kill)
+                    _ = try ISO.`9945`.Kernel.Process.Wait.wait(.process(pid))
+                }
+            }
+
             private func shellExitCode(
                 _ script: Swift::String,
                 actions: borrowing ISO.`9945`.Kernel.Process.Spawn.Actions,

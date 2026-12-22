@@ -3,6 +3,8 @@
 
 #if defined(__APPLE__) || defined(__linux__)
 
+#include <signal.h>
+#include <string.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -29,6 +31,14 @@ static inline pid_t swift_fork(void) {
 #endif
 }
 #endif
+
+static inline int swift_waitid_exited(pid_t pid, int options, int * _Nonnull exited) {
+    siginfo_t information;
+    memset(&information, 0, sizeof(information));
+    int rc = waitid(P_PID, (id_t)pid, &information, WEXITED | WNOWAIT | options);
+    *exited = rc == 0 && information.si_pid != 0;
+    return rc;
+}
 
 static inline int swift_WIFEXITED(int status) {
     return WIFEXITED(status);
@@ -251,10 +261,13 @@ static inline int swift_posix_spawn_file_actions_isolate(void * _Nonnull handle)
 #endif
 }
 
-static inline int swift_posix_spawn_isolated(
+static inline int swift_posix_spawn_attributed(
     pid_t * _Nonnull pid,
     const char * _Nonnull path,
     const void * _Nullable file_actions,
+    int isolated,
+    int grouped,
+    pid_t group,
     const char * _Nullable const * _Nonnull argv,
     const char * _Nullable const * _Nonnull envp
 ) {
@@ -262,6 +275,9 @@ static inline int swift_posix_spawn_isolated(
     (void)pid;
     (void)path;
     (void)file_actions;
+    (void)isolated;
+    (void)grouped;
+    (void)group;
     (void)argv;
     (void)envp;
     return ENOSYS;
@@ -271,22 +287,29 @@ static inline int swift_posix_spawn_isolated(
     if (rc != 0) {
         return rc;
     }
-    sigset_t defaults;
-    sigfillset(&defaults);
-    sigdelset(&defaults, SIGKILL);
-    sigdelset(&defaults, SIGSTOP);
-    sigset_t mask;
-    sigemptyset(&mask);
-    rc = posix_spawnattr_setsigdefault(&attributes, &defaults);
-    if (rc == 0) {
-        rc = posix_spawnattr_setsigmask(&attributes, &mask);
+    short flags = 0;
+    if (isolated) {
+        sigset_t defaults;
+        sigfillset(&defaults);
+        sigdelset(&defaults, SIGKILL);
+        sigdelset(&defaults, SIGSTOP);
+        sigset_t mask;
+        sigemptyset(&mask);
+        rc = posix_spawnattr_setsigdefault(&attributes, &defaults);
+        if (rc == 0) {
+            rc = posix_spawnattr_setsigmask(&attributes, &mask);
+        }
+        flags |= POSIX_SPAWN_SETSIGDEF | POSIX_SPAWN_SETSIGMASK;
+#if defined(__APPLE__)
+        flags |= POSIX_SPAWN_CLOEXEC_DEFAULT;
+#endif
+    }
+    if (rc == 0 && grouped) {
+        rc = posix_spawnattr_setpgroup(&attributes, group);
+        flags |= POSIX_SPAWN_SETPGROUP;
     }
     if (rc == 0) {
-#if defined(__APPLE__)
-        rc = posix_spawnattr_setflags(&attributes, POSIX_SPAWN_CLOEXEC_DEFAULT | POSIX_SPAWN_SETSIGDEF | POSIX_SPAWN_SETSIGMASK);
-#else
-        rc = posix_spawnattr_setflags(&attributes, POSIX_SPAWN_SETSIGDEF | POSIX_SPAWN_SETSIGMASK);
-#endif
+        rc = posix_spawnattr_setflags(&attributes, flags);
     }
     if (rc == 0) {
         rc = posix_spawn(

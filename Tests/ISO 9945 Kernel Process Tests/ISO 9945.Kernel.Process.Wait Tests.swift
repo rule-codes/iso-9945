@@ -180,6 +180,18 @@
         }
 
         @Test(.timeLimit(.minutes(1)))
+        func `exit(of:) sees the end of a child and leaves it to be collected`() throws {
+
+            let child = try POSIXTestHelper.spawn("exit", "21")
+
+            #expect(try ISO.`9945`.Kernel.Process.Wait.exit(of: child))
+            #expect(try ISO.`9945`.Kernel.Process.Wait.exit(of: child, options: .no.hang))
+
+            let result = try ISO.`9945`.Kernel.Process.Wait.wait(.process(child))
+            #expect(result?.status.exit.code == 21)
+        }
+
+        @Test(.timeLimit(.minutes(1)))
         func `status classification matches exited`() throws {
 
             let child = try POSIXTestHelper.spawn("exit", "55")

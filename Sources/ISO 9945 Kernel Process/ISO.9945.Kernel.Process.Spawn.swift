@@ -64,13 +64,30 @@ extension ISO.`9945`.Kernel.Process.Spawn {
         argv: UnsafePointer<UnsafePointer<CChar>?>,
         envp: UnsafePointer<UnsafePointer<CChar>?>,
         actions: borrowing Actions,
-        isolation: Isolation = .inherited
+        isolation: Isolation = .inherited,
+        group: ISO.`9945`.Kernel.Process.Group.Target? = nil
     ) throws(ISO.`9945`.Kernel.Process.Error) -> ISO.`9945`.Kernel.Process.ID {
         var pid: pid_t = 0
 
+        let leader: pid_t? =
+            switch group {
+            case .none: nil
+            case .same: 0
+            case .id(let id): id.underlying
+            }
+
         let rc =
-            isolation == .isolated
-            ? unsafe swift_posix_spawn_isolated(&pid, path, actions._handle, argv, envp)
+            isolation == .isolated || leader != nil
+            ? unsafe swift_posix_spawn_attributed(
+                &pid,
+                path,
+                actions._handle,
+                isolation == .isolated ? 1 : 0,
+                leader == nil ? 0 : 1,
+                leader ?? 0,
+                argv,
+                envp
+            )
             : unsafe swift_posix_spawn(&pid, path, actions._handle, nil, argv, envp)
 
         guard rc == 0 else {
@@ -88,7 +105,8 @@ extension ISO.`9945`.Kernel.Process.Spawn {
         argv: UnsafePointer<UnsafePointer<Path.Char>?>,
         envp: UnsafePointer<UnsafePointer<Path.Char>?>,
         actions: borrowing Actions,
-        isolation: Isolation = .inherited
+        isolation: Isolation = .inherited,
+        group: ISO.`9945`.Kernel.Process.Group.Target? = nil
     ) throws(ISO.`9945`.Kernel.Process.Error) -> ISO.`9945`.Kernel.Process.ID {
         let pathCChar = unsafe UnsafePointer<CChar>(path)
         let argvCChar = unsafe UnsafeRawPointer(argv).assumingMemoryBound(
@@ -103,7 +121,8 @@ extension ISO.`9945`.Kernel.Process.Spawn {
             argv: argvCChar,
             envp: envpCChar,
             actions: actions,
-            isolation: isolation
+            isolation: isolation,
+            group: group
         )
     }
 }
