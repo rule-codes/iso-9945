@@ -20,26 +20,6 @@
                 throw Error.currentCreate()
             }
         }
-
-        @usableFromInline
-        internal static func _readTarget(
-            at path: UnsafePointer<Path.Char>,
-            into buffer: UnsafeMutableBufferPointer<CChar>
-        ) throws(Error) -> Int {
-            let cPath = unsafe UnsafePointer<CChar>(path)
-
-            guard let base = buffer.baseAddress, buffer.count > 0 else {
-                throw .bufferTooSmall
-            }
-
-            let count = unsafe ISO_9945_C_Library::readlink(cPath, base, buffer.count)
-
-            guard count >= 0 else {
-                throw Error.currentRead()
-            }
-
-            return count
-        }
     }
 
     extension ISO.`9945`.Kernel.Link.Symbolic {
@@ -60,22 +40,6 @@
             guard result == 0 else {
                 throw Error.currentCreate()
             }
-        }
-    }
-
-    extension ISO.`9945`.Kernel.Link.Symbolic {
-
-        @usableFromInline
-        internal static func _create(
-            target: UnsafePointer<Path.Char>,
-            relativeTo descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
-            linkPath: UnsafePointer<Path.Char>
-        ) throws(Error) {
-            try unsafe create(
-                target: target,
-                relativeToFd: descriptor._rawValue,
-                linkPath: linkPath
-            )
         }
     }
 

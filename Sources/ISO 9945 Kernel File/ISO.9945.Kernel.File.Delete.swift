@@ -40,18 +40,6 @@
         }
     }
 
-    extension ISO.`9945`.Kernel.File.Delete {
-
-        @usableFromInline
-        internal static func _delete(
-            relativeTo descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
-            path: UnsafePointer<Path.Char>,
-            flags: Int32 = 0
-        ) throws(Error) {
-            try unsafe delete(fd: descriptor._rawValue, path: path, flags: flags)
-        }
-    }
-
     extension ISO.`9945`.Kernel.File.Delete.Error {
 
         internal static func current() -> Self {

@@ -14,6 +14,15 @@
         struct `ISO 9945 Utility Coder` {
 
             @Test
+            func `an option reads through its coder`() throws(any Swift::Error) {
+                var arguments: ArraySlice<String> = ["-v"]
+
+                _ = try ISO.`9945`.Utility.Option.coder.parse(&arguments)
+
+                #expect(arguments.isEmpty)
+            }
+
+            @Test
             func `a utility invocation reads its name then its operands`() throws(any Swift::Error) {
                 var arguments: ArraySlice<String> = ["greeting", "greet", "Ada"]
 

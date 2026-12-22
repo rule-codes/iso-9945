@@ -57,26 +57,6 @@
         }
     }
 
-    extension ISO.`9945`.Kernel.Link {
-
-        @usableFromInline
-        internal static func _create(
-            from existingDescriptor: borrowing ISO.`9945`.Kernel.Descriptor,
-            existingPath: UnsafePointer<Path.Char>,
-            at linkDescriptor: borrowing ISO.`9945`.Kernel.Descriptor,
-            linkPath: UnsafePointer<Path.Char>,
-            flags: Int32 = 0
-        ) throws(Error) {
-            try unsafe create(
-                fromFd: existingDescriptor._rawValue,
-                existingPath: existingPath,
-                atFd: linkDescriptor._rawValue,
-                linkPath: linkPath,
-                flags: flags
-            )
-        }
-    }
-
     extension ISO.`9945`.Kernel.Link.Error {
 
         internal static func current() -> Self {

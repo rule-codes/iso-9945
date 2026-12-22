@@ -38,11 +38,6 @@ extension ISO.`9945`.Kernel.Signal.Set {
         }
     }
 
-    public init(__unchecked: Void, _ signal: ISO.`9945`.Kernel.Signal.Number) {
-        self.init()
-        _ = unsafe sigaddset(&self.storage, Int32(signal))
-    }
-
     public mutating func insert(
         _ signal: ISO.`9945`.Kernel.Signal.Number
     ) throws(ISO.`9945`.Kernel.Signal.Error) {

@@ -60,3 +60,12 @@ extension `ISO.9945.Utility.Name Tests`.Test.`Edge Case` {
         }
     }
 }
+
+extension `ISO.9945.Utility.Name Tests`.Test.`Edge Case` {
+
+    @Test
+    func `the unchecked initializer keeps a name the checked one refuses`() {
+        #expect(ISO.`9945`.Utility.Name(unchecked: "a").rawValue == "a")
+        #expect(throws: ISO.`9945`.Utility.Name.Error.self) { try ISO.`9945`.Utility.Name("a") }
+    }
+}

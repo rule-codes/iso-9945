@@ -19,11 +19,3 @@ extension ISO.`9945`.Kernel.Signal.Action {
         )
     }
 }
-
-extension ISO.`9945`.Kernel.Signal.Action.Handler {
-
-    internal var requiresSigInfo: Bool {
-        if case .customInfo = unsafe self { return true }
-        return false
-    }
-}
