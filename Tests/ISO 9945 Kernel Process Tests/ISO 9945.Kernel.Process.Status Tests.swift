@@ -96,3 +96,41 @@ extension `ISO.9945.Kernel.Process.Status Tests`.Test.Unit {
         )
     }
 }
+
+extension `ISO.9945.Kernel.Process.Status Tests`.Test.Unit {
+    @Test
+    func `an exit status classifies with its exit code`() {
+        let status = ISO.`9945`.Kernel.Process.Status(rawValue: 3 << 8)
+        #expect(status.classification == .exited(code: 3))
+        #expect(!status.core.dumped)
+        #expect(status.terminating.signal == nil)
+        #expect(status.stop.signal == nil)
+    }
+
+    @Test
+    func `a signaled status names the signal and whether it dumped core`() throws {
+        let killed = ISO.`9945`.Kernel.Process.Status(rawValue: 9)
+        let dumped = ISO.`9945`.Kernel.Process.Status(rawValue: 11 | 0x80)
+        let first = try #require(killed.terminating.signal)
+        let second = try #require(dumped.terminating.signal)
+        #expect(first.rawValue == 9)
+        #expect(killed.classification == .signaled(signal: first, false))
+        #expect(dumped.classification == .signaled(signal: second, true))
+        #expect(killed.exit.code == nil)
+    }
+
+    @Test
+    func `a stopped status names the stop signal`() throws {
+        let status = ISO.`9945`.Kernel.Process.Status(rawValue: (19 << 8) | 0x7f)
+        let signal = try #require(status.stop.signal)
+        #expect(signal.rawValue == 19)
+        #expect(status.classification == .stopped(signal: signal))
+    }
+
+    #if os(Linux)
+        @Test
+        func `a continued status classifies as continued`() {
+            #expect(ISO.`9945`.Kernel.Process.Status(rawValue: 0xffff).classification == .continued)
+        }
+    #endif
+}

@@ -72,4 +72,34 @@
         }
     }
 
+    extension ISO.`9945`.Kernel.Signal.Error.Test {
+        @Suite struct `Signal Error Codes` {
+            @Test
+            func `only EINTR maps to an error without an operation`() {
+                #expect(ISO.`9945`.Kernel.Signal.Error(code: .posix(4)) == .interrupted)
+                #expect(ISO.`9945`.Kernel.Signal.Error(code: .posix(22)) == nil)
+            }
+
+            @Test
+            func `an operation error gives back its code`() {
+                #expect(ISO.`9945`.Kernel.Signal.Error.send(.posix(1)).code == .posix(1))
+                #expect(ISO.`9945`.Kernel.Signal.Error.set(.posix(22)).code == .posix(22))
+                #expect(ISO.`9945`.Kernel.Signal.Error.interrupted.code == nil)
+            }
+
+            @Test
+            func `the code decides the meaning`() {
+                #expect(ISO.`9945`.Kernel.Signal.Error.send(.posix(22)).semantic == .invalidSignal)
+                #expect(ISO.`9945`.Kernel.Signal.Error.send(.posix(1)).semantic == .noPermission)
+                #expect(ISO.`9945`.Kernel.Signal.Error.send(.posix(3)).semantic == .noSuchProcess)
+                #expect(ISO.`9945`.Kernel.Signal.Error.mask(.posix(4)).semantic == .interrupted)
+                #expect(ISO.`9945`.Kernel.Signal.Error.interrupted.semantic == .interrupted)
+                #expect(ISO.`9945`.Kernel.Signal.Error.action(.posix(5)).semantic == nil)
+                #expect(ISO.`9945`.Kernel.Signal.Error.action(.posix(4)).isInterrupted)
+                #expect(ISO.`9945`.Kernel.Signal.Error.interrupted.isInterrupted)
+                #expect(!ISO.`9945`.Kernel.Signal.Error.action(.posix(5)).isInterrupted)
+            }
+        }
+    }
+
 #endif

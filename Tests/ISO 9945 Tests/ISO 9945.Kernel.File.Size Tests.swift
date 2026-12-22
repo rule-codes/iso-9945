@@ -147,3 +147,25 @@ extension `ISO 9945.Kernel.File.Size Tests` {
         }
     }
 }
+
+extension `ISO 9945.Kernel.File.Size Tests` {
+    @Suite
+    struct `Alignment` {
+        @Test
+        func `a size rounds to the alignment in both directions`() throws {
+            let alignment = try Memory.Alignment(Cardinal(4096))
+            let size = ISO.`9945`.Kernel.File.Size(5000)
+            #expect(!size.isAligned(to: alignment))
+            #expect(size.alignedDown(to: alignment) == ISO.`9945`.Kernel.File.Size(4096))
+            #expect(size.alignedUp(to: alignment) == ISO.`9945`.Kernel.File.Size(8192))
+            #expect(ISO.`9945`.Kernel.File.Size(8192).isAligned(to: alignment))
+        }
+
+        @Test
+        func `a size from pages and from an unsigned count`() {
+            #expect(ISO.`9945`.Kernel.File.Size(pages: Cardinal(3), pageSize: 4096) == ISO.`9945`.Kernel.File.Size(12288))
+            #expect(ISO.`9945`.Kernel.File.Size(UInt64(7)) == ISO.`9945`.Kernel.File.Size(7))
+            #expect(ISO.`9945`.Kernel.File.Size.page(size: 4096) == ISO.`9945`.Kernel.File.Size(4096))
+        }
+    }
+}
