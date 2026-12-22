@@ -603,6 +603,7 @@ let package = Package(
                 .target(name: "ISO 9945 Kernel Test Support"),
                 .product(name: "Error", package: "error"),
                 .product(name: "Path", package: "path"),
+                .product(name: "Time", package: "time"),
             ]
         ),
         .testTarget(
