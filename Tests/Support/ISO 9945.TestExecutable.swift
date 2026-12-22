@@ -1,13 +1,8 @@
 import ISO_9945
+import ISO_9945_C_Library
 import ISO_9945_Kernel_File
 import ISO_9945_Kernel_Process
 import Path
-
-#if canImport(Darwin)
-    import Darwin
-#elseif canImport(Glibc)
-    import Glibc
-#endif
 
 public enum TestExecutable {
 

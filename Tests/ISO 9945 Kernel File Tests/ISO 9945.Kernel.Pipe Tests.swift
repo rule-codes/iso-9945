@@ -4,13 +4,7 @@
     import Tagged
     import Testing
 
-    #if canImport(Darwin)
-        import Darwin
-    #elseif canImport(Glibc)
-        import Glibc
-    #elseif canImport(Musl)
-        import Musl
-    #endif
+    import ISO_9945_C_Library
 
     @Suite
     struct `ISO.9945.Kernel.Pipe Tests` {

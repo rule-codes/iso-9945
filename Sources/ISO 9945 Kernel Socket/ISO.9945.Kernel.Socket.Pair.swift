@@ -3,11 +3,6 @@
     public import Pair
 
     internal import ISO_9945_C_Library
-    #if canImport(Glibc)
-        internal import Glibc
-    #elseif canImport(Android)
-        internal import Android
-    #endif
 
     extension ISO.`9945`.Kernel.Socket {
 

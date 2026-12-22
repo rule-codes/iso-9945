@@ -42,26 +42,12 @@
                 case (false, false): O_RDONLY
                 }
 
-            #if canImport(Darwin)
-                let flags = accessMode | Int32(options)
+            let flags = accessMode | Int32(options)
 
-                let fd = unsafe Darwin.open(cPath, flags, mode_t(UInt16(permissions)))
-                guard fd >= 0 else {
-                    throw ISO.`9945`.Kernel.File.Open.Error.current()
-                }
-            #elseif canImport(Musl)
-                let flags = accessMode | Int32(options)
-                let fd = unsafe Musl.open(cPath, flags, mode_t(UInt16(permissions)))
-                guard fd >= 0 else {
-                    throw ISO.`9945`.Kernel.File.Open.Error.current()
-                }
-            #elseif canImport(Glibc)
-                let flags = accessMode | Int32(options)
-                let fd = unsafe Glibc.open(cPath, flags, mode_t(UInt16(permissions)))
-                guard fd >= 0 else {
-                    throw ISO.`9945`.Kernel.File.Open.Error.current()
-                }
-            #endif
+            let fd = unsafe ISO_9945_C_Library.open(cPath, flags, mode_t(UInt16(permissions)))
+            guard fd >= 0 else {
+                throw ISO.`9945`.Kernel.File.Open.Error.current()
+            }
 
             return ISO.`9945`.Kernel.Descriptor(_rawValue: fd)
         }

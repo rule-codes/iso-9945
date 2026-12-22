@@ -1,15 +1,10 @@
 import Error
+import ISO_9945_C_Library
 import ISO_9945_Kernel_Test_Support
 import Path
 import Synchronization
 import Tagged
 import Testing
-
-#if canImport(Darwin)
-    import Darwin
-#elseif canImport(Glibc)
-    import Glibc
-#endif
 
 enum `ISO 9945.Kernel.Thread.Synchronization Tests` {}
 

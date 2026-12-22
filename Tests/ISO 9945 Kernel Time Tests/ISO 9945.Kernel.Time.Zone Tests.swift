@@ -1,14 +1,7 @@
+import ISO_9945_C_Library
 import ISO_9945_Kernel_Test_Support
 import Testing
 import Time
-
-#if canImport(Darwin)
-    import Darwin
-#elseif canImport(Glibc)
-    import Glibc
-#elseif canImport(Musl)
-    import Musl
-#endif
 
 enum `ISO 9945.Kernel.Time.Zone Tests` {}
 

@@ -1,4 +1,5 @@
 @_spi(Syscall) import ISO_9945
+import ISO_9945_C_Library
 @_spi(Syscall) import ISO_9945_Kernel_File
 import ISO_9945_Kernel_Test_Support
 import Tagged
@@ -112,14 +113,6 @@ extension `ISO.9945.Kernel.File.Open.Error Tests`.Test.`Edge Case` {
         #expect(exists != isDirectory)
     }
 }
-
-#if canImport(Darwin)
-    import Darwin
-#elseif canImport(Glibc)
-    import Glibc
-#elseif canImport(Musl)
-    import Musl
-#endif
 
 extension `ISO.9945.Kernel.File.Open.Error Tests`.Test.Unit {
     @Test

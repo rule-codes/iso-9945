@@ -1,10 +1,6 @@
 #if os(macOS) || os(Linux)
 
-    #if canImport(Darwin)
-        import Darwin
-    #elseif canImport(Glibc)
-        import Glibc
-    #endif
+    import ISO_9945_C_Library
 
     import Testing
 

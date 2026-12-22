@@ -113,18 +113,6 @@
         _ len: Int,
         _ flags: Int32
     ) -> Int {
-        #if canImport(Darwin)
-            unsafe Darwin.send(fd, buf, len, flags)
-        #elseif canImport(Glibc)
-            unsafe Glibc.send(fd, buf, len, flags)
-        #elseif canImport(Musl)
-            unsafe Musl.send(fd, buf, len, flags)
-        #elseif canImport(Android)
-            unsafe Android.send(fd, buf, len, flags)
-        #else
-            #error(
-                "ISO.9945.Kernel.Socket.Send: unsupported platform (no Darwin, Glibc, Musl, or Android)"
-            )
-        #endif
+        unsafe ISO_9945_C_Library.send(fd, buf, len, flags)
     }
 #endif

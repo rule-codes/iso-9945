@@ -9,7 +9,9 @@ import PackageDescription
     let testHelperTargets: [Target] = [
         .executableTarget(
             name: "iso-9945-test-helper",
-            dependencies: [],
+            dependencies: [
+                .target(name: "ISO 9945 C Library")
+            ],
             path: "Tests/Support/POSIX Helper"
         ),
         .executableTarget(
@@ -96,6 +98,11 @@ let package = Package(
         .library(
             name: "ISO 9945 Kernel System",
             targets: ["ISO 9945 Kernel System"]
+        ),
+
+        .library(
+            name: "ISO 9945 C Library",
+            targets: ["ISO 9945 C Library"]
         ),
 
         .library(
@@ -511,6 +518,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Test Support",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945"),
                 .target(name: "ISO 9945 Kernel File"),
                 .target(name: "ISO 9945 Kernel Directory"),
@@ -536,6 +544,7 @@ let package = Package(
         .testTarget(
             name: "ISO 9945 Tests",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945"),
                 .target(name: "ISO 9945 Kernel Test Support"),
                 .product(name: "Error", package: "error"),
@@ -569,6 +578,7 @@ let package = Package(
         .testTarget(
             name: "ISO 9945 Kernel File Tests",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945 Kernel File"),
                 .target(name: "ISO 9945 Kernel Test Support"),
                 .product(name: "Error", package: "error"),
@@ -578,6 +588,7 @@ let package = Package(
         .testTarget(
             name: "ISO 9945 Kernel Identity Tests",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945 Kernel Identity"),
                 .target(name: "ISO 9945 Kernel Test Support"),
             ]
@@ -603,6 +614,7 @@ let package = Package(
         .testTarget(
             name: "ISO 9945 Kernel Process Tests",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .product(name: "String", package: "string"),
                 .target(name: "ISO 9945 Kernel Process"),
                 .target(name: "ISO 9945 Kernel Test Support"),
@@ -622,6 +634,7 @@ let package = Package(
         .testTarget(
             name: "ISO 9945 Kernel Socket Tests",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945"),
                 .target(name: "ISO 9945 Kernel Socket"),
                 .target(name: "ISO 9945 Kernel Socket Address"),
@@ -645,6 +658,7 @@ let package = Package(
         .testTarget(
             name: "ISO 9945 Kernel Terminal Tests",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945 Kernel Terminal"),
                 .target(name: "ISO 9945 Kernel Test Support"),
                 .product(name: "Error", package: "error"),
@@ -654,6 +668,7 @@ let package = Package(
         .testTarget(
             name: "ISO 9945 Kernel Thread Tests",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945 Kernel Thread"),
                 .target(name: "ISO 9945 Kernel Test Support"),
                 .product(name: "Error", package: "error"),
@@ -663,6 +678,7 @@ let package = Package(
         .testTarget(
             name: "ISO 9945 Kernel Time Tests",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945 Kernel Time"),
                 .target(name: "ISO 9945 Kernel Test Support"),
             ]
@@ -670,6 +686,7 @@ let package = Package(
         .testTarget(
             name: "ISO 9945 Loader Tests",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945 Loader"),
                 .target(name: "ISO 9945 Kernel Test Support"),
                 .product(name: "Loader", package: "loader"),

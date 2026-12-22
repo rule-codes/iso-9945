@@ -45,17 +45,7 @@
         ) -> Int32 {
             let cPath = unsafe UnsafePointer<CChar>(path)
 
-            #if canImport(Darwin)
-                return unsafe Darwin.mkdirat(descriptor, cPath, mode_t(UInt16(permissions)))
-            #elseif canImport(Musl)
-                return unsafe Musl.mkdirat(descriptor, cPath, mode_t(UInt16(permissions)))
-            #elseif canImport(Glibc)
-                return unsafe Glibc.mkdirat(descriptor, cPath, mode_t(UInt16(permissions)))
-            #else
-                #error(
-                    "ISO.9945.Kernel.Directory.Create.mkdirat: unsupported platform (no Darwin, Glibc, or Musl)"
-                )
-            #endif
+            return unsafe ISO_9945_C_Library.mkdirat(descriptor, cPath, mode_t(UInt16(permissions)))
         }
 
         public static func create(

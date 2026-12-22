@@ -7,74 +7,26 @@
 
         @_spi(Syscall)
         public static func setNonBlocking(fd: Int32) throws(ISO.`9945`.Kernel.File.Control.Error) {
-            #if canImport(Darwin)
-                let flags = Darwin.fcntl(fd, F_GETFL)
-                guard flags >= 0 else {
-                    throw Error.current()
-                }
-                let result = Darwin.fcntl(fd, F_SETFL, flags | O_NONBLOCK)
-                guard result >= 0 else {
-                    throw Error.current()
-                }
-            #elseif canImport(Musl)
-                let flags = Musl.fcntl(fd, F_GETFL)
-                guard flags >= 0 else {
-                    throw Error.current()
-                }
-                let result = Musl.fcntl(fd, F_SETFL, flags | O_NONBLOCK)
-                guard result >= 0 else {
-                    throw Error.current()
-                }
-            #elseif canImport(Glibc)
-                let flags = Glibc.fcntl(fd, F_GETFL)
-                guard flags >= 0 else {
-                    throw Error.current()
-                }
-                let result = Glibc.fcntl(fd, F_SETFL, flags | O_NONBLOCK)
-                guard result >= 0 else {
-                    throw Error.current()
-                }
-            #else
-                #error(
-                    "ISO.9945.Kernel.File.Control.setNonBlocking: unsupported platform (no Darwin, Glibc, or Musl)"
-                )
-            #endif
+            let flags = ISO_9945_C_Library.fcntl(fd, F_GETFL)
+            guard flags >= 0 else {
+                throw Error.current()
+            }
+            let result = ISO_9945_C_Library.fcntl(fd, F_SETFL, flags | O_NONBLOCK)
+            guard result >= 0 else {
+                throw Error.current()
+            }
         }
 
         @_spi(Syscall)
         public static func setBlocking(fd: Int32) throws(ISO.`9945`.Kernel.File.Control.Error) {
-            #if canImport(Darwin)
-                let flags = Darwin.fcntl(fd, F_GETFL)
-                guard flags >= 0 else {
-                    throw Error.current()
-                }
-                let result = Darwin.fcntl(fd, F_SETFL, flags & ~O_NONBLOCK)
-                guard result >= 0 else {
-                    throw Error.current()
-                }
-            #elseif canImport(Musl)
-                let flags = Musl.fcntl(fd, F_GETFL)
-                guard flags >= 0 else {
-                    throw Error.current()
-                }
-                let result = Musl.fcntl(fd, F_SETFL, flags & ~O_NONBLOCK)
-                guard result >= 0 else {
-                    throw Error.current()
-                }
-            #elseif canImport(Glibc)
-                let flags = Glibc.fcntl(fd, F_GETFL)
-                guard flags >= 0 else {
-                    throw Error.current()
-                }
-                let result = Glibc.fcntl(fd, F_SETFL, flags & ~O_NONBLOCK)
-                guard result >= 0 else {
-                    throw Error.current()
-                }
-            #else
-                #error(
-                    "ISO.9945.Kernel.File.Control.setBlocking: unsupported platform (no Darwin, Glibc, or Musl)"
-                )
-            #endif
+            let flags = ISO_9945_C_Library.fcntl(fd, F_GETFL)
+            guard flags >= 0 else {
+                throw Error.current()
+            }
+            let result = ISO_9945_C_Library.fcntl(fd, F_SETFL, flags & ~O_NONBLOCK)
+            guard result >= 0 else {
+                throw Error.current()
+            }
         }
     }
 

@@ -5,13 +5,7 @@
     import Tagged
     import Testing
 
-    #if canImport(Darwin)
-        import Darwin
-    #elseif canImport(Glibc)
-        import Glibc
-    #elseif canImport(Musl)
-        import Musl
-    #endif
+    import ISO_9945_C_Library
 
     enum `ISO.9945.Kernel.Socket.Options Tests` {}
 

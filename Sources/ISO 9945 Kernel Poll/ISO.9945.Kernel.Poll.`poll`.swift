@@ -27,17 +27,5 @@ private func platformPoll(
     _ nfds: nfds_t,
     _ timeout: Int32
 ) -> Int32 {
-    #if canImport(Darwin)
-        unsafe Darwin.poll(fds, nfds, timeout)
-    #elseif canImport(Glibc)
-        unsafe Glibc.poll(fds, nfds, timeout)
-    #elseif canImport(Musl)
-        unsafe Musl.poll(fds, nfds, timeout)
-    #elseif canImport(Android)
-        unsafe Android.poll(fds, nfds, timeout)
-    #else
-        #error(
-            "ISO.9945.Kernel.Poll.poll: unsupported platform (no Darwin, Glibc, Musl, or Android)"
-        )
-    #endif
+    unsafe ISO_9945_C_Library.poll(fds, nfds, timeout)
 }

@@ -128,18 +128,6 @@
         _ len: Int,
         _ flags: Int32
     ) -> Int {
-        #if canImport(Darwin)
-            unsafe Darwin.recv(fd, buf, len, flags)
-        #elseif canImport(Glibc)
-            unsafe Glibc.recv(fd, buf, len, flags)
-        #elseif canImport(Musl)
-            unsafe Musl.recv(fd, buf, len, flags)
-        #elseif canImport(Android)
-            unsafe Android.recv(fd, buf, len, flags)
-        #else
-            #error(
-                "ISO.9945.Kernel.Socket.Receive: unsupported platform (no Darwin, Glibc, Musl, or Android)"
-            )
-        #endif
+        unsafe ISO_9945_C_Library.recv(fd, buf, len, flags)
     }
 #endif

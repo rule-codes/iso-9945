@@ -100,18 +100,6 @@
         _ addr: UnsafePointer<sockaddr>,
         _ len: socklen_t
     ) -> Int32 {
-        #if canImport(Darwin)
-            unsafe Darwin.connect(fd, addr, len)
-        #elseif canImport(Glibc)
-            unsafe Glibc.connect(fd, addr, len)
-        #elseif canImport(Musl)
-            unsafe Musl.connect(fd, addr, len)
-        #elseif canImport(Android)
-            unsafe Android.connect(fd, addr, len)
-        #else
-            #error(
-                "ISO.9945.Kernel.Socket.Connect: unsupported platform (no Darwin, Glibc, Musl, or Android)"
-            )
-        #endif
+        unsafe ISO_9945_C_Library.connect(fd, addr, len)
     }
 #endif

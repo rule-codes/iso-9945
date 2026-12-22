@@ -1,4 +1,5 @@
 @_spi(Syscall) import ISO_9945
+import ISO_9945_C_Library
 import ISO_9945_Kernel_Test_Support
 import Memory
 import Path
@@ -6,14 +7,6 @@ import Tagged
 import Testing
 
 @testable import Error
-
-#if canImport(Darwin)
-    import Darwin
-#elseif canImport(Glibc)
-    import Glibc
-#elseif canImport(Musl)
-    import Musl
-#endif
 
 enum `Path.Resolution.Error Tests` {}
 

@@ -1,13 +1,6 @@
 import ISO_9945
+import ISO_9945_C_Library
 import Testing
-
-#if canImport(Darwin)
-    import Darwin
-#elseif canImport(Glibc)
-    import Glibc
-#elseif canImport(Musl)
-    import Musl
-#endif
 
 extension Error::Error.Code.Test.Unit {
     @Test

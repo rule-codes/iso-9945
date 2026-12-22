@@ -6,11 +6,7 @@
     import Tagged
     import Testing
 
-    #if canImport(Darwin)
-        import Darwin
-    #elseif canImport(Glibc)
-        import Glibc
-    #endif
+    import ISO_9945_C_Library
 
     private enum LockTestHelper {
 

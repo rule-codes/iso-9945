@@ -1,3 +1,4 @@
+import ISO_9945_C_Library
 import ISO_9945_Kernel_Test_Support
 import Tagged
 import Testing
@@ -113,14 +114,6 @@ extension `ISO.9945.Kernel.IO.Read.Error Tests`.Test.`Edge Case` {
         }
     }
 }
-
-#if canImport(Darwin)
-    import Darwin
-#elseif canImport(Glibc)
-    import Glibc
-#elseif canImport(Musl)
-    import Musl
-#endif
 
 extension `ISO.9945.Kernel.IO.Read.Error Tests`.Test.Unit {
     @Test

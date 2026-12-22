@@ -5,11 +5,7 @@
         import Path
         import String
 
-        #if canImport(Darwin)
-            import Darwin
-        #elseif canImport(Glibc)
-            import Glibc
-        #endif
+        import ISO_9945_C_Library
         import ISO_9945_Kernel_Test_Support
 
         @Suite

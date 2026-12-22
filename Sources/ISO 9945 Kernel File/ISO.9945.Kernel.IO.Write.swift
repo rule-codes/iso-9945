@@ -27,23 +27,12 @@
                 return 0
             }
 
-            #if canImport(Darwin)
-                let result = unsafe Darwin.pwrite(
-                    fd,
-                    baseAddress,
-                    buffer.count,
-                    off_t(offset.underlying)
-                )
-            #elseif canImport(Musl)
-                let result = unsafe Musl.pwrite(fd, baseAddress, buffer.count, off_t(offset.underlying))
-            #elseif canImport(Glibc)
-                let result = unsafe Glibc.pwrite(
-                    fd,
-                    baseAddress,
-                    buffer.count,
-                    off_t(offset.underlying)
-                )
-            #endif
+            let result = unsafe ISO_9945_C_Library.pwrite(
+                fd,
+                baseAddress,
+                buffer.count,
+                off_t(offset.underlying)
+            )
 
             return try ISO.`9945`.Kernel.Syscall.count(result, orThrow: Error.current())
         }
