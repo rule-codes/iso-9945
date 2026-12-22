@@ -34,5 +34,19 @@
 
         }
 
+        @Test
+        func `reading nothing from standard output gives no bytes or a refusal`() {
+            var byte: UInt8 = 0
+            withUnsafeMutableBytes(of: &byte) { buffer in
+                let empty = unsafe UnsafeMutableRawBufferPointer(start: buffer.baseAddress, count: 0)
+                do throws(ISO.`9945`.Kernel.IO.Read.Error) {
+                    let count = try unsafe ISO.`9945`.Kernel.IO.Read.read(.stdout, into: empty)
+                    #expect(count == 0)
+                } catch {
+                    #expect(!error.description.isEmpty)
+                }
+            }
+        }
+
     }
 #endif

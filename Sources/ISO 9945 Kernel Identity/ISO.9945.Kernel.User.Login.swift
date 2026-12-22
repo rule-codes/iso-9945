@@ -13,20 +13,16 @@ extension ISO.`9945`.Kernel.User.Login {
         var bufferSize = initialBufferSize()
         while true {
             var buffer = [CChar](repeating: 0, count: bufferSize)
-            let rc = buffer.withUnsafeMutableBufferPointer { bufferPtr in
+            let (rc, name) = buffer.withUnsafeMutableBufferPointer { bufferPtr -> (Int32, String?) in
                 guard let base = bufferPtr.baseAddress else {
                     preconditionFailure("login buffer is non-empty")
                 }
-                return unsafe getlogin_r(base, numericCast(bufferPtr.count))
+                let rc = unsafe getlogin_r(base, numericCast(bufferPtr.count))
+                return unsafe (rc, rc == 0 ? String(cString: base) : nil)
             }
 
             if rc == 0 {
-                return buffer.withUnsafeBufferPointer { bufferPtr in
-                    guard let base = bufferPtr.baseAddress else {
-                        preconditionFailure("login buffer is non-empty")
-                    }
-                    return unsafe String(cString: base)
-                }
+                return name
             }
 
             if rc == ERANGE, bufferSize < maximumBufferSize {

@@ -13,14 +13,9 @@ extension ISO.`9945`.Kernel.Group.Supplementary {
             throw Error::Error.current(operation: "getgroups")
         }
 
-        guard count > 0 else { return [] }
-
         var gids = [gid_t](repeating: 0, count: Int(count))
         let result = gids.withUnsafeMutableBufferPointer { buf in
-            guard let base = buf.baseAddress else {
-                preconditionFailure("gids holds count > 0 elements")
-            }
-            return unsafe getgroups(count, base)
+            unsafe getgroups(count, buf.baseAddress)
         }
 
         guard result >= 0 else {
