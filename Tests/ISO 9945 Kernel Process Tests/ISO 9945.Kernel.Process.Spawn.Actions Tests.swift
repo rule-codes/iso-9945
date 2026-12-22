@@ -56,6 +56,49 @@
             }
 
             @Test(.timeLimit(.minutes(1)))
+            func `Spawn with no envp gives the child the caller's environment`() throws {
+                let pipe = try ISO.`9945`.Kernel.Pipe.pipe()
+                var actions = try ISO.`9945`.Kernel.Process.Spawn.Actions()
+                try actions.add(dup2: pipe.write, to: .stdout)
+                try actions.add(close: .init(pipe.read))
+
+                let argv: [Swift::String] = ["/usr/bin/env"]
+                let pid: ISO.`9945`.Kernel.Process.ID = try unsafe Path.scope.array(argv, [Swift::String]()) {
+                    (
+                        argvPtr: UnsafePointer<UnsafePointer<Path.Char>?>,
+                        _: UnsafePointer<UnsafePointer<Path.Char>?>
+                    ) throws(ISO.`9945`.Kernel.Process.Error) -> ISO.`9945`.Kernel.Process.ID in
+                    try unsafe ISO.`9945`.Kernel.Process.Spawn.spawn(
+                        path: argvPtr[0]!,
+                        argv: argvPtr,
+                        envp: nil,
+                        actions: actions
+                    )
+                }
+
+                let readEnd = try ISO.`9945`.Kernel.Pipe.Close.write(pipe)
+
+                var bytes: [UInt8] = []
+                var chunk = [UInt8](repeating: 0, count: 256)
+                while true {
+                    let n = try chunk.withUnsafeMutableBufferPointer {
+                        (
+                            raw: inout UnsafeMutableBufferPointer<UInt8>
+                        ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Cardinal in
+                        let buf = UnsafeMutableRawBufferPointer(raw)
+                        return try unsafe ISO.`9945`.Kernel.IO.Read.read(readEnd, into: buf)
+                    }
+                    if n == 0 { break }
+                    bytes.append(contentsOf: chunk.prefix(n))
+                }
+                let captured = Swift::String(decoding: bytes, as: UTF8.self)
+                #expect(captured.split(separator: "\n").contains { $0.hasPrefix("PATH=") })
+
+                let result = try ISO.`9945`.Kernel.Process.Wait.wait(.process(pid))
+                #expect(result?.status.exit.code == 0)
+            }
+
+            @Test(.timeLimit(.minutes(1)))
             func `Spawn /bin/echo with stdout redirected to a pipe captures the output`() throws {
                 let pipe = try ISO.`9945`.Kernel.Pipe.pipe()
                 var actions = try ISO.`9945`.Kernel.Process.Spawn.Actions()

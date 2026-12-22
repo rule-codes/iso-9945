@@ -62,7 +62,7 @@ extension ISO.`9945`.Kernel.Process.Spawn {
     public static func spawn(
         path: UnsafePointer<CChar>,
         argv: UnsafePointer<UnsafePointer<CChar>?>,
-        envp: UnsafePointer<UnsafePointer<CChar>?>,
+        envp: UnsafePointer<UnsafePointer<CChar>?>?,
         actions: borrowing Actions,
         isolation: Isolation = .inherited,
         group: ISO.`9945`.Kernel.Process.Group.Target? = nil
@@ -103,7 +103,7 @@ extension ISO.`9945`.Kernel.Process.Spawn {
     public static func spawn(
         path: UnsafePointer<Path.Char>,
         argv: UnsafePointer<UnsafePointer<Path.Char>?>,
-        envp: UnsafePointer<UnsafePointer<Path.Char>?>,
+        envp: UnsafePointer<UnsafePointer<Path.Char>?>?,
         actions: borrowing Actions,
         isolation: Isolation = .inherited,
         group: ISO.`9945`.Kernel.Process.Group.Target? = nil
@@ -112,9 +112,9 @@ extension ISO.`9945`.Kernel.Process.Spawn {
         let argvCChar = unsafe UnsafeRawPointer(argv).assumingMemoryBound(
             to: UnsafePointer<CChar>?.self
         )
-        let envpCChar = unsafe UnsafeRawPointer(envp).assumingMemoryBound(
-            to: UnsafePointer<CChar>?.self
-        )
+        let envpCChar = unsafe envp.map {
+            unsafe UnsafeRawPointer($0).assumingMemoryBound(to: UnsafePointer<CChar>?.self)
+        }
 
         return try unsafe spawn(
             path: pathCChar,

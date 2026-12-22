@@ -97,13 +97,15 @@ static inline int swift_execve(
 #include <stdlib.h>
 #include <errno.h>
 
+extern char * _Nullable * _Nullable environ;
+
 static inline int swift_posix_spawn(
     pid_t * _Nonnull pid,
     const char * _Nonnull path,
     const void * _Nullable file_actions,
     const void * _Nullable attrp,
     const char * _Nullable const * _Nonnull argv,
-    const char * _Nullable const * _Nonnull envp
+    const char * _Nullable const * _Nullable envp
 ) {
 #if CPOSIX_PROCESS_SPAWN_UNAVAILABLE
     (void)pid;
@@ -120,7 +122,7 @@ static inline int swift_posix_spawn(
         (const posix_spawn_file_actions_t *)file_actions,
         (const posix_spawnattr_t *)attrp,
         (char *const *)argv,
-        (char *const *)envp
+        envp != NULL ? (char *const *)envp : environ
     );
 #endif
 }
@@ -269,7 +271,7 @@ static inline int swift_posix_spawn_attributed(
     int grouped,
     pid_t group,
     const char * _Nullable const * _Nonnull argv,
-    const char * _Nullable const * _Nonnull envp
+    const char * _Nullable const * _Nullable envp
 ) {
 #if CPOSIX_PROCESS_SPAWN_UNAVAILABLE
     (void)pid;
@@ -318,7 +320,7 @@ static inline int swift_posix_spawn_attributed(
             (const posix_spawn_file_actions_t *)file_actions,
             &attributes,
             (char *const *)argv,
-            (char *const *)envp
+            envp != NULL ? (char *const *)envp : environ
         );
     }
     int destroyed = posix_spawnattr_destroy(&attributes);
