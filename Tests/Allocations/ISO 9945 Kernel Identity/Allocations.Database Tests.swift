@@ -9,10 +9,18 @@
             @Test
             func `a database lookup allocates only inside the C library`() {
                 Self.record("ISO.`9945`.Kernel.Group.Database.find(name:)", expected: 2) {
-                    Benchmark.consume(try? ISO.`9945`.Kernel.Group.Database.find(name: "root"))
+                    do {
+                        Benchmark.consume(try ISO.`9945`.Kernel.Group.Database.find(name: "root"))
+                    } catch {
+                        Issue.record("the counted call threw")
+                    }
                 }
                 Self.record("ISO.`9945`.Kernel.User.Database.find(name:)", expected: 2) {
-                    Benchmark.consume(try? ISO.`9945`.Kernel.User.Database.find(name: "root"))
+                    do {
+                        Benchmark.consume(try ISO.`9945`.Kernel.User.Database.find(name: "root"))
+                    } catch {
+                        Issue.record("the counted call threw")
+                    }
                 }
             }
         #endif

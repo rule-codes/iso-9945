@@ -7,20 +7,26 @@
     import Testing
     extension Allocations {
         @Test
-        func `a new path allocates its own storage once`() {
+        func `a new path allocates its own storage once`() throws {
             let name = ISO.`9945`.Filename(unchecked: "name")
-            guard let base = try? Path("/usr"), let other = try? Path("lib") else {
-                Issue.record("the sample paths are valid")
-                return
-            }
+            let base = try Path("/usr")
+            let other = try Path("lib")
             Self.record("Path.`Protocol`.init(_:)", expected: 1) {
-                Benchmark.consume(try? Path("/usr/lib"))
+                do {
+                    Benchmark.consume(try Path("/usr/lib"))
+                } catch {
+                    Issue.record("the counted call threw")
+                }
             }
             Self.record("Path.`Protocol`.appending(_: ISO.`9945`.Filename)", expected: 1) {
                 Benchmark.consume(base.appending(name))
             }
             Self.record("Path.`Protocol`.appending(_: Swift::String)", expected: 1) {
-                Benchmark.consume(try? base.appending("lib"))
+                do {
+                    Benchmark.consume(try base.appending("lib"))
+                } catch {
+                    Issue.record("the counted call threw")
+                }
             }
             Self.record("Path.`Protocol`.appending(_: Other)", expected: 1) {
                 Benchmark.consume(base.appending(other) as Path)
@@ -31,11 +37,9 @@
         }
 
         @Test
-        func `the parts of a path allocate the one path they hold`() {
-            guard let path = try? Path("/usr/local/lib"), let base = try? Path("/usr") else {
-                Issue.record("the sample paths are valid")
-                return
-            }
+        func `the parts of a path allocate the one path they hold`() throws {
+            let path = try Path("/usr/local/lib")
+            let base = try Path("/usr")
             Self.record("Path.`Protocol`.components", expected: 1) {
                 Benchmark.consume(path.components)
             }

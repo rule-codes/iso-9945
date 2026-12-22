@@ -7,7 +7,12 @@
         @Test
         func `file actions allocate the handle they own`() {
             Self.record("ISO.`9945`.Kernel.Process.Spawn.Actions.init()", expected: 1) {
-                Benchmark.consume((try? ISO.`9945`.Kernel.Process.Spawn.Actions()) != nil)
+                do {
+                    _ = try ISO.`9945`.Kernel.Process.Spawn.Actions()
+                    Benchmark.consume(true)
+                } catch {
+                    Issue.record("the counted call threw")
+                }
             }
         }
     }
