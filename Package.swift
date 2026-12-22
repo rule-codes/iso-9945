@@ -560,6 +560,26 @@ let package = Package(
             ]
         ),
         .testTarget(
+            name: "ISO 9945 Kernel Directory Tests",
+            dependencies: [
+                .target(name: "ISO 9945"),
+                .target(name: "ISO 9945 C Library"),
+                .target(name: "ISO 9945 Kernel Directory"),
+                .target(name: "ISO 9945 Kernel Test Support"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Path", package: "path"),
+                .product(name: "String", package: "string"),
+            ]
+        ),
+        .testTarget(
+            name: "ISO 9945 Kernel Poll Tests",
+            dependencies: [
+                .target(name: "ISO 9945"),
+                .target(name: "ISO 9945 C Library"),
+                .target(name: "ISO 9945 Kernel Poll"),
+            ]
+        ),
+        .testTarget(
             name: "ISO 9945 Kernel Clock Tests",
             dependencies: [
                 .target(name: "ISO 9945 Kernel Clock"),
