@@ -421,6 +421,7 @@ let package = Package(
             dependencies: [
                 .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945"),
+                .target(name: "ISO 9945 Shims"),
                 .product(name: "String", package: "string", condition: .when(traits: ["Environment"])),
             ]
         ),

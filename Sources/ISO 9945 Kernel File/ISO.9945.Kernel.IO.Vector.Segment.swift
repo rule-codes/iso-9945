@@ -4,8 +4,7 @@
     extension ISO.`9945`.Kernel.IO.Vector {
 
         @unsafe
-        // swift-linter:disable:next unchecked sendable without reason
-        // REASON: a segment is C's struct iovec, an address and a length of memory its caller owns; the type is @unsafe, and the caller keeps that memory alive and unshared for the readv, writev, sendmsg or recvmsg call that reads it.
+        // SAFETY: a segment is C's struct iovec, an address and a length of memory its caller owns; the type is @unsafe, and the caller keeps that memory alive and unshared for the readv, writev, sendmsg or recvmsg call that reads it.
         public struct Segment: @unchecked Sendable {
 
             @unsafe
