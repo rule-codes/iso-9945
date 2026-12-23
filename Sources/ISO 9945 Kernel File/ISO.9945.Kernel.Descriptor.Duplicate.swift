@@ -45,6 +45,20 @@
         }
     }
 
+    extension ISO.`9945`.Kernel.Descriptor.Duplicate {
+
+        public static func duplicate(
+            _ lent: ISO.`9945`.Kernel.Descriptor.Lent,
+            minimum: Int32
+        ) throws(Error) -> ISO.`9945`.Kernel.Descriptor {
+            let result = ISO_9945_C_Library::fcntl(lent.number, F_DUPFD_CLOEXEC, minimum)
+            guard result >= 0 else {
+                throw Error.current()
+            }
+            return ISO.`9945`.Kernel.Descriptor(_rawValue: result)
+        }
+    }
+
     extension ISO.`9945`.Kernel.Descriptor.Duplicate.Error {
 
         internal static func current() -> Self {

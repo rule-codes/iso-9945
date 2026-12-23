@@ -17,6 +17,16 @@ extension ISO.`9945`.Kernel.File.Open.Error: Equatable {
     }
 }
 
+extension ISO.`9945`.Kernel.File.Open.Error: Hashable {
+    public func hash(into hasher: inout Hasher) {
+        switch self {
+        case .path(let e): hasher.combine(e)
+        case .handle(let e): hasher.combine(e)
+        case .platform(let e): hasher.combine(e)
+        }
+    }
+}
+
 extension ISO.`9945`.Kernel.File.Open.Error: CustomStringConvertible {
     public var description: Swift::String {
         switch self {
