@@ -276,7 +276,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Namespace",
             dependencies: [
-                .product(name: "ISO", package: "iso"),
+                .product(name: "ISO", package: "iso")
             ]
         ),
 
