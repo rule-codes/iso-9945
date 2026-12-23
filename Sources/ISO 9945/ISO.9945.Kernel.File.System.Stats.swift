@@ -2,7 +2,9 @@ extension ISO.`9945`.Kernel.File.System {
 
     public struct Stats: Sendable, Equatable, Hashable {
 
-        public let type: ISO.`9945`.Kernel.File.System.Kind
+        public let options: ISO.`9945`.Kernel.File.System.Options
+
+        public let type: ISO.`9945`.Kernel.File.System.Kind?
 
         public let blockSize: ISO.`9945`.Kernel.File.System.Block.Size
 
@@ -23,7 +25,8 @@ extension ISO.`9945`.Kernel.File.System {
         public let fsTypeName: Swift::String?
 
         public init(
-            type: ISO.`9945`.Kernel.File.System.Kind,
+            options: ISO.`9945`.Kernel.File.System.Options,
+            type: ISO.`9945`.Kernel.File.System.Kind?,
             blockSize: ISO.`9945`.Kernel.File.System.Block.Size,
             blocks: ISO.`9945`.Kernel.File.System.Block.Count,
             freeBlocks: ISO.`9945`.Kernel.File.System.Block.Count,
@@ -34,6 +37,7 @@ extension ISO.`9945`.Kernel.File.System {
             nameMax: ISO.`9945`.Kernel.File.System.Name.Length,
             fsTypeName: Swift::String? = nil
         ) {
+            self.options = options
             self.type = type
             self.blockSize = blockSize
             self.blocks = blocks

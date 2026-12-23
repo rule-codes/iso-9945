@@ -283,6 +283,16 @@
         }
 
         @Test
+        func `the stats of a file system hold its mount flags and claim no type`() throws {
+            var expected = statvfs()
+            try #require(unsafe statvfs("/", &expected) == 0)
+            let stats = try Self.path("/") { try File.System.Stats.get(path: $0) }
+            #expect(stats.type == nil)
+            #expect(stats.options.contains(.readOnly) == (expected.f_flag & 1 != 0))
+            #expect(stats.options.contains(.noSetUserID) == (expected.f_flag & 2 != 0))
+        }
+
+        @Test
         func `a duplicated descriptor refers to the same file`() throws {
             try Self.scratch { name, descriptor in
                 let copy = try Kernel.Descriptor.Duplicate.duplicate(descriptor)

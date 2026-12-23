@@ -16,7 +16,8 @@
             var sb = ISO_9945_C_Library::statvfs()
             guard unsafe (statvfs(path, &sb) == 0) else { throw Error(code: .posix(errno)) }
             return Self(
-                type: ISO.`9945`.Kernel.File.System.Kind(0),
+                options: ISO.`9945`.Kernel.File.System.Options(rawValue: UInt64(sb.f_flag)),
+                type: nil,
                 blockSize: ISO.`9945`.Kernel.File.System.Block.Size(UInt64(sb.f_frsize)),
                 blocks: ISO.`9945`.Kernel.File.System.Block.Count(_unchecked: Cardinal(UInt(sb.f_blocks))),
                 freeBlocks: ISO.`9945`.Kernel.File.System.Block.Count(_unchecked: Cardinal(UInt(sb.f_bfree))),

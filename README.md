@@ -158,6 +158,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `ISO.9945.Kernel.File.System.Kind` (struct)
 - `ISO.9945.Kernel.File.System.Name` (enum)
 - `ISO.9945.Kernel.File.System.Name.Length` (typealias)
+- `ISO.9945.Kernel.File.System.Options` (struct)
 - `ISO.9945.Kernel.File.System.Stats` (struct)
 - `ISO.9945.Kernel.File.System.Stats.Error` (enum)
 - `ISO.9945.Kernel.File.Times` (enum)
