@@ -121,9 +121,9 @@ extension `ISO.9945.Kernel.Process.Status Tests`.Test.Unit {
 
     @Test
     func `a stopped status names the stop signal`() throws {
-        let status = ISO.`9945`.Kernel.Process.Status(rawValue: (19 << 8) | 0x7f)
+        let status = ISO.`9945`.Kernel.Process.Status(rawValue: (22 << 8) | 0x7f)
         let signal = try #require(status.stop.signal)
-        #expect(signal.rawValue == 19)
+        #expect(signal.rawValue == 22)
         #expect(status.classification == .stopped(signal: signal))
     }
 

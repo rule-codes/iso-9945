@@ -83,10 +83,14 @@
         func `flush succeeds on a file and fails on a closed descriptor`() throws {
             try Self.scratch { _, descriptor in
                 try File.Flush.fsync(descriptor)
-                try File.Flush.fdatasync(descriptor)
+                #if !canImport(Darwin)
+                    try File.Flush.fdatasync(descriptor)
+                #endif
             }
             #expect(throws: File.Flush.Error.self) { try File.Flush.fsync(fd: -1) }
-            #expect(throws: File.Flush.Error.self) { try File.Flush.fdatasync(fd: -1) }
+            #if !canImport(Darwin)
+                #expect(throws: File.Flush.Error.self) { try File.Flush.fdatasync(fd: -1) }
+            #endif
         }
 
         @Test

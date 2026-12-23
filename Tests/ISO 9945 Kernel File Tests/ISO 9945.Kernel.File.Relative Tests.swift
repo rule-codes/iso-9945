@@ -1,6 +1,10 @@
 #if File && Environment
     import Error
-    import Glibc
+    #if canImport(Darwin)
+        import Darwin
+    #else
+        import Glibc
+    #endif
     @_spi(Syscall) import ISO_9945
     @_spi(Syscall) import ISO_9945_Kernel_File
     import ISO_9945_Kernel_Test_Support
@@ -28,7 +32,7 @@
     }
 
     private func current() -> Kernel.Descriptor {
-        Kernel.Descriptor(_rawValue: unsafe Glibc.open(".", O_RDONLY))
+        Kernel.Descriptor(_rawValue: unsafe open(".", O_RDONLY))
     }
 
     @Suite
