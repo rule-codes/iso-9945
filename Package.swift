@@ -454,6 +454,8 @@ let package = Package(
                 .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945"),
                 .product(name: "CPU", package: "cpu"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Error", package: "error"),
                 .product(name: "Memory", package: "memory"),
             ]
         ),
@@ -673,8 +675,10 @@ let package = Package(
         .testTarget(
             name: "ISO 9945 Kernel System Tests",
             dependencies: [
+                .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945 Kernel System"),
                 .target(name: "ISO 9945 Kernel Test Support"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Error", package: "error"),
             ]
         ),
