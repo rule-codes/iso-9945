@@ -4,6 +4,7 @@
 @_exported public import Cardinal
 @_exported public import Error
 @_exported public import ISO
+@_exported public import ISO_9945_Namespace
 @_exported public import Memory
 @_exported public import Memory_Allocation
 @_exported public import Path

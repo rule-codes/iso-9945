@@ -138,6 +138,14 @@ let package = Package(
             name: "ISO 9945 Utility Coder",
             targets: ["ISO 9945 Utility Coder"]
         ),
+        .library(
+            name: "ISO 9945 Utility Syntax",
+            targets: ["ISO 9945 Utility Syntax"]
+        ),
+        .library(
+            name: "ISO 9945 Utility Syntax Test Support",
+            targets: ["ISO 9945 Utility Syntax Test Support"]
+        ),
     ],
     traits: [
         .trait(name: "Coder", description: "Coder integration for utility invocations"),
@@ -149,6 +157,7 @@ let package = Package(
         .trait(name: "Lock", description: "File locks", enabledTraits: ["Clock"]),
         .trait(name: "Clock", description: "Clocks"),
         .trait(name: "Terminal", description: "Terminal streams and modes"),
+        .trait(name: "UtilitySyntax", description: "The Utility Syntax Guidelines and their tokenizer"),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
@@ -226,6 +235,8 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/checkpoint", branch: "main"),
         .package(url: "https://github.com/rule-codes/coder", branch: "main"),
         .package(url: "https://github.com/rule-codes/cursor", branch: "main"),
+        .package(url: "https://github.com/rule-codes/index", branch: "main"),
+        .package(url: "https://github.com/rule-codes/text", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/parser",
             branch: "main",
@@ -263,8 +274,38 @@ let package = Package(
         ),
 
         .target(
+            name: "ISO 9945 Namespace",
+            dependencies: [
+                .product(name: "ISO", package: "iso"),
+            ]
+        ),
+
+        .target(
+            name: "ISO 9945 Utility Syntax",
+            dependencies: [
+                .target(name: "ISO 9945 Namespace"),
+                .product(name: "Index", package: "index", condition: .when(traits: ["UtilitySyntax"])),
+                .product(name: "Parser", package: "parser", condition: .when(traits: ["UtilitySyntax"])),
+                .product(name: "Text", package: "text", condition: .when(traits: ["UtilitySyntax"])),
+            ]
+        ),
+        .target(
+            name: "ISO 9945 Utility Syntax Test Support",
+            dependencies: [
+                .target(name: "ISO 9945 Utility Syntax"),
+                .product(name: "Index Test Support", package: "index", condition: .when(traits: ["UtilitySyntax"])),
+            ],
+            path: "Tests/Utility Syntax Support"
+        ),
+        .testTarget(
+            name: "ISO 9945 Utility Syntax Tests",
+            dependencies: [.target(name: "ISO 9945 Utility Syntax Test Support")]
+        ),
+
+        .target(
             name: "ISO 9945",
             dependencies: [
+                .target(name: "ISO 9945 Namespace"),
                 .target(name: "ISO 9945 C Library"),
                 .product(name: "ISO", package: "iso"),
                 .product(name: "Memory", package: "memory"),
