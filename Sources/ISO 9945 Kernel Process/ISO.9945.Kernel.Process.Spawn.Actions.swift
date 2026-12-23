@@ -47,8 +47,7 @@ extension ISO.`9945`.Kernel.Process.Spawn.Actions {
         guard rc == 0 else { throw .spawn(.posix(rc)) }
     }
 
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
+    @unsafe
     public mutating func add(
         chdir path: UnsafePointer<Path.Char>
     ) throws(ISO.`9945`.Kernel.Process.Error) {
@@ -60,8 +59,7 @@ extension ISO.`9945`.Kernel.Process.Spawn.Actions {
         guard rc == 0 else { throw .spawn(.posix(rc)) }
     }
 
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
+    @unsafe
     public mutating func add(
         open target: Target,
         path: UnsafePointer<Path.Char>,

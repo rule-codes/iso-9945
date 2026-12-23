@@ -24,8 +24,7 @@ extension ISO.`9945`.Kernel.Socket.Address.Storage {
 
 extension ISO.`9945`.Kernel.Socket.Address.Storage {
 
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
+    @unsafe
     public func withUnsafeBytes<R, E: Swift::Error>(
         _ body: (UnsafeRawPointer, UInt32) throws(E) -> R
     ) throws(E) -> R {
@@ -34,8 +33,7 @@ extension ISO.`9945`.Kernel.Socket.Address.Storage {
         }
     }
 
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
+    @unsafe
     public mutating func withUnsafeMutableBytes<R, E: Swift::Error>(
         _ body: (UnsafeMutableRawPointer, UInt32) throws(E) -> R
     ) throws(E) -> R {

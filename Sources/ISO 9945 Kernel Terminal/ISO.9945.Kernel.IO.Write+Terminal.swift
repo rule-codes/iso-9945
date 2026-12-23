@@ -3,8 +3,7 @@
 
     extension ISO.`9945`.Kernel.IO.Write {
 
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
+        @unsafe
         public static func write(
             _ stream: Terminal.Stream,
             from buffer: UnsafeRawBufferPointer

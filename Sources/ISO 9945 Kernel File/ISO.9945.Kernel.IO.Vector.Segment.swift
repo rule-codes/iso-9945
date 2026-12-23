@@ -9,15 +9,11 @@
         public struct Segment: @unchecked Sendable {
 
             @unsafe
-            // swift-linter:disable:next unsafe pointer in public signature
-            // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
             public var base: UnsafeMutableRawPointer?
 
             public var length: Cardinal
 
             @unsafe
-            // swift-linter:disable:next unsafe pointer in public signature
-            // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
             public init(base: UnsafeMutableRawPointer?, length: Cardinal) {
                 unsafe self.base = unsafe base
                 unsafe self.length = length
@@ -28,16 +24,12 @@
     extension ISO.`9945`.Kernel.IO.Vector.Segment {
 
         @unsafe
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
         public init(_ buffer: UnsafeMutableRawBufferPointer) {
             unsafe self.base = buffer.baseAddress
             unsafe self.length = Cardinal(UInt(buffer.count))
         }
 
         @unsafe
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
         public init(_ buffer: UnsafeRawBufferPointer) {
             unsafe self.base = unsafe UnsafeMutableRawPointer(mutating: buffer.baseAddress)
             unsafe self.length = Cardinal(UInt(buffer.count))

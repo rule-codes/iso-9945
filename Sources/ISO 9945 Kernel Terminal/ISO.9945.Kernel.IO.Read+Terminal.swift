@@ -3,8 +3,7 @@
 
     extension ISO.`9945`.Kernel.IO.Read {
 
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
+        @unsafe
         public static func read(
             _ stream: Terminal.Stream,
             into buffer: UnsafeMutableRawBufferPointer

@@ -8,8 +8,7 @@
 
     extension ISO.`9945`.Loader.Image {
 
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: dladdr takes an address, never read here; the caller names its own code with #dsohandle.
+        @unsafe
         public static func path(containing address: UnsafeRawPointer) -> String::String? {
             guard let name = unsafe iso9945_dladdr_fname(address) else {
                 return nil

@@ -41,8 +41,7 @@
     extension ISO.`9945`.Kernel.IO.Write {
 
         @_disfavoredOverload
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
+        @unsafe
         public static func write(
             _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
             from buffer: UnsafeRawBufferPointer
@@ -54,8 +53,7 @@
         }
 
         @_disfavoredOverload
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
+        @unsafe
         public static func pwrite(
             _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
             from buffer: UnsafeRawBufferPointer,
