@@ -2,40 +2,40 @@ internal import ISO_9945_C_Library
 
 extension ISO.`9945`.Kernel.Thread {
 
-    // swift-linter:disable:next unchecked sendable without reason
-    // REASON: the only stored field is a pthread_key_t, set once in init and not changed after; pthread_getspecific and pthread_setspecific are thread-safe and act on the calling thread's own value.
-    public final class Key: @unchecked Sendable {
-        private var key: pthread_key_t
+    public final class Key: Sendable {
+        private let key: pthread_key_t
 
         public init() throws(ISO.`9945`.Kernel.Thread.Error) {
-            self.key = pthread_key_t()
+            var created = pthread_key_t()
 
-            let result = unsafe pthread_key_create(&self.key, nil)
+            let result = unsafe pthread_key_create(&created, nil)
             guard result == 0 else {
                 throw .keyCreate(.posix(result))
             }
+            self.key = created
         }
 
         @unsafe
         public init(
             destructor: @convention(c) (UnsafeMutableRawPointer) -> Void
         ) throws(ISO.`9945`.Kernel.Thread.Error) {
-            self.key = pthread_key_t()
+            var created = pthread_key_t()
 
             let result: Int32
             #if canImport(Darwin)
-                result = unsafe pthread_key_create(&self.key, destructor)
+                result = unsafe pthread_key_create(&created, destructor)
             #else
 
                 let optDestructor = unsafe unsafeBitCast(
                     destructor,
                     to: (@convention(c) (UnsafeMutableRawPointer?) -> Void).self
                 )
-                result = unsafe pthread_key_create(&self.key, optDestructor)
+                result = unsafe pthread_key_create(&created, optDestructor)
             #endif
             guard result == 0 else {
                 throw .keyCreate(.posix(result))
             }
+            self.key = created
         }
 
         deinit {

@@ -9,6 +9,15 @@ static inline int iso9945_ioctl_tiocgwinsz(int fd, struct winsize *ws) {
     return ioctl(fd, TIOCGWINSZ, ws);
 }
 
+extern char **environ;
+
+/// The calling process's environment list. Read through this accessor, Swift
+/// imports no mutable C global, which Musl's module declares without a
+/// concurrency annotation.
+static inline char **iso9945_environ(void) {
+    return environ;
+}
+
 #include <stdint.h>
 #include <sys/types.h>
 #if defined(__linux__)
