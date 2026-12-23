@@ -12,8 +12,10 @@ extension ISO.`9945`.Kernel {
         }
 
         deinit {
-            guard isValid else { return }
-            _ = ISO_9945_C_Library::close(_raw)
+            #if !os(Windows)
+                guard isValid else { return }
+                _ = ISO_9945_C_Library::close(_raw)
+            #endif
         }
     }
 }

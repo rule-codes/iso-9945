@@ -5,20 +5,24 @@ extension ISO.`9945`.Kernel {
     public enum Close: Sendable {}
 }
 
-extension ISO.`9945`.Kernel.Close {
+#if !os(Windows)
 
-    public static func close(_ descriptor: consuming ISO.`9945`.Kernel.Descriptor) throws(Error) {
-        guard descriptor.isValid else {
-            throw .handle(.invalid)
-        }
-        let raw = descriptor._raw
+    extension ISO.`9945`.Kernel.Close {
 
-        descriptor._raw = -1
+        public static func close(_ descriptor: consuming ISO.`9945`.Kernel.Descriptor) throws(Error) {
+            guard descriptor.isValid else {
+                throw .handle(.invalid)
+            }
+            let raw = descriptor._raw
 
-        let result: Int32
-        result = ISO_9945_C_Library::close(raw)
-        if result == -1 {
-            throw .platform(Error::Error(code: .posix(errno)))
+            descriptor._raw = -1
+
+            let result: Int32
+            result = ISO_9945_C_Library::close(raw)
+            if result == -1 {
+                throw .platform(Error::Error(code: .posix(errno)))
+            }
         }
     }
-}
+
+#endif
