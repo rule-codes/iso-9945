@@ -88,6 +88,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `ISO.9945.Kernel.Descriptor` (struct)
 - `ISO.9945.Kernel.Descriptor.Duplicate` (enum)
 - `ISO.9945.Kernel.Descriptor.Duplicate.Error` (enum)
+- `ISO.9945.Kernel.Descriptor.Lent` (struct)
 - `ISO.9945.Kernel.Descriptor.Validity` (enum)
 - `ISO.9945.Kernel.Descriptor.Validity.Error` (enum)
 - `ISO.9945.Kernel.Descriptor.Validity.Error.Limit` (enum)
