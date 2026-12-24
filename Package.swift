@@ -139,6 +139,10 @@ let package = Package(
             targets: ["ISO 9945 Utility Coder"]
         ),
         .library(
+            name: "ISO 9945 Shell Command Language",
+            targets: ["ISO 9945 Shell Command Language"]
+        ),
+        .library(
             name: "ISO 9945 Utility Syntax",
             targets: ["ISO 9945 Utility Syntax"]
         ),
@@ -157,6 +161,7 @@ let package = Package(
         .trait(name: "Lock", description: "File locks", enabledTraits: ["Clock"]),
         .trait(name: "Clock", description: "Clocks"),
         .trait(name: "Terminal", description: "Terminal streams and modes"),
+        .trait(name: "ShellCommandLanguage", description: "A reader of shell command text and the expansion of what is known without running it"),
         .trait(name: "UtilitySyntax", description: "The Utility Syntax Guidelines and their tokenizer"),
     ],
     dependencies: [
@@ -278,6 +283,19 @@ let package = Package(
             dependencies: [
                 .product(name: "ISO", package: "iso")
             ]
+        ),
+
+        .target(
+            name: "ISO 9945 Shell Command Language",
+            dependencies: [
+                .target(name: "ISO 9945 Namespace"),
+                .target(name: "ISO 9945 Glob", condition: .when(traits: ["ShellCommandLanguage"])),
+                .product(name: "Path", package: "path", condition: .when(traits: ["ShellCommandLanguage"])),
+            ]
+        ),
+        .testTarget(
+            name: "ISO 9945 Shell Command Language Tests",
+            dependencies: [.target(name: "ISO 9945 Shell Command Language")]
         ),
 
         .target(

@@ -1,0 +1,242 @@
+#if ShellCommandLanguage
+    import ISO_9945_Shell_Command_Language
+    import Testing
+
+    private let order = "Sources/Shop SQL/Order.swift"
+
+    private func program(_ text: String, bash: Bool = false) -> ISO.`9945`.ShellCommandLanguage.Program {
+        .init(reading: text, options: bash ? .bash : [])
+    }
+
+    private func rendered(_ command: ISO.`9945`.ShellCommandLanguage.Command.Simple) -> String {
+        let assignments = command.assignments.map { "\($0.name):=\($0.value.text)" }
+        let words = command.words.map(\.text)
+        let redirections = command.redirections.map {
+            "\($0.descriptor.map { "\($0)" } ?? "")\($0.operator.symbol) \($0.target.text)"
+        }
+        return (assignments + words + redirections).joined(separator: " | ")
+    }
+
+    private func read(_ text: String, bash: Bool = false) -> [String] {
+        program(text, bash: bash).commands.map(rendered)
+    }
+
+    @Suite(.timeLimit(.minutes(1)))
+    struct `ISO.9945.ShellCommandLanguage.Program Tests` {
+        @Suite
+        struct Unit {
+            @Test func `a pipeline and a list give every command in order`() {
+                #expect(read("a; b & c && d || e | f\ng") == ["a", "b", "c", "d", "e", "f", "g"])
+            }
+
+            @Test func `a subshell and a group in braces`() {
+                #expect(read("(cd x; a) && { b; c; }") == ["cd | x", "a", "b", "c"])
+            }
+
+            @Test func `the compound commands`() {
+                #expect(read("if a; then b; elif c; then d; else e; fi") == ["a", "b", "c", "d", "e"])
+                #expect(read("for f in x y; do a \"$f\"; done; b") == ["a | $f", "b"])
+                #expect(read("while a; do b; done; until c; do d; done") == ["a", "b", "c", "d"])
+                #expect(read("case $x in a|b) c ;; (d) e ;& *) f; esac; g") == ["c", "e", "f", "g"])
+                #expect(read("f() { a; }; b") == ["a", "b"])
+                #expect(read("! a | b") == ["a", "b"])
+            }
+
+            @Test func `command substitution at any depth, in double quotes and in backquotes`() {
+                #expect(read("echo \"x $(a $(b \"$(c)\"))\" `d \\`e\\``") == ["c", "b | $(c)", "a | $(b \"$(c)\")", "e", "d | `e`", "echo | x $(a $(b \"$(c)\")) | `d \\`e\\``"])
+                #expect(read("x=$(a) b") == ["a", "x:=$(a) | b"])
+                #expect(read("echo ${y:-$(a)} $((1 + $(b)))") == ["a", "b", "echo | ${y:-$(a)} | $((1 + $(b)))"])
+                #expect(read("echo $( (a); b)") == ["a", "b", "echo | $( (a); b)"])
+                #expect(read("echo $( case x in x) a ;; esac ) z") == ["a", "echo | $( case x in x) a ;; esac ) | z"])
+            }
+
+            @Test func `assignments, words after quote removal and literalness`() throws {
+                let command = try #require(program(#"X=y Z="a b" cmd 'c d'"e"\ f "$g" h*"#).commands.first)
+                #expect(command.assignments.map(\.name) == ["X", "Z"])
+                #expect(command.assignments.map(\.value.text) == ["y", "a b"])
+                #expect(command.words.map(\.text) == ["cmd", "c de f", "$g", "h*"])
+                #expect(command.words.map(\.isLiteral) == [true, true, false, false])
+                #expect(read("cmd a=b") == ["cmd | a=b"])
+            }
+
+            @Test func `redirections with operator, descriptor and target`() {
+                #expect(read("a <in >out 2>>log 2>&1 >|c <>d <&0") == ["a | < in | > out | 2>> log | 2>& 1 | >| c | <> d | <& 0"])
+                #expect(read("{ a; } > x") == ["> x", "a"])
+                #expect(read("for f in y; do a; done >> x") == [">> x", "a"])
+                #expect(read("> x") == ["> x"])
+            }
+
+            @Test func `here-documents with their body and whether the delimiter was quoted`() throws {
+                let commands = program("a <<EOF\n$x $(b)\nEOF\nc <<'E' <<-\"F\"\n$(d)\nE\n\t\te\n\tF\nf").commands
+                #expect(commands.map(rendered) == ["b", "a | << EOF", "c | << E | <<- F", "f"])
+                #expect(commands[1].hereDocuments.map(\.body) == ["$x $(b)\n"])
+                #expect(commands[1].hereDocuments.map(\.quoting) == [.none])
+                #expect(commands[2].hereDocuments.map(\.body) == ["$(d)\n", "e\n"])
+                #expect(commands[2].hereDocuments.map(\.quoting) == [.double, .double])
+            }
+
+            @Test func `a here-document's end may be followed by a parenthesis in a substitution`() throws {
+                let commands = program("git commit -m \"$(cat <<'EOF'\nsay )\nEOF)\"; a").commands
+                #expect(commands.map(\.words.first?.text) == ["cat", "git", "a"])
+                #expect(commands[0].hereDocuments.map(\.body) == ["say )\n"])
+            }
+
+            @Test func `a backslash in double quotes is kept unless it escapes`() {
+                #expect(read(#"a "\n \$ \` \" \\""#) == [#"a | \n $ ` " \"#])
+            }
+
+            @Test func `braces are reserved only where a command word starts`() {
+                #expect(read("find . -exec a {} \\; ; echo } {") == ["find | . | -exec | a | {} | ;", "echo | } | {"])
+            }
+
+            @Test func `comments and line continuation`() {
+                #expect(read("a b#c # d; e\nf \\\ng h\\\ni &\\\n& j # \\\nk") == ["a | b#c", "f | g | hi", "j", "k"])
+            }
+
+            @Test func `the constructs of bash under its option`() throws {
+                #expect(read("a &> x |& b; c &>>y", bash: true) == ["a | &> x", "b", "c | &>> y"])
+                #expect(read("[[ -f x && a > b ]] && c <<< \"$d\"", bash: true) == ["[[ | -f | x | && | a | > | b | ]]", "c | <<< $d"])
+                #expect(read(#"a $'b\n\'c\x41'"#, bash: true) == ["a | b\n'cA"])
+                #expect(read("diff <(a) >(b)", bash: true) == ["a", "b", "diff | <(a) | >(b)"])
+                #expect(read("for ((i=0; i<3; i++)); do a; done; ((i++)); b", bash: true) == ["a", "b"])
+                #expect(read("x=(a b); function f { c; }", bash: true) == ["x:=(a b)", "c"])
+            }
+
+            @Test func `strict POSIX reads none of them`() {
+                #expect(read("a &> x") == ["a", "> x"])
+                #expect(read("[[ a && b ]]") == ["[[ | a", "b | ]]"])
+                #expect(read(#"a $'b'"#) == ["a | $b"])
+            }
+        }
+
+        @Suite
+        struct `Edge Case` {
+            @Test(arguments: [
+                "", "'", "\"", "`", "$(", "${", "$((", "((", "a <<", "a <<EOF", ")", "}", ";;", "fi done esac", "case", "case x in", "for", "a |", "a &&", "\\",
+                "a >", "[[", "x=(", "echo \"$(a", "((((", "case x in (", "f(", "f()", "$'", "<(",
+            ])
+            func `text it does not understand is read as far as it can be`(text: String) {
+                #expect(program(text).commands.count <= text.utf8.count)
+                #expect(program(text, bash: true).commands.count <= text.utf8.count)
+            }
+
+            @Test(arguments: ["$(", "(", "{ ", "if ", "for x in y; do ", "case x in x) ", "$((", "((", "f() ", "\"$(", "${a:-", "`", "<(", "[[ ", "a | "])
+            func `deep nesting ends`(opening: String) {
+                #expect(program(String(repeating: opening, count: 20_000)).commands.count <= 20_000 * opening.count)
+                #expect(program(String(repeating: opening, count: 20_000), bash: true).commands.count <= 20_000 * opening.count)
+            }
+
+            @Test func `substitutions nested as deep as people write them are all read`() {
+                let depth = 30
+                let text = String(repeating: "a $(", count: depth) + "b" + String(repeating: ")", count: depth)
+                let expected = Swift.Array(repeating: "a", count: depth).count
+                #expect(program(text).commands.dropFirst().count == expected)
+            }
+        }
+
+        @Suite(.serialized)
+        struct Performance {
+            @Test func `a text of 200 lines of 300 characters reads in well under a second`() {
+                let line = "s=s.replace(\"  a.b # c: \\n  x  y\\n\", \"  'a.b.swift # \") ; " + String(repeating: " ", count: 243)
+                let text =
+                    "python3 - <<'E'\n" + String(repeating: line + "\n", count: 200) + "open(p,'w').write(s)\nE\n"
+                    + String(repeating: line + "\n", count: 200)
+                let elapsed = ContinuousClock().measure { _ = program(text, bash: true) }
+                #expect(elapsed < .seconds(1))
+            }
+        }
+
+        @Suite
+        struct Integration {
+            @Test(arguments: [
+                ("cat > 'Sources/Shop SQL/Order.swift' <<'EOF'\nlet a = \"> b.swift\"\nEOF", ["cat | > \(order) | << EOF"]),
+                ("cat <<EOF >> \"Sources/Shop SQL/Order.swift\"\nx\nEOF\necho done", ["cat | << EOF | >> \(order)", "echo | done"]),
+                ("sed -i '' 's/a/b/' 'Sources/Shop SQL/Order.swift' && swift build 2>&1 | tail -3", ["sed | -i |  | s/a/b/ | \(order)", "swift | build | 2>& 1", "tail | -3"]),
+                ("perl -pi -e 's/a/b/' Sources/Shop\\ SQL/Order.swift", ["perl | -pi | -e | s/a/b/ | \(order)"]),
+                ("cd Sources; F=\"Shop SQL/Order.swift\"; echo x > \"$F\"", ["cd | Sources", "F:=Shop SQL/Order.swift", "echo | x | > $F"]),
+                ("for f in Sources/*/*.swift; do sed -i '' s/a/b/ \"$f\"; done", ["sed | -i |  | s/a/b/ | $f"]),
+                ("cp /tmp/New.swift 'Sources/Shop SQL/'", ["cp | /tmp/New.swift | Sources/Shop SQL/"]),
+                ("bash -lc \"echo x > Sources/A.swift\"", ["bash | -lc | echo x > Sources/A.swift"]),
+                ("git apply <<'E'\n--- a/Sources/Shop SQL/Order.swift\nE", ["git | apply | << E"]),
+                ("git mv Old.swift New.swift", ["git | mv | Old.swift | New.swift"]),
+                ("dd if=/tmp/x of=Order.swift", ["dd | if=/tmp/x | of=Order.swift"]),
+                ("swift format -i Order.swift", ["swift | format | -i | Order.swift"]),
+                ("ed Order.swift", ["ed | Order.swift"]),
+                ("tee Order.swift Other.txt", ["tee | Order.swift | Other.txt"]),
+                ("install /tmp/x Order.swift", ["install | /tmp/x | Order.swift"]),
+                ("echo \"$(a > Order.swift)\"", ["a | > Order.swift", "echo | $(a > Order.swift)"]),
+                ("if a; then b > Order.swift; fi; for x in y; do c > Order.swift; done", ["a", "b | > Order.swift", "c | > Order.swift"]),
+                (
+                    "timeout 60 nice -n 5 env -u X xcrun --toolchain swift command exec time a > Order.swift",
+                    ["timeout | 60 | nice | -n | 5 | env | -u | X | xcrun | --toolchain | swift | command | exec | time | a | > Order.swift"]
+                ),
+                ("cat 'Sources/Shop SQL/Order.swift' 2>/dev/null", ["cat | \(order) | 2> /dev/null"]),
+                ("grep -rn '> x.swift' Sources", ["grep | -rn | > x.swift | Sources"]),
+                ("git diff > /dev/null 2>&1", ["git | diff | > /dev/null | 2>& 1"]),
+                ("swift test 2>&1 | grep -i error", ["swift | test | 2>& 1", "grep | -i | error"]),
+                ("sed -n 1,20p Package.swift", ["sed | -n | 1,20p | Package.swift"]),
+                ("perl -MList::Util=first -ne 'print if /x/' Order.swift", ["perl | -MList::Util=first | -ne | print if /x/ | Order.swift"]),
+            ])
+            func `the commands that write, and those that do not`(text: String, expected: [String]) {
+                #expect(read(text) == expected)
+            }
+
+            @Test(arguments: [
+                ("swift package update > log 2>&1", ["swift | package | update | > log | 2>& 1"]),
+                ("swift package update | tail", ["swift | package | update", "tail"]),
+                ("(swift package update)", ["swift | package | update"]),
+                ("rm -f Package.resolved && swift package update --dry-run", ["rm | -f | Package.resolved", "swift | package | update | --dry-run"]),
+                ("swift package --scratch-path '/a b/c' update", ["swift | package | --scratch-path | /a b/c | update"]),
+                ("swift package update --scratch-path \"/a b/c\"", ["swift | package | update | --scratch-path | /a b/c"]),
+                ("swift package resolve --scratch-path x", ["swift | package | resolve | --scratch-path | x"]),
+                ("swift package edit alpha; swift build --only-use-versions-from-resolved-file", ["swift | package | edit | alpha", "swift | build | --only-use-versions-from-resolved-file"]),
+                ("git diff Package.resolved; git rm -q --cached Package.resolved", ["git | diff | Package.resolved", "git | rm | -q | --cached | Package.resolved"]),
+                ("git add Package.resolved Sources && git commit -m \"…\"", ["git | add | Package.resolved | Sources", "git | commit | -m | …"]),
+                ("grep x Package.resolved | grep revision", ["grep | x | Package.resolved", "grep | revision"]),
+                ("gh issue comment 1 -F - <<'E'\n`swift package update alpha`\nE", ["gh | issue | comment | 1 | -F | - | << E"]),
+                ("git checkout -- Sources; git -C alpha checkout -q Package.resolved", ["git | checkout | -- | Sources", "git | -C | alpha | checkout | -q | Package.resolved"]),
+                (
+                    "git restore --source=HEAD Package.resolved; git restore --staged Package.resolved",
+                    ["git | restore | --source=HEAD | Package.resolved", "git | restore | --staged | Package.resolved"]
+                ),
+                (
+                    "git stash push -- Package.resolved; git reset --hard origin/main; git checkout main",
+                    ["git | stash | push | -- | Package.resolved", "git | reset | --hard | origin/main", "git | checkout | main"]
+                ),
+                ("swift package update --traits Command --netrc-file f --sanitize address", ["swift | package | update | --traits | Command | --netrc-file | f | --sanitize | address"]),
+            ])
+            func `the pins that pass`(text: String, expected: [String]) {
+                #expect(read(text) == expected)
+            }
+
+            @Test(arguments: [
+                ("swift package update alpha beta", ["swift | package | update | alpha | beta"]),
+                ("cd x && swift package update alpha", ["cd | x", "swift | package | update | alpha"]),
+                ("export X=y && swift package update alpha", ["export | X=y", "swift | package | update | alpha"]),
+                ("X=y swift package update alpha", ["X:=y | swift | package | update | alpha"]),
+                ("swift package resolve alpha --version 1.2.3", ["swift | package | resolve | alpha | --version | 1.2.3"]),
+                ("swift package resolve --revision abc123 alpha", ["swift | package | resolve | --revision | abc123 | alpha"]),
+                ("git checkout HEAD~1 -- Package.resolved", ["git | checkout | HEAD~1 | -- | Package.resolved"]),
+                ("git restore -s origin/main -- Package.resolved", ["git | restore | -s | origin/main | -- | Package.resolved"]),
+                ("git show HEAD:Package.resolved > Package.resolved", ["git | show | HEAD:Package.resolved | > Package.resolved"]),
+                ("git add -f Package.resolved", ["git | add | -f | Package.resolved"]),
+                ("sed -i '' 's/abc/def/' Package.resolved", ["sed | -i |  | s/abc/def/ | Package.resolved"]),
+                ("cp ../other/Package.resolved .; mv /tmp/Package.resolved ./", ["cp | ../other/Package.resolved | .", "mv | /tmp/Package.resolved | ./"]),
+                ("bash -lc 'swift package update alpha'", ["bash | -lc | swift package update alpha"]),
+                ("if a; then swift package update alpha; fi", ["a", "swift | package | update | alpha"]),
+                ("x/lane.sh swift package update alpha", ["x/lane.sh | swift | package | update | alpha"]),
+                ("perl -0pi -e x Package.resolved; sed -Ei x Package.resolved", ["perl | -0pi | -e | x | Package.resolved", "sed | -Ei | x | Package.resolved"]),
+                ("echo \"$(echo x > Package.resolved)\"", ["echo | x | > Package.resolved", "echo | $(echo x > Package.resolved)"]),
+            ])
+            func `the pins that are refused`(text: String, expected: [String]) {
+                #expect(read(text) == expected)
+            }
+
+            @Test func `a script on standard input is the body of a here-document`() throws {
+                let command = try #require(program("python3 - <<'EOF'\nopen('Package.resolved','w')\nEOF").commands.first)
+                #expect(command.words.map(\.text) == ["python3", "-"])
+                #expect(command.hereDocuments.map(\.body) == ["open('Package.resolved','w')\n"])
+            }
+        }
+    }
+#endif
