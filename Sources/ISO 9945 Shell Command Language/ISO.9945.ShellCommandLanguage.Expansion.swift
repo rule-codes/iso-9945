@@ -6,6 +6,11 @@
             public let folder: Swift::String
 
             public let command: Command.Simple
+
+            public init(folder: Swift::String, command: Command.Simple) {
+                self.folder = folder
+                self.command = command
+            }
         }
     }
 #endif

@@ -143,6 +143,10 @@ let package = Package(
             targets: ["ISO 9945 Shell Command Language"]
         ),
         .library(
+            name: "ISO 9945 Utility Write",
+            targets: ["ISO 9945 Utility Write"]
+        ),
+        .library(
             name: "ISO 9945 Utility Syntax",
             targets: ["ISO 9945 Utility Syntax"]
         ),
@@ -296,6 +300,19 @@ let package = Package(
         .testTarget(
             name: "ISO 9945 Shell Command Language Tests",
             dependencies: [.target(name: "ISO 9945 Shell Command Language")]
+        ),
+
+        .target(
+            name: "ISO 9945 Utility Write",
+            dependencies: [
+                .target(name: "ISO 9945 Shell Command Language"),
+                .target(name: "ISO 9945 Utility", condition: .when(traits: ["ShellCommandLanguage"])),
+                .product(name: "Path", package: "path", condition: .when(traits: ["ShellCommandLanguage"])),
+            ]
+        ),
+        .testTarget(
+            name: "ISO 9945 Utility Write Tests",
+            dependencies: [.target(name: "ISO 9945 Utility Write")]
         ),
 
         .target(

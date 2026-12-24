@@ -8,6 +8,16 @@
             public internal(set) var words: [ISO.`9945`.ShellCommandLanguage.Word] = []
 
             public internal(set) var redirections: [ISO.`9945`.ShellCommandLanguage.Redirection] = []
+
+            public init(
+                assignments: [ISO.`9945`.ShellCommandLanguage.Assignment] = [],
+                words: [ISO.`9945`.ShellCommandLanguage.Word] = [],
+                redirections: [ISO.`9945`.ShellCommandLanguage.Redirection] = []
+            ) {
+                self.assignments = assignments
+                self.words = words
+                self.redirections = redirections
+            }
         }
     }
 

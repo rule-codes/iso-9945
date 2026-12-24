@@ -1,0 +1,144 @@
+#if ShellCommandLanguage && !os(Windows)
+    import ISO_9945_Utility_Write
+    import Testing
+
+    private let order = "/w/Sources/Shop SQL/Order.swift"
+
+    private var extended: ISO.`9945`.Utility.Write.Table {
+        var table = ISO.`9945`.Utility.Write.Table.posix
+        table.rules["sed"] = .init(
+            .operands(.every(.changed, script: ["-e", "-f"])),
+            values: ["-e", "-f"],
+            attached: ["-i"],
+            required: ["-i", "--in-place"]
+        )
+        table.rules["perl"] = .init(
+            .operands(.every(.changed, script: ["-e", "-E"])),
+            values: ["-e", "-E"],
+            attached: ["-i", "-I", "-M"],
+            required: ["-i"]
+        )
+        table.rules["install"] = .init(.operands(.destination()), values: ["-m", "-o", "-g"])
+        table.rules["bash"] = .init(.text(option: "-c", options: .bash), values: ["-o"])
+        table.rules["xcrun"] = .init(.command(), values: ["--toolchain", "--sdk"])
+        table.rules["lane.sh"] = .init(.command())
+        return table
+    }
+
+    private func writes(
+        _ text: String,
+        folders: Set<String> = [],
+        table: ISO.`9945`.Utility.Write.Table = .posix
+    ) -> [String] {
+        let program = ISO.`9945`.ShellCommandLanguage.Program(reading: text, options: .bash)
+        return table.writes(of: program.expansions(folder: "/w", home: "/h"), home: "/h") { folders.contains($0.description) }
+            .map { "\($0.manner) \($0.path.description)" }
+    }
+
+    @Suite
+    struct `ISO.9945.Utility.Write Tests` {
+        @Test func `the targets of redirections`() {
+            #expect(
+                writes("a > b 2> c >> d >| e <> f &> g &>> h >& i") == [
+                    "created /w/b", "created /w/c", "appended /w/d", "created /w/e", "changed /w/f", "created /w/g", "appended /w/h", "created /w/i",
+                ]
+            )
+            #expect(writes("a < b 2>&1 >&2 3>&- > /dev/null 2>/dev/stderr <<< x") == [])
+        }
+
+        @Test func `a here-document into a file, whatever its body says`() {
+            #expect(writes("cat > 'Sources/Shop SQL/Order.swift' <<'EOF'\nlet a = \"> b.swift\"\nEOF") == ["created \(order)"])
+            #expect(writes("cat <<EOF >> \"Sources/Shop SQL/Order.swift\"\nbody\nEOF\necho done") == ["appended \(order)"])
+        }
+
+        @Test func `a variable, a change of folder and a loop`() {
+            #expect(writes("cd Sources; F=\"Shop SQL/Order.swift\"; echo x > \"$F\"") == ["created \(order)"])
+            #expect(writes("for f in a b; do echo x > \"$f.swift\"; done") == ["created /w/a.swift", "created /w/b.swift"])
+        }
+
+        @Test func `inside a substitution, after then and do`() {
+            #expect(writes("echo \"$(a > b)\"") == ["created /w/b"])
+            #expect(writes("if a; then tee b; fi; while c; do touch d; done") == ["created /w/b", "created /w/d"])
+        }
+
+        @Test func `cp writes its destination, and inside a folder`() {
+            #expect(writes("cp /tmp/New.swift 'Sources/Shop SQL/'") == ["created /w/Sources/Shop SQL/New.swift"])
+            #expect(writes("cp a b d", folders: ["/w/d"]) == ["created /w/d/a", "created /w/d/b"])
+            #expect(writes("cp x/a d", folders: ["/w/d"]) == ["created /w/d/a"])
+            #expect(writes("cp -p a b") == ["created /w/b"])
+            #expect(writes("cp --help; cp a") == [])
+        }
+
+        @Test func `mv writes its destination and removes its sources`() {
+            #expect(writes("mv /tmp/a ./") == ["created /w/a", "removed /tmp/a"])
+            #expect(writes("mv --help") == [])
+        }
+
+        @Test func `tee writes and appends`() {
+            #expect(writes("tee a b; tee -a c") == ["created /w/a", "created /w/b", "appended /w/c"])
+            #expect(writes("a | tee") == [])
+        }
+
+        @Test func `touch, dd, ed and ex`() {
+            #expect(writes("touch -r a b") == ["created /w/b"])
+            #expect(writes("touch --help") == [])
+            #expect(writes("dd if=/tmp/x of=Order.swift bs=1") == ["created /w/Order.swift"])
+            #expect(writes("dd if=a of=/dev/null") == [])
+            #expect(writes("ed -s -p '>' Order.swift; ex -c wq a") == ["changed /w/Order.swift", "changed /w/a"])
+            #expect(writes("ed; ex -t tag") == [])
+        }
+
+        @Test func `ln, rm and unlink`() {
+            #expect(writes("ln -s a b; ln -s /x/c") == ["created /w/b", "created /w/c"])
+            #expect(writes("ln --help") == [])
+            #expect(writes("rm -rf a -- -b; unlink c") == ["removed /w/a", "removed /w/-b", "removed /w/c"])
+            #expect(writes("rm -f; unlink") == [])
+        }
+
+        @Test func `a command that only reads writes nothing`() {
+            #expect(writes("cat 'Sources/Shop SQL/Order.swift' 2>/dev/null") == [])
+            #expect(writes("grep -rn '> x.swift' Sources") == [])
+            #expect(writes("git diff > /dev/null 2>&1; swift test 2>&1 | grep -i error") == [])
+            #expect(writes("sed -n 1,20p Package.swift", table: extended) == [])
+            #expect(writes("perl -MList::Util=first -ne 'print if /x/' Order.swift", table: extended) == [])
+        }
+
+        @Test func `the words that run another command are followed`() {
+            for text in [
+                "command tee a", "exec tee a", "time tee a", "nice -n 5 tee a", "nohup tee a", "timeout 60 tee a",
+                "timeout -s KILL 60 tee a", "env -i -u X N=v tee a", "sh -c 'tee a'", "nice timeout 1 env tee a",
+            ] {
+                #expect(writes(text) == ["created /w/a"], "\(text)")
+            }
+            #expect(writes("command -v tee a; env N=v; timeout 60; sh a b; printf x | xargs rm") == [])
+            #expect(writes("xargs -I {} cp {} d/ < list").count == 1)
+            #expect(writes("sh -c 'cat a'; time cat a; xargs cat") == [])
+            #expect(writes("sh -c 'cd s && echo x > a'; echo y > b") == ["created /w/s/a", "created /w/b"])
+            #expect(writes("timeout 1 cp a b > log") == ["created /w/log", "created /w/b"])
+        }
+
+        @Test func `a caller adds utilities POSIX does not define`() {
+            #expect(writes("sed -i '' 's/a/b/' 'Sources/Shop SQL/Order.swift' && swift build 2>&1 | tail -3", table: extended) == ["changed \(order)"])
+            #expect(writes("sed -Ei -e s/a/b/ x", table: extended) == ["changed /w/x"])
+            #expect(writes(#"perl -pi -e 's/a/b/' Sources/Shop\ SQL/Order.swift"#, table: extended) == ["changed \(order)"])
+            #expect(writes("install -m 644 /tmp/x Order.swift", table: extended) == ["created /w/Order.swift"])
+            #expect(writes("bash -lc \"echo x > Sources/A.swift\"", table: extended) == ["created /w/Sources/A.swift"])
+            #expect(writes("xcrun --toolchain swift tee a; /x/lane.sh tee b", table: extended) == ["created /w/a", "created /w/b"])
+        }
+
+        @Test func `a path that is not known is kept as written`() {
+            let program = ISO.`9945`.ShellCommandLanguage.Program(reading: "echo x > \"$U/a\"")
+            let found = ISO.`9945`.Utility.Write.Table.posix.writes(
+                of: program.expansions(folder: "/w", home: "/h"),
+                home: "/h"
+            ) { _ in false }
+            #expect(found.map(\.path.description) == ["$U/a"])
+            #expect(found.map(\.isLiteral) == [false])
+        }
+
+        @Test func `the text of sh is read to a depth of three`() {
+            #expect(writes(#"sh -c "sh -c \"sh -c 'tee a'\"""#) == ["created /w/a"])
+            #expect(writes(#"sh -c "sh -c \"sh -c \\\"sh -c 'tee a'\\\"\"""#) == [])
+        }
+    }
+#endif

@@ -32,6 +32,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "ISO 9945 Kernel Test Support", package: "iso-9945")`
 - `.product(name: "ISO 9945 Utility Coder", package: "iso-9945")`
 - `.product(name: "ISO 9945 Shell Command Language", package: "iso-9945")`
+- `.product(name: "ISO 9945 Utility Write", package: "iso-9945")`
 - `.product(name: "ISO 9945 Utility Syntax", package: "iso-9945")`
 - `.product(name: "ISO 9945 Utility Syntax Test Support", package: "iso-9945")`
 
@@ -60,6 +61,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `ISO 9945 Kernel Test Support` (library)
 - `ISO 9945 Utility Coder` (library)
 - `ISO 9945 Shell Command Language` (library)
+- `ISO 9945 Utility Write` (library)
 - `ISO 9945 Utility Syntax` (library)
 - `ISO 9945 Utility Syntax Test Support` (library)
 
