@@ -1,5 +1,8 @@
+import Product_Macro
+
 extension ISO.`9945`.Kernel.Socket.Address {
 
+    @Memberwise
     public struct Info: Sendable, Equatable {
 
         public let family: ISO.`9945`.Kernel.Socket.Address.Family
@@ -12,23 +15,8 @@ extension ISO.`9945`.Kernel.Socket.Address {
 
         public let length: ISO.`9945`.Kernel.Socket.Address.Length
 
+        @Default(nil)
         public let canonical: String?
-
-        public init(
-            family: ISO.`9945`.Kernel.Socket.Address.Family,
-            kind: ISO.`9945`.Kernel.Socket.Kind,
-            protocol: Int32,
-            address: ISO.`9945`.Kernel.Socket.Address.Storage,
-            length: ISO.`9945`.Kernel.Socket.Address.Length,
-            canonical: String? = nil
-        ) {
-            self.family = family
-            self.kind = kind
-            self.protocol = `protocol`
-            self.address = address
-            self.length = length
-            self.canonical = canonical
-        }
     }
 }
 

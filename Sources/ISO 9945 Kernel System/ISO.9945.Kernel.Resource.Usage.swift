@@ -1,9 +1,11 @@
 public import Cardinal
 public import Error
 internal import ISO_9945_C_Library
+import Product_Macro
 
 extension ISO.`9945`.Kernel.Resource {
 
+    @Memberwise
     public struct Usage: Sendable, Hashable {
 
         public var user: Duration
@@ -15,14 +17,6 @@ extension ISO.`9945`.Kernel.Resource {
         public var faults: Faults
 
         public var switches: Switches
-
-        public init(user: Duration, system: Duration, peak: Cardinal, faults: Faults, switches: Switches) {
-            self.user = user
-            self.system = system
-            self.peak = peak
-            self.faults = faults
-            self.switches = switches
-        }
     }
 }
 

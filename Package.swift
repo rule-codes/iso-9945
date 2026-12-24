@@ -256,6 +256,7 @@ let package = Package(
             ]
         ),
         .package(url: "https://github.com/rule-codes/serializer", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
         .target(
@@ -359,6 +360,7 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "String", package: "string"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
 
@@ -421,6 +423,7 @@ let package = Package(
                 .target(name: "ISO 9945"),
                 .product(name: "IETF RFC 768", package: "ietf-rfc-768"),
                 .product(name: "IETF RFC 791", package: "ietf-rfc-791"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
 
@@ -533,6 +536,7 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Error", package: "error"),
                 .product(name: "Memory", package: "memory"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
 
