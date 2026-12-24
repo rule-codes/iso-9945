@@ -9,7 +9,7 @@ import String
     enum `ISO.9945.Kernel.Environment Tests` {}
 
     extension `ISO.9945.Kernel.Environment Tests` {
-        @Suite
+        @Suite(.serialized)
         struct Test {
             @Suite struct Unit {}
             @Suite struct `Edge Case` {}
