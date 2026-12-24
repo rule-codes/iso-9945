@@ -10,16 +10,19 @@
 
         @usableFromInline
         internal static func captureError() -> Loader.Message {
-            if let cstr = unsafe dlerror() {
-                let u8Ptr = unsafe UnsafePointer<UInt8>(cstr)
-                let view = unsafe String::String.Borrowed(
-                    u8Ptr,
-                    count: String::String.count(of: u8Ptr)
-                )
-                return unsafe Loader.Message(copying: view)
-            }
+            pendingError() ?? Loader.Message(ascii: "unknown error")
+        }
 
-            return Loader.Message(ascii: "unknown error")
+        internal static func pendingError() -> Loader.Message? {
+            guard let cstr = unsafe dlerror() else {
+                return nil
+            }
+            let u8Ptr = unsafe UnsafePointer<UInt8>(cstr)
+            let view = unsafe String::String.Borrowed(
+                u8Ptr,
+                count: String::String.count(of: u8Ptr)
+            )
+            return unsafe Loader.Message(copying: view)
         }
     }
 #endif
