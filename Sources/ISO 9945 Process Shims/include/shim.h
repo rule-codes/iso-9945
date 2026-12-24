@@ -94,6 +94,7 @@ static inline int swift_execve(
 #include <signal.h>
 #include <spawn.h>
 #if defined(__APPLE__)
+#include <pthread/spawn.h>
 #include <sys/qos.h>
 #endif
 #if defined(__linux__) && !defined(POSIX_SPAWN_SETSID)
