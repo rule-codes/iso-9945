@@ -2,7 +2,7 @@
     public import String
     @_spi(Syscall) import ISO_9945
 
-    internal import ISO_9945_C_Library
+    public import ISO_9945_C_Library
 
     extension ISO.`9945`.Kernel.File.Stats {
 
@@ -101,7 +101,8 @@
     }
 
     extension ISO.`9945`.Kernel.File.Stats.Error {
-        internal init(posixErrno code: Int32) {
+        @_spi(Syscall)
+        public init(posixErrno code: Int32) {
             let errorCode = Error::Error.Code.posix(code)
             if let e = ISO.`9945`.Kernel.Descriptor.Validity.Error(code: errorCode) {
                 self = .handle(e)
@@ -227,7 +228,8 @@
 
     extension ISO.`9945`.Kernel.File.Stats.Kind {
 
-        internal init(mode: mode_t) {
+        @_spi(Syscall)
+        public init(mode: mode_t) {
             let fileType = mode & S_IFMT
             switch fileType {
             case S_IFREG:

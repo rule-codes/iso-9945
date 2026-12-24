@@ -51,7 +51,8 @@
 
     extension ISO.`9945`.Kernel.File.Flush.Error {
 
-        internal static func current() -> Self {
+        @_spi(Syscall)
+        public static func current() -> Self {
             let code = Error::Error.Code.captureErrno()
             if let handleError = ISO.`9945`.Kernel.Descriptor.Validity.Error(code: code) {
                 return .handle(handleError)
