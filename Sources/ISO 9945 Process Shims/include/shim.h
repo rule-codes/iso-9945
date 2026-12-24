@@ -153,7 +153,11 @@ struct swift_spawn_operation {
 #if !CPOSIX_PROCESS_SPAWN_UNAVAILABLE
 // The posix_spawn actions come first: the handle is also a `posix_spawn_file_actions_t *`.
 struct swift_spawn_actions {
+#if defined(__APPLE__)
+    posix_spawn_file_actions_t _Nullable actions;
+#else
     posix_spawn_file_actions_t actions;
+#endif
     struct swift_spawn_operation * _Nullable operations;
     size_t count;
 };
