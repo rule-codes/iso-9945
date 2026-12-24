@@ -96,6 +96,19 @@
 
     extension ISO.`9945`.Kernel.IO.Read {
 
+        public static func read(
+            _ lent: ISO.`9945`.Kernel.Descriptor.Lent,
+            into span: inout Span<Byte>.Mutable
+        ) throws(Error) -> Cardinal {
+            try span.withUnsafeMutableBytes {
+                (buffer: UnsafeMutableRawBufferPointer) throws(Error) -> Cardinal in
+                try unsafe read(fd: lent.number, into: buffer)
+            }
+        }
+    }
+
+    extension ISO.`9945`.Kernel.IO.Read {
+
         @_disfavoredOverload
         public static func read(
             _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,

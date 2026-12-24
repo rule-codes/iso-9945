@@ -19,6 +19,8 @@
 
     extension ISO.`9945`.Kernel.Descriptor.Lent {
 
+        public static let standardInput = Self(number: 0)
+
         public static let standardOutput = Self(number: 1)
     }
 #endif
