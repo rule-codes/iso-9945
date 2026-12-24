@@ -59,7 +59,9 @@ extension ISO.`9945`.Kernel.Process.Spawn {
         envp: UnsafePointer<UnsafePointer<CChar>?>?,
         actions: borrowing Actions,
         isolation: Isolation = .inherited,
-        group: ISO.`9945`.Kernel.Process.Group.Target? = nil
+        group: ISO.`9945`.Kernel.Process.Group.Target? = nil,
+        session: Session = .inherited,
+        quality: UInt32? = nil
     ) throws(ISO.`9945`.Kernel.Process.Error) -> ISO.`9945`.Kernel.Process.ID {
         var pid: pid_t = 0
 
@@ -71,7 +73,7 @@ extension ISO.`9945`.Kernel.Process.Spawn {
             }
 
         let rc =
-            isolation == .isolated || leader != nil
+            isolation == .isolated || leader != nil || session == .new || quality != nil
             ? unsafe swift_posix_spawn_attributed(
                 &pid,
                 path,
@@ -79,6 +81,8 @@ extension ISO.`9945`.Kernel.Process.Spawn {
                 isolation == .isolated ? 1 : 0,
                 leader == nil ? 0 : 1,
                 leader ?? 0,
+                session == .new ? 1 : 0,
+                quality ?? 0,
                 argv,
                 envp
             )
@@ -98,7 +102,9 @@ extension ISO.`9945`.Kernel.Process.Spawn {
         envp: UnsafePointer<UnsafePointer<Path.Char>?>?,
         actions: borrowing Actions,
         isolation: Isolation = .inherited,
-        group: ISO.`9945`.Kernel.Process.Group.Target? = nil
+        group: ISO.`9945`.Kernel.Process.Group.Target? = nil,
+        session: Session = .inherited,
+        quality: UInt32? = nil
     ) throws(ISO.`9945`.Kernel.Process.Error) -> ISO.`9945`.Kernel.Process.ID {
         let pathCChar = unsafe UnsafePointer<CChar>(path)
         let argvCChar = unsafe UnsafeRawPointer(argv).assumingMemoryBound(
@@ -114,7 +120,9 @@ extension ISO.`9945`.Kernel.Process.Spawn {
             envp: envpCChar,
             actions: actions,
             isolation: isolation,
-            group: group
+            group: group,
+            session: session,
+            quality: quality
         )
     }
 }

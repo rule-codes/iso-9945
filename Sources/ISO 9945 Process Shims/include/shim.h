@@ -93,6 +93,12 @@ static inline int swift_execve(
 
 #include <signal.h>
 #include <spawn.h>
+#if defined(__APPLE__)
+#include <sys/qos.h>
+#endif
+#if defined(__linux__) && !defined(POSIX_SPAWN_SETSID)
+#define POSIX_SPAWN_SETSID 0x80
+#endif
 #include <fcntl.h>
 #include <stdlib.h>
 #include <errno.h>
@@ -127,18 +133,54 @@ static inline int swift_posix_spawn(
 #endif
 }
 
+enum swift_spawn_operation_kind {
+    SWIFT_SPAWN_DUP2,
+    SWIFT_SPAWN_CLOSE,
+    SWIFT_SPAWN_OPEN,
+    SWIFT_SPAWN_CHDIR
+};
+
+struct swift_spawn_operation {
+    int kind;
+    int source;
+    int target;
+    int flags;
+    mode_t mode;
+    char * _Nullable path;
+};
+
+#if !CPOSIX_PROCESS_SPAWN_UNAVAILABLE
+// The posix_spawn actions come first: the handle is also a `posix_spawn_file_actions_t *`.
+struct swift_spawn_actions {
+    posix_spawn_file_actions_t actions;
+    struct swift_spawn_operation * _Nullable operations;
+    size_t count;
+};
+#endif
+
+int swift_spawn_record(
+    void * _Nonnull handle,
+    int kind,
+    int source,
+    int target,
+    int flags,
+    mode_t mode,
+    const char * _Nullable path
+);
+void swift_spawn_forget(void * _Nonnull handle);
+
 static inline void * _Nullable swift_posix_spawn_file_actions_init(int * _Nonnull result) {
 #if CPOSIX_PROCESS_SPAWN_UNAVAILABLE
     *result = ENOSYS;
     return NULL;
 #else
-    posix_spawn_file_actions_t *actions =
-        (posix_spawn_file_actions_t *)malloc(sizeof(posix_spawn_file_actions_t));
+    struct swift_spawn_actions *actions =
+        (struct swift_spawn_actions *)calloc(1, sizeof(struct swift_spawn_actions));
     if (actions == NULL) {
         *result = ENOMEM;
         return NULL;
     }
-    int rc = posix_spawn_file_actions_init(actions);
+    int rc = posix_spawn_file_actions_init(&actions->actions);
     if (rc != 0) {
         free(actions);
         *result = rc;
@@ -156,7 +198,8 @@ static inline int swift_posix_spawn_file_actions_destroy(void * _Nonnull handle)
 #else
     posix_spawn_file_actions_t *actions = (posix_spawn_file_actions_t *)handle;
     int rc = posix_spawn_file_actions_destroy(actions);
-    free(actions);
+    swift_spawn_forget(handle);
+    free(handle);
     return rc;
 #endif
 }
@@ -177,7 +220,8 @@ static inline int swift_posix_spawn_file_actions_addopen(
     return ENOSYS;
 #else
     posix_spawn_file_actions_t *actions = (posix_spawn_file_actions_t *)handle;
-    return posix_spawn_file_actions_addopen(actions, fildes, path, oflag, mode);
+    int rc = posix_spawn_file_actions_addopen(actions, fildes, path, oflag, mode);
+    return rc != 0 ? rc : swift_spawn_record(handle, SWIFT_SPAWN_OPEN, -1, fildes, oflag, mode, path);
 #endif
 }
 
@@ -193,7 +237,8 @@ static inline int swift_posix_spawn_file_actions_adddup2(
     return ENOSYS;
 #else
     posix_spawn_file_actions_t *actions = (posix_spawn_file_actions_t *)handle;
-    return posix_spawn_file_actions_adddup2(actions, fildes, newfildes);
+    int rc = posix_spawn_file_actions_adddup2(actions, fildes, newfildes);
+    return rc != 0 ? rc : swift_spawn_record(handle, SWIFT_SPAWN_DUP2, fildes, newfildes, 0, 0, NULL);
 #endif
 }
 
@@ -207,7 +252,8 @@ static inline int swift_posix_spawn_file_actions_addclose(
     return ENOSYS;
 #else
     posix_spawn_file_actions_t *actions = (posix_spawn_file_actions_t *)handle;
-    return posix_spawn_file_actions_addclose(actions, fildes);
+    int rc = posix_spawn_file_actions_addclose(actions, fildes);
+    return rc != 0 ? rc : swift_spawn_record(handle, SWIFT_SPAWN_CLOSE, -1, fildes, 0, 0, NULL);
 #endif
 }
 
@@ -230,10 +276,11 @@ static inline int swift_posix_spawn_file_actions_addchdir(
 #else
     posix_spawn_file_actions_t *actions = (posix_spawn_file_actions_t *)handle;
 #if defined(__APPLE__) && defined(__MAC_OS_X_VERSION_MIN_REQUIRED) && (__MAC_OS_X_VERSION_MIN_REQUIRED >= 260000)
-    return posix_spawn_file_actions_addchdir(actions, path);
+    int rc = posix_spawn_file_actions_addchdir(actions, path);
 #else
-    return posix_spawn_file_actions_addchdir_np(actions, path);
+    int rc = posix_spawn_file_actions_addchdir_np(actions, path);
 #endif
+    return rc != 0 ? rc : swift_spawn_record(handle, SWIFT_SPAWN_CHDIR, -1, -1, 0, 0, path);
 #endif
 }
 
@@ -270,6 +317,8 @@ static inline int swift_posix_spawn_attributed(
     int isolated,
     int grouped,
     pid_t group,
+    int session,
+    unsigned int quality,
     const char * _Nullable const * _Nonnull argv,
     const char * _Nullable const * _Nullable envp
 ) {
@@ -280,6 +329,8 @@ static inline int swift_posix_spawn_attributed(
     (void)isolated;
     (void)grouped;
     (void)group;
+    (void)session;
+    (void)quality;
     (void)argv;
     (void)envp;
     return ENOSYS;
@@ -310,6 +361,16 @@ static inline int swift_posix_spawn_attributed(
         rc = posix_spawnattr_setpgroup(&attributes, group);
         flags |= POSIX_SPAWN_SETPGROUP;
     }
+    if (session) {
+        flags |= POSIX_SPAWN_SETSID;
+    }
+    if (rc == 0 && quality != 0) {
+#if defined(__APPLE__)
+        rc = posix_spawnattr_set_qos_class_np(&attributes, (qos_class_t)quality);
+#else
+        rc = ENOTSUP;
+#endif
+    }
     if (rc == 0) {
         rc = posix_spawnattr_setflags(&attributes, flags);
     }
@@ -327,6 +388,40 @@ static inline int swift_posix_spawn_attributed(
     return rc != 0 ? rc : destroyed;
 #endif
 }
+
+enum swift_spawn_step {
+    SWIFT_SPAWN_STEP_FORK,
+    SWIFT_SPAWN_STEP_SIGNALS,
+    SWIFT_SPAWN_STEP_SESSION,
+    SWIFT_SPAWN_STEP_LEADER,
+    SWIFT_SPAWN_STEP_REDIRECT,
+    SWIFT_SPAWN_STEP_SUPPLEMENTARY,
+    SWIFT_SPAWN_STEP_GROUP,
+    SWIFT_SPAWN_STEP_USER,
+    SWIFT_SPAWN_STEP_DIRECTORY,
+    SWIFT_SPAWN_STEP_EXECUTE,
+    SWIFT_SPAWN_STEP_QUALITY
+};
+
+// `user` and `group` are NULL where not stated, `supplementary_count` negative.
+// Starts a child by fork and execve. Returns 0, or the errno of the step stored in `step`;
+// after a failure no child is left.
+int swift_spawn_forked(
+    pid_t * _Nonnull pid,
+    const char * _Nonnull path,
+    const void * _Nonnull handle,
+    int isolated,
+    int session,
+    int grouped,
+    pid_t leader,
+    const uid_t * _Nullable user,
+    const gid_t * _Nullable group,
+    int supplementary_count,
+    const gid_t * _Nullable supplementary,
+    const char * _Nullable const * _Nonnull argv,
+    const char * _Nullable const * _Nullable envp,
+    int * _Nonnull step
+);
 
 #endif
 
