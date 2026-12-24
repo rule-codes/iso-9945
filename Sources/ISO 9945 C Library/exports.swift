@@ -6,4 +6,6 @@
     @_exported public import Musl
 #elseif canImport(Android)
     @_exported public import Android
+#elseif canImport(WASILibc)
+    @_exported public import WASILibc
 #endif

@@ -81,7 +81,9 @@ internal import ISO_9945_C_Library
         public static let EPROTOTYPE = Self.posix(ISO_9945_C_Library::EPROTOTYPE)
         public static let ERANGE = Self.posix(ISO_9945_C_Library::ERANGE)
         public static let EROFS = Self.posix(ISO_9945_C_Library::EROFS)
-        public static let ESOCKTNOSUPPORT = Self.posix(ISO_9945_C_Library::ESOCKTNOSUPPORT)
+        #if !os(WASI)
+            public static let ESOCKTNOSUPPORT = Self.posix(ISO_9945_C_Library::ESOCKTNOSUPPORT)
+        #endif
         public static let ESPIPE = Self.posix(ISO_9945_C_Library::ESPIPE)
         public static let ESRCH = Self.posix(ISO_9945_C_Library::ESRCH)
         public static let ESTALE = Self.posix(ISO_9945_C_Library::ESTALE)
