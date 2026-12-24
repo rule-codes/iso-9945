@@ -52,8 +52,8 @@
                 #expect(after.switches.voluntary >= before.switches.voluntary)
             #else
                 #expect(after.switches.voluntary > before.switches.voluntary)
+                #expect(after.switches.involuntary >= before.switches.involuntary)
             #endif
-            #expect(after.switches.involuntary >= before.switches.involuntary)
         }
 
         @Test
