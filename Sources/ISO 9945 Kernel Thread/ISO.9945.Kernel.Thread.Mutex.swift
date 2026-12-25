@@ -10,7 +10,7 @@ extension ISO.`9945`.Kernel.Thread {
         // REASON: this type is the binding of POSIX's pthread_mutex_t, which pthread_cond_wait needs; Lock<Value> and Mutex are built above it, not below.
         private var mutex: pthread_mutex_t
 
-        public init() {
+        public init(kind: Kind = .default) {
             #if canImport(Darwin) || canImport(Musl)
                 // swift-linter:disable:next legacy lock
                 // REASON: this type is the binding of POSIX's pthread_mutex_t, which pthread_cond_wait needs; Lock<Value> and Mutex are built above it, not below.
@@ -22,6 +22,14 @@ extension ISO.`9945`.Kernel.Thread {
             #endif
             var attr = pthread_mutexattr_t()
             unsafe pthread_mutexattr_init(&attr)
+            switch kind {
+            case .default:
+                break
+
+            case .errorChecking:
+                let typed = unsafe pthread_mutexattr_settype(&attr, Int32(PTHREAD_MUTEX_ERRORCHECK))
+                precondition(typed == 0, "pthread_mutexattr_settype failed with code \(typed)")
+            }
             let result = unsafe pthread_mutex_init(&self.mutex, &attr)
             unsafe pthread_mutexattr_destroy(&attr)
             precondition(result == 0, "pthread_mutex_init failed with code \(result)")

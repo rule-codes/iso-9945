@@ -135,6 +135,40 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
     }
 }
 
+#if os(macOS) || os(Linux)
+
+    extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.`Edge Case` {
+        @Test(.timeLimit(.minutes(1)))
+        func `error checking mutex reports a second lock from the same thread`() async {
+            await #expect(processExitsWith: .failure) {
+                // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
+                let mutex = ISO.`9945`.Kernel.Thread.Mutex(kind: .errorChecking)
+                mutex.lock()
+                mutex.lock()
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `error checking mutex reports an unlock of a mutex not held`() async {
+            await #expect(processExitsWith: .failure) {
+                // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
+                let mutex = ISO.`9945`.Kernel.Thread.Mutex(kind: .errorChecking)
+                mutex.unlock()
+            }
+        }
+
+        @Test
+        func `error checking mutex locks and unlocks`() throws {
+            // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
+            let mutex = ISO.`9945`.Kernel.Thread.Mutex(kind: .errorChecking)
+            mutex.withLock {}
+            try mutex.lock.immediate()
+            mutex.unlock()
+        }
+    }
+
+#endif
+
 #if canImport(Darwin)
 
     extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
