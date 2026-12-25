@@ -27,14 +27,13 @@ extension ISO.`9945`.Kernel.Signal.Set {
         }
     }
 
+    @inlinable
     public init(
         _ signals: some Swift::Sequence<ISO.`9945`.Kernel.Signal.Number>
     ) throws(ISO.`9945`.Kernel.Signal.Error) {
         self.init()
         for signal in signals {
-            guard unsafe sigaddset(&self.storage, Int32(signal)) == 0 else {
-                throw .set(Error::Error.Code.captureErrno())
-            }
+            try self.insert(signal)
         }
     }
 

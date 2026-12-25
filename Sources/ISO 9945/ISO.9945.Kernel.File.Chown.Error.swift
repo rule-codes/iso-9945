@@ -15,14 +15,26 @@ extension ISO.`9945`.Kernel.File.Chown {
 extension ISO.`9945`.Kernel.File.Chown.Error: CustomStringConvertible {
     public var description: Swift::String {
         switch self {
-        case .path(let pathError):
-            return "chown path error: \(pathError)"
+        case .path(.notFound):
+            return "chown path error: notFound"
 
-        case .permission(let permError):
-            return "chown permission error: \(permError)"
+        case .path(.tooLong):
+            return "chown path error: tooLong"
 
-        case .io(let ioError):
-            return "chown I/O error: \(ioError)"
+        case .path(.loop):
+            return "chown path error: loop"
+
+        case .permission(.forbidden):
+            return "chown permission error: forbidden"
+
+        case .permission(.notPermitted):
+            return "chown permission error: notPermitted"
+
+        case .permission(.readOnlyFilesystem):
+            return "chown permission error: readOnlyFilesystem"
+
+        case .io(.hardware):
+            return "chown I/O error: hardware"
 
         case .platform(let e):
             return "chown error: \(e)"

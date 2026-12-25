@@ -13,15 +13,20 @@ extension ISO.`9945`.Kernel.Group.Supplementary {
             throw Error::Error.current(operation: "getgroups")
         }
 
-        var gids = [gid_t](repeating: 0, count: Int(count))
-        let result = gids.withUnsafeMutableBufferPointer { buf in
-            unsafe getgroups(count, buf.baseAddress)
+        var failure: Error::Error?
+        let groups = unsafe [ISO.`9945`.Kernel.Group.ID](unsafeUninitializedCapacity: Int(count)) { buffer, initializedCount in
+            let result = unsafe buffer.withMemoryRebound(to: gid_t.self) { gids in
+                unsafe getgroups(count, gids.baseAddress)
+            }
+            guard result >= 0 else {
+                failure = Error::Error.current(operation: "getgroups")
+                return
+            }
+            initializedCount = Swift::min(Int(result), buffer.count)
         }
-
-        guard result >= 0 else {
-            throw Error::Error.current(operation: "getgroups")
+        if let failure {
+            throw failure
         }
-
-        return gids.prefix(Int(result)).map { ISO.`9945`.Kernel.Group.ID(_unchecked: $0) }
+        return groups
     }
 }
