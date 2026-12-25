@@ -77,7 +77,7 @@
         }
 
         @Test
-        func `control messages that find no room are reported as truncated`() throws {
+        func `control messages without room are dropped and Linux reports them truncated`() throws {
             let receiver = try Socket.Create.create(domain: .inet, kind: .datagram)
             try Socket.Bind.bind(receiver, address: Address.IPv4.loopback(port: 0))
             let destination = try Socket.Name.local(receiver)
@@ -95,7 +95,11 @@
             _ = try [Byte](capacity: 4) { output in
                 datagram = try Socket.Receive.datagram(receiver, into: &output)
             }
-            #expect(datagram?.isControlTruncated == true)
+            #if os(Linux)
+                #expect(datagram?.isControlTruncated == true)
+            #else
+                #expect(datagram?.isControlTruncated == false)
+            #endif
         }
 
         static func marks(in control: [Control]) -> [Control.Congestion] {

@@ -27,7 +27,7 @@
             #expect(limit > .zero)
 
             try Socket.Bind.bind(socket, address: Socket.Address.IPv4.loopback(port: 0))
-            var room = [Byte]()
+            var room = [Byte](utf8: "a")
             var span = room.mutableSpan
             #expect(throws: Socket.Error.self) {
                 _ = try Socket.Receive.from(socket, into: &span)
