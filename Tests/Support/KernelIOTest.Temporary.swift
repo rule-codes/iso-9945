@@ -1,7 +1,6 @@
 #if Environment
-    import Error
-    import Path
-    import String
+    import ISO_9945
+    import String_Test_Support
 
     extension KernelIOTest {
 

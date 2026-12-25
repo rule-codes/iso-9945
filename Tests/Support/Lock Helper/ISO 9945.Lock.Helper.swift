@@ -1,7 +1,5 @@
 #if (os(macOS) || os(Linux)) && Lock && File
 
-    import Path
-    import Error
     import ISO_9945
     import ISO_9945_Kernel_Process
     import ISO_9945_Kernel_Thread

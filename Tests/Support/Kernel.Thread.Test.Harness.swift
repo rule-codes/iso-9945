@@ -1,5 +1,4 @@
-import Error
-import Path
+import ISO_9945
 
 public enum KernelThreadTest {
 
