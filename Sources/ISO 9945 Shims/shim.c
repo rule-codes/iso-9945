@@ -1,7 +1,6 @@
 #if defined(__APPLE__) || defined(__linux__)
 
 #define _GNU_SOURCE
-#define __APPLE_USE_RFC_3542
 #include <dlfcn.h>
 #include <ifaddrs.h>
 #include <netinet/in.h>

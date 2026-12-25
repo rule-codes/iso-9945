@@ -376,7 +376,9 @@ let package = Package(
         ),
         .target(
             name: "ISO 9945 Shims",
-            dependencies: []
+            dependencies: [],
+            // Darwin's headers are read as a module, which sees a define of the compiler and none of the file.
+            cSettings: [.define("__APPLE_USE_RFC_3542")]
         ),
 
         .target(
