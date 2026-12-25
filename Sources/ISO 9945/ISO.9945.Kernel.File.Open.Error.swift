@@ -56,4 +56,16 @@ extension ISO.`9945`.Kernel.File.Open.Error: CustomStringConvertible {
         }
     }
 
+    extension ISO.`9945`.Kernel.File.Open.Error {
+
+        @inlinable
+        public var code: Error::Error.Code {
+            switch self {
+            case .path(let error): error.code
+            case .handle(let error): error.code
+            case .platform(let error): error.code
+            }
+        }
+    }
+
 #endif

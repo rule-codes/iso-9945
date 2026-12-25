@@ -145,3 +145,13 @@ extension `ISO.9945.Kernel.File.Open.Error Tests`.Test.Unit {
         }
     }
 }
+
+extension `ISO.9945.Kernel.File.Open.Error Tests`.Test.Unit {
+    @Test(arguments: [
+        ENOENT, EEXIST, EISDIR, ENOTDIR, ENOTEMPTY, ELOOP, EXDEV, ENAMETOOLONG,
+        EBADF, EMFILE, ENFILE, EACCES, EPERM,
+    ])
+    func `an error keeps the number it was made from`(number: Int32) {
+        #expect(ISO.`9945`.Kernel.File.Open.Error(code: .posix(number)).code == .posix(number))
+    }
+}

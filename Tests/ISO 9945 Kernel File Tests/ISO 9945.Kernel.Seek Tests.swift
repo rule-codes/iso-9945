@@ -24,5 +24,21 @@
             #expect(ISO.`9945`.Kernel.File.Seek.Whence.current.rawValue == SEEK_CUR)
             #expect(ISO.`9945`.Kernel.File.Seek.Whence.end.rawValue == SEEK_END)
         }
+
+        @Test
+        func `each error states its number`() throws {
+            typealias Seek = ISO.`9945`.Kernel.File.Seek
+            let pipe = try ISO.`9945`.Kernel.Pipe.pipe()
+            do throws(Seek.Error) {
+                _ = try Seek.tell(pipe.read)
+                Issue.record("a pipe has no position")
+            } catch {
+                #expect(error.code == .ESPIPE)
+            }
+            #expect(Seek.Error.invalidDescriptor.code == .EBADF)
+            #expect(Seek.Error.invalidSeek.code == .EINVAL)
+            #expect(Seek.Error.overflow.code == .EOVERFLOW)
+            #expect(Seek.Error.platform(code: .EIO).code == .EIO)
+        }
     }
 #endif

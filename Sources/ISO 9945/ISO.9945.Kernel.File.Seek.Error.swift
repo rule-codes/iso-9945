@@ -35,3 +35,21 @@ extension ISO.`9945`.Kernel.File.Seek.Error: CustomStringConvertible {
         }
     }
 }
+
+#if !os(Windows)
+
+    extension ISO.`9945`.Kernel.File.Seek.Error {
+
+        @inlinable
+        public var code: Error::Error.Code {
+            switch self {
+            case .invalidDescriptor: .EBADF
+            case .invalidSeek: .EINVAL
+            case .notSeekable: .ESPIPE
+            case .overflow: .EOVERFLOW
+            case .platform(let code): code
+            }
+        }
+    }
+
+#endif

@@ -37,4 +37,21 @@
         }
     }
 
+    extension Path.Resolution.Error {
+
+        @inlinable
+        public var code: Error::Error.Code {
+            switch self {
+            case .notFound: .ENOENT
+            case .exists: .EEXIST
+            case .isDirectory: .EISDIR
+            case .notDirectory: .ENOTDIR
+            case .notEmpty: .ENOTEMPTY
+            case .loop: .ELOOP
+            case .crossDevice: .EXDEV
+            case .nameTooLong: .ENAMETOOLONG
+            }
+        }
+    }
+
 #endif

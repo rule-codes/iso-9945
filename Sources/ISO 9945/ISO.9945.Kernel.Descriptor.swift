@@ -44,3 +44,14 @@ extension ISO.`9945`.Kernel.Descriptor {
     @inlinable
     public var _rawValue: Int32 { _raw }
 }
+
+extension ISO.`9945`.Kernel.Descriptor {
+
+    @_spi(Syscall)
+    @inlinable
+    public consuming func take() -> Int32 {
+        let raw = _raw
+        _raw = -1
+        return raw
+    }
+}

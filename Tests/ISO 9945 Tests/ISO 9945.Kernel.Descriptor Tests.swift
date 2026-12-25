@@ -49,5 +49,17 @@
             #expect(!minusHundred)
             #expect(!intMin)
         }
+
+        @Test
+        func `a number given up stays open until its new owner closes it`() throws {
+            let path = KernelIOTest.makeTempPath(prefix: "taken-fd-test")
+            defer { KernelIOTest.cleanup(path: path) }
+            let number = try KernelIOTest.open(at: path).take()
+            #expect(number >= 0)
+
+            let adopted = ISO.`9945`.Kernel.Descriptor(_rawValue: number)
+            #expect(try ISO.`9945`.Kernel.File.Seek.tell(adopted) == 0)
+            try ISO.`9945`.Kernel.Close.close(adopted)
+        }
     }
 #endif

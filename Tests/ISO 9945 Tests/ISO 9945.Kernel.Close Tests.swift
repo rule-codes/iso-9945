@@ -40,5 +40,10 @@
                 try ISO.`9945`.Kernel.Close.close(ISO.`9945`.Kernel.Descriptor(_raw: -100))
             }
         }
+
+        @Test(arguments: [Error::Error.Code.EBADF, .EINTR, .EIO])
+        func `an error keeps the number it was made from`(code: Error::Error.Code) {
+            #expect(ISO.`9945`.Kernel.Close.Error(code: code).code == code)
+        }
     }
 #endif

@@ -38,4 +38,15 @@ extension ISO.`9945`.Kernel.Close.Error: CustomStringConvertible {
         }
     }
 
+    extension ISO.`9945`.Kernel.Close.Error {
+
+        @inlinable
+        public var code: Error::Error.Code {
+            switch self {
+            case .handle(let error): error.code
+            case .platform(let error): error.code
+            }
+        }
+    }
+
 #endif
