@@ -438,6 +438,10 @@ let package = Package(
                 .target(name: "ISO 9945 Kernel File"),
                 .target(name: "ISO 9945 Kernel Poll"),
                 .target(name: "ISO 9945 Kernel Socket Address"),
+                .target(
+                    name: "ISO 9945 Shims",
+                    condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux])
+                ),
                 .product(name: "Pair", package: "pair", condition: .when(traits: ["Socket"])),
             ]
         ),

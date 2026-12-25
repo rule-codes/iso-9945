@@ -22,7 +22,12 @@
 
         public static let broadcast = Self(rawValue: SO_BROADCAST)
 
-        public static let linger = Self(rawValue: SO_LINGER)
+        #if canImport(Darwin)
+            // SOURCE: POSIX.1-2024, sys/socket.h, SO_LINGER in seconds, which Darwin names SO_LINGER_SEC.
+            public static let linger = Self(rawValue: SO_LINGER_SEC)
+        #else
+            public static let linger = Self(rawValue: SO_LINGER)
+        #endif
 
         public static let receiveBuffer = Self(rawValue: SO_RCVBUF)
 

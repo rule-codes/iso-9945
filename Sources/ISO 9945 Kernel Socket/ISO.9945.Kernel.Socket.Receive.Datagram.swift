@@ -12,6 +12,8 @@
             public let length: ISO.`9945`.Kernel.Socket.Address.Length
 
             public let isTruncated: Bool
+
+            public let isControlTruncated: Bool
         }
     }
 
@@ -22,11 +24,23 @@
             into output: inout OutputSpan<Byte>
         ) throws(ISO.`9945`.Kernel.Socket.Error) -> Datagram {
             let fd = descriptor._rawValue
-            return try unsafe output.withUnsafeMutableBufferPointer {
+            return try unsafe datagram(
+                fd: fd,
+                into: &output,
+                room: UnsafeMutableRawBufferPointer(start: nil, count: 0)
+            ).datagram
+        }
+
+        internal static func datagram(
+            fd: Int32,
+            into output: inout OutputSpan<Byte>,
+            room: UnsafeMutableRawBufferPointer
+        ) throws(ISO.`9945`.Kernel.Socket.Error) -> (datagram: Datagram, used: Int) {
+            try unsafe output.withUnsafeMutableBufferPointer {
                 (
                     buffer: UnsafeMutableBufferPointer<Byte>,
                     count: inout Int
-                ) throws(ISO.`9945`.Kernel.Socket.Error) -> Datagram in
+                ) throws(ISO.`9945`.Kernel.Socket.Error) -> (datagram: Datagram, used: Int) in
                 let free = unsafe UnsafeMutableRawBufferPointer(UnsafeMutableBufferPointer(rebasing: buffer[count...]))
                 var storage = ISO.`9945`.Kernel.Socket.Address.Storage()
                 var vector = unsafe iovec(iov_base: free.baseAddress, iov_len: free.count)
@@ -37,15 +51,21 @@
                         unsafe header.msg_namelen = socklen_t(length)
                         unsafe header.msg_iov = vector
                         unsafe header.msg_iovlen = 1
+                        unsafe header.msg_control = room.baseAddress
+                        unsafe header.msg_controllen = numericCast(room.count)
                         return unsafe recvmsg(fd, &header, 0)
                     }
                 }
                 guard received >= 0 else { throw ISO.`9945`.Kernel.Socket.Error.current() }
                 count += received
-                return unsafe Datagram(
-                    address: storage,
-                    length: ISO.`9945`.Kernel.Socket.Address.Length(UInt(header.msg_namelen)),
-                    isTruncated: header.msg_flags & Int32(MSG_TRUNC) != 0
+                return unsafe (
+                    datagram: Datagram(
+                        address: storage,
+                        length: ISO.`9945`.Kernel.Socket.Address.Length(UInt(header.msg_namelen)),
+                        isTruncated: header.msg_flags & Int32(MSG_TRUNC) != 0,
+                        isControlTruncated: header.msg_flags & Int32(MSG_CTRUNC) != 0
+                    ),
+                    used: Int(header.msg_controllen)
                 )
             }
         }

@@ -109,6 +109,22 @@ extension ISO.`9945`.Kernel.Socket.Address.IPv6 {
         }
     }
 
+    public var octets:
+        (
+            UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+            UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8
+        )
+    {
+        withUnsafeBytes(of: cValue.sin6_addr) { bytes in
+            unsafe bytes.loadUnaligned(
+                as: (
+                    UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+                    UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8
+                ).self
+            )
+        }
+    }
+
     public static var size: ISO.`9945`.Kernel.Socket.Address.Length {
         ISO.`9945`.Kernel.Socket.Address.Length(UInt(MemoryLayout<sockaddr_in6>.size))
     }

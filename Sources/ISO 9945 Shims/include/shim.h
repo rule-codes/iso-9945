@@ -88,4 +88,42 @@ int iso9945_pipe_close_on_exec(int descriptors[2]);
 
 #endif
 
+#if defined(__APPLE__) || defined(__linux__)
+
+#include <stddef.h>
+#include <stdint.h>
+
+typedef struct {
+    int32_t kind;
+    int32_t family;
+    uint8_t octet;
+    uint32_t iso9945_index;
+    uint8_t address[16];
+} iso9945_control;
+
+size_t iso9945_control_encode(void *buffer, size_t capacity, size_t used, const iso9945_control *message);
+
+int iso9945_control_decode(const void *buffer, size_t length, size_t *offset, iso9945_control *message);
+
+int iso9945_membership(int fd, int family, const uint8_t *group, uint32_t interface_index, int join);
+
+int iso9945_ip_recvtos(void);
+int iso9945_ip_pktinfo(void);
+int iso9945_ipv6_recvtclass(void);
+int iso9945_ipv6_recvpktinfo(void);
+
+typedef struct {
+    const char *name;
+    int32_t family;
+    int32_t iso9945_masked;
+} iso9945_interface_entry;
+
+int iso9945_interfaces_open(void **list);
+
+void iso9945_interfaces_close(void *list);
+
+int iso9945_interfaces_next(const void **position, iso9945_interface_entry *entry, void *address, void *netmask);
+
+#endif
+
 #endif
