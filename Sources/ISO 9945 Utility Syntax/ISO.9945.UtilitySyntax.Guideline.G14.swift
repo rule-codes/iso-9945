@@ -1,7 +1,7 @@
 #if UtilitySyntax
     extension ISO.`9945`.UtilitySyntax.Guideline {
 
-        @frozen public enum G14 {}
+        public enum G14 {}
     }
 
     extension ISO.`9945`.UtilitySyntax.Guideline.G14 {

@@ -120,6 +120,7 @@
         @Test func `a caller adds utilities POSIX does not define`() {
             #expect(writes("sed -i '' 's/a/b/' 'Sources/Shop SQL/Order.swift' && swift build 2>&1 | tail -3", table: extended) == ["changed \(order)"])
             #expect(writes("sed -Ei -e s/a/b/ x", table: extended) == ["changed /w/x"])
+            #expect(writes("sed --in-place=.bak s/a/b/ x", table: extended) == ["changed /w/x"])
             #expect(writes(#"perl -pi -e 's/a/b/' Sources/Shop\ SQL/Order.swift"#, table: extended) == ["changed \(order)"])
             #expect(writes("install -m 644 /tmp/x Order.swift", table: extended) == ["created /w/Order.swift"])
             #expect(writes("bash -lc \"echo x > Sources/A.swift\"", table: extended) == ["created /w/Sources/A.swift"])

@@ -55,7 +55,7 @@
             }
             switch selection {
             case .every(let manner, let appending, let script):
-                var rest = operands[...]
+                var rest = ArraySlice(operands)
                 if let script, !arguments.has(script) { rest = rest.dropFirst() }
                 let chosen = arguments.has(appending) ? .appended : manner
                 return rest.compactMap { write($0, chosen) }

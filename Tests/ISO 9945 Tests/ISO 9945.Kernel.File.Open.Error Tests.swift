@@ -105,6 +105,17 @@ extension `ISO.9945.Kernel.File.Open.Error Tests`.Test.`Edge Case` {
     }
 
     @Test
+    func `equal errors are one member of a set`() {
+        let errors: Set<ISO.`9945`.Kernel.File.Open.Error> = [
+            .path(.notFound),
+            .path(.notFound),
+            .handle(.invalid),
+            .platform(Error::Error(code: .posix(1))),
+        ]
+        #expect(errors.count == 3)
+    }
+
+    @Test
     func `path resolution cases are distinct`() {
         let notFound = ISO.`9945`.Kernel.File.Open.Error.path(.notFound)
         let exists = ISO.`9945`.Kernel.File.Open.Error.path(.exists)

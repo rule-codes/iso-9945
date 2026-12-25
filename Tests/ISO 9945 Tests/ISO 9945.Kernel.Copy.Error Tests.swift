@@ -34,6 +34,23 @@
         }
     }
 
+    extension ISO.`9945`.Kernel.Copy.Error.Test.Unit {
+        @Test
+        func `each case says what went wrong`() {
+            let errors: [ISO.`9945`.Kernel.Copy.Error] = [
+                .invalidDescriptor, .crossDevice, .unsupported, .noSpace,
+                .io, .permissionDenied, .exists, .notFound, .platform(code: .posix(EROFS)),
+            ]
+            #expect(
+                errors.map(\.description) == [
+                    "invalid file descriptor", "cross-device copy not supported", "operation not supported",
+                    "no space left on device", "I/O error", "permission denied", "destination already exists",
+                    "source not found", "platform error \(Error::Error.Code.posix(EROFS))",
+                ]
+            )
+        }
+    }
+
     extension ISO.`9945`.Kernel.Copy.Error.Test.`Edge Case` {
         @Test
         func `errnos without a case pass through as platform errors`() {
