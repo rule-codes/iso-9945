@@ -52,37 +52,7 @@
                 return nil
             }
 
-            let rawName: [UInt8] = unsafe withUnsafePointer(to: entry.pointee.d_name) { ptr in
-                let bufferSize = MemoryLayout.size(ofValue: unsafe entry.pointee.d_name)
-                return unsafe ptr.withMemoryRebound(to: UInt8.self, capacity: bufferSize) { bytes in
-                    var length = 0
-                    while length < bufferSize && (unsafe bytes[length]) != 0 {
-                        length += 1
-                    }
-                    var name = unsafe Array(UnsafeBufferPointer(start: bytes, count: length))
-                    name.append(0)
-                    return name
-                }
-            }
-
-            let type: ISO.`9945`.Kernel.File.Stats.Kind? = {
-                switch Int(unsafe entry.pointee.d_type) {
-                case Int(DT_REG): return .regular
-                case Int(DT_DIR): return .directory
-                case Int(DT_LNK): return .link(.symbolic)
-                case Int(DT_CHR): return .device(.character)
-                case Int(DT_BLK): return .device(.block)
-                case Int(DT_FIFO): return .fifo
-                case Int(DT_SOCK): return .socket
-                default: return nil
-                }
-            }()
-
-            return ISO.`9945`.Kernel.Directory.Entry(
-                rawName: rawName,
-                inode: ISO.`9945`.Kernel.Inode(UInt64(unsafe entry.pointee.d_ino)),
-                type: type
-            )
+            return unsafe ISO.`9945`.Kernel.Directory.Entry(record: entry)
         }
     }
 #endif
