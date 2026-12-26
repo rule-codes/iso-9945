@@ -90,9 +90,7 @@
         @inlinable
         public var view: Path.Borrowed {
             @_lifetime(borrow self) borrowing get {
-                let pointer = unsafe _units.view.pointer
-                let view = unsafe Path.Borrowed(pointer, count: Cardinal(UInt(_units.count)))
-                return unsafe _overrideLifetime(view, borrowing: self)
+                _units.view
             }
         }
     }

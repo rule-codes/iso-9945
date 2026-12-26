@@ -2,6 +2,7 @@
     @_spi(Syscall) import ISO_9945
 
     internal import ISO_9945_C_Library
+    internal import Standard_Library_Extensions
 
     extension ISO.`9945`.Kernel.Lock {
 
@@ -23,10 +24,7 @@
             _ range: ISO.`9945`.Kernel.Lock.Range
         ) throws(ISO.`9945`.Kernel.Lock.Error) -> Bool {
             guard case .bytes(let start, let end) = range else { return true }
-            if end.underlying < start.underlying {
-                throw .invalidRange(start: start.underlying, end: end.underlying)
-            }
-            return end.underlying != start.underlying
+            return try start.underlying.precedes(end.underlying, else: Self.Error.invalidRange)
         }
 
         package static func unlock(

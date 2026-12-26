@@ -404,6 +404,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Kernel Lock",
             dependencies: [
+                .product(name: "Standard Library Extensions", package: "standard-library-extensions", condition: .when(traits: ["Lock"])),
                 .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945"),
                 .target(name: "ISO 9945 Kernel Clock"),
