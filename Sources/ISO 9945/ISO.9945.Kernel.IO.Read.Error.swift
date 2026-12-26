@@ -1,20 +1,9 @@
 extension ISO.`9945`.Kernel.IO.Read {
 
-    public enum Error: Swift::Error, Sendable {
+    public enum Error: Swift::Error, Sendable, Equatable {
         case handle(ISO.`9945`.Kernel.Descriptor.Validity.Error)
         case blocking(ISO.`9945`.Kernel.IO.Blocking.Error)
         case platform(Error::Error)
-    }
-}
-
-extension ISO.`9945`.Kernel.IO.Read.Error: Equatable {
-    public static func == (lhs: Self, rhs: Self) -> Bool {
-        switch (lhs, rhs) {
-        case (.handle(let l), .handle(let r)): return l == r
-        case (.blocking(let l), .blocking(let r)): return l == r
-        case (.platform(let l), .platform(let r)): return l == r
-        default: return false
-        }
     }
 }
 

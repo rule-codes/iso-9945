@@ -1,20 +1,10 @@
 extension ISO.`9945`.Kernel.Socket {
 
-    public enum Error: Swift::Error, Sendable {
+    public enum Error: Swift::Error, Sendable, Equatable {
 
         case platform(Error::Error)
 
         case interrupted
-    }
-}
-
-extension ISO.`9945`.Kernel.Socket.Error: Equatable {
-    public static func == (lhs: Self, rhs: Self) -> Bool {
-        switch (lhs, rhs) {
-        case (.platform(let l), .platform(let r)): return l == r
-        case (.interrupted, .interrupted): return true
-        default: return false
-        }
     }
 }
 

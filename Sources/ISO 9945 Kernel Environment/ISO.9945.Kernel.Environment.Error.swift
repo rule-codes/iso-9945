@@ -3,21 +3,10 @@
 
     extension ISO.`9945`.Kernel.Environment {
 
-        public enum Error: Swift::Error, Sendable {
+        public enum Error: Swift::Error, Sendable, Equatable {
             case permission(ISO.`9945`.Kernel.Permission.Error)
             case invalid(Invalid)
             case platform(Error::Error)
-        }
-    }
-
-    extension ISO.`9945`.Kernel.Environment.Error: Equatable {
-        public static func == (lhs: Self, rhs: Self) -> Bool {
-            switch (lhs, rhs) {
-            case (.permission(let l), .permission(let r)): return l == r
-            case (.invalid(let l), .invalid(let r)): return l == r
-            case (.platform(let l), .platform(let r)): return l == r
-            default: return false
-            }
         }
     }
 

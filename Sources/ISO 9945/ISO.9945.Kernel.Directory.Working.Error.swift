@@ -1,23 +1,12 @@
 extension ISO.`9945`.Kernel.Directory.Working {
 
-    public enum Error: Swift::Error, Sendable {
+    public enum Error: Swift::Error, Sendable, Equatable {
 
         case path(Path.Resolution.Error)
 
         case platform(Error::Error)
 
         case invalidBuffer
-    }
-}
-
-extension ISO.`9945`.Kernel.Directory.Working.Error: Equatable {
-    public static func == (lhs: Self, rhs: Self) -> Bool {
-        switch (lhs, rhs) {
-        case (.path(let l), .path(let r)): return l == r
-        case (.platform(let l), .platform(let r)): return l == r
-        case (.invalidBuffer, .invalidBuffer): return true
-        default: return false
-        }
     }
 }
 

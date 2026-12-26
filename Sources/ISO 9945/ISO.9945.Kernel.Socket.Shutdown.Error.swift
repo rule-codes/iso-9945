@@ -1,16 +1,8 @@
 extension ISO.`9945`.Kernel.Socket.Shutdown {
 
-    public enum Error: Swift::Error, Sendable {
+    public enum Error: Swift::Error, Sendable, Equatable {
 
         case platform(Error::Error)
-    }
-}
-
-extension ISO.`9945`.Kernel.Socket.Shutdown.Error: Equatable {
-    public static func == (lhs: Self, rhs: Self) -> Bool {
-        switch (lhs, rhs) {
-        case (.platform(let l), .platform(let r)): return l == r
-        }
     }
 }
 
