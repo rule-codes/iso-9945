@@ -285,16 +285,9 @@ let package = Package(
         ),
 
         .target(
-            name: "ISO 9945 Namespace",
-            dependencies: [
-                .product(name: "ISO", package: "iso")
-            ]
-        ),
-
-        .target(
             name: "ISO 9945 Shell Command Language",
             dependencies: [
-                .target(name: "ISO 9945 Namespace"),
+                .target(name: "ISO 9945", condition: .when(traits: ["ShellCommandLanguage"])),
                 .target(name: "ISO 9945 Glob", condition: .when(traits: ["ShellCommandLanguage"])),
                 .product(name: "Path", package: "path", condition: .when(traits: ["ShellCommandLanguage"])),
             ]
@@ -320,7 +313,7 @@ let package = Package(
         .target(
             name: "ISO 9945 Utility Syntax",
             dependencies: [
-                .target(name: "ISO 9945 Namespace"),
+                .target(name: "ISO 9945", condition: .when(traits: ["UtilitySyntax"])),
                 .product(name: "Index", package: "index", condition: .when(traits: ["UtilitySyntax"])),
                 .product(name: "Parser", package: "parser", condition: .when(traits: ["UtilitySyntax"])),
                 .product(name: "Text", package: "text", condition: .when(traits: ["UtilitySyntax"])),
@@ -342,7 +335,6 @@ let package = Package(
         .target(
             name: "ISO 9945",
             dependencies: [
-                .target(name: "ISO 9945 Namespace"),
                 .target(name: "ISO 9945 C Library"),
                 .product(name: "ISO", package: "iso"),
                 .product(name: "Memory", package: "memory"),

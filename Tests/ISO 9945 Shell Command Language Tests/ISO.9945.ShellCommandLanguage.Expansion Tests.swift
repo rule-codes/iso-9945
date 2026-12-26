@@ -49,13 +49,13 @@
             @Test func `pathname expansion`() {
                 let folder = root
                 #expect(
-                    expanded("a 'Sources/ISO 9945 Namespace'/*.swift '*' none*", folder: folder) == [
-                        "\(folder): a | Sources/ISO 9945 Namespace/ISO.9945.swift | Sources/ISO 9945 Namespace/exports.swift | * | none*"
+                    expanded("a 'Sources/ISO 9945 C Library'/*.swift '*' none*", folder: folder) == [
+                        "\(folder): a | Sources/ISO 9945 C Library/UnsafePointer+CChar.swift | Sources/ISO 9945 C Library/exports.swift | * | none*"
                     ]
                 )
                 #expect(
-                    expanded("cd 'Sources/ISO 9945 Namespace'; for f in e*.swift; do b > \"$f\"; done", folder: folder).suffix(1) == [
-                        "\(folder)/Sources/ISO 9945 Namespace: b | > exports.swift"
+                    expanded("cd 'Sources/ISO 9945 C Library'; for f in e*.swift; do b > \"$f\"; done", folder: folder).suffix(1) == [
+                        "\(folder)/Sources/ISO 9945 C Library: b | > exports.swift"
                     ]
                 )
             }
