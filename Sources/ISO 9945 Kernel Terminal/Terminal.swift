@@ -1,6 +1,7 @@
 #if Terminal
     import Error
     public import Terminal
+    public import Terminal_Error
 
     extension Terminal.Stream.Interactive {
 

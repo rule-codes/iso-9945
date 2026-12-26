@@ -494,6 +494,7 @@ let package = Package(
                     condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux])
                 ),
                 .product(name: "Terminal", package: "terminal", condition: .when(traits: ["Terminal"])),
+                .product(name: "Terminal Error", package: "terminal", condition: .when(traits: ["Terminal"])),
                 .product(name: "Error", package: "error", condition: .when(traits: ["Terminal"])),
             ]
         ),
