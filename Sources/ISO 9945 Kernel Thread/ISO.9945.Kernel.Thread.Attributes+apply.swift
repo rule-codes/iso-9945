@@ -12,7 +12,7 @@ extension ISO.`9945`.Kernel.Thread.Attributes {
             }
         }
         if let scheduling {
-            let inherit = unsafe pthread_attr_setinheritsched(&attr, Int32(PTHREAD_EXPLICIT_SCHED))
+            let inherit = unsafe pthread_attr_setinheritsched(&attr, Int32(truncatingIfNeeded: PTHREAD_EXPLICIT_SCHED))
             guard inherit == 0 else {
                 throw .scheduling(.posix(inherit))
             }

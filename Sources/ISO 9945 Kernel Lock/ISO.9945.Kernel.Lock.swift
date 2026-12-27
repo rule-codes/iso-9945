@@ -5,74 +5,57 @@
     internal import Standard_Library_Extensions
 
     extension ISO.`9945`.Kernel.Lock {
-
         package static func lock(
             fd: Int32,
             range: ISO.`9945`.Kernel.Lock.Range,
             kind: ISO.`9945`.Kernel.Lock.Kind
         ) throws(ISO.`9945`.Kernel.Lock.Error) {
-            guard try validate(range) else { return }
-            var fl = makeFlock(range: range, kind: kind)
-
-            let result = unsafe fcntl(fd, F_SETLKW, &fl)
-            guard result != -1 else {
-                throw ISO.`9945`.Kernel.Lock.Error(Error::Error.Code.captureErrno())
-            }
-        }
-
-        static func validate(
-            _ range: ISO.`9945`.Kernel.Lock.Range
-        ) throws(ISO.`9945`.Kernel.Lock.Error) -> Bool {
-            guard case .bytes(let start, let end) = range else { return true }
-            return try start.underlying.precedes(end.underlying, else: Self.Error.invalidRange)
+            try apply(F_SETLKW, to: fd, record: record(kind.type, over: range))
         }
 
         package static func unlock(
             fd: Int32,
             range: ISO.`9945`.Kernel.Lock.Range
         ) throws(ISO.`9945`.Kernel.Lock.Error) {
-            guard try validate(range) else { return }
-            var fl = flock()
-            fl.l_type = Int16(F_UNLCK)
-            fl.l_whence = Int16(SEEK_SET)
+            try apply(F_SETLK, to: fd, record: record(Int32(truncatingIfNeeded: F_UNLCK), over: range))
+        }
 
-            switch range {
-            case .file:
-                fl.l_start = 0
-                fl.l_len = 0
-
-            case .bytes(let start, let end):
-                fl.l_start = off_t(start.underlying)
-                fl.l_len = off_t((end - start).underlying)
-            }
-
-            let result = unsafe fcntl(fd, F_SETLK, &fl)
-            guard result != -1 else {
+        static func apply(
+            _ command: Int32,
+            to fd: Int32,
+            record: flock?
+        ) throws(ISO.`9945`.Kernel.Lock.Error) {
+            guard var record else { return }
+            guard unsafe fcntl(fd, command, &record) != -1 else {
                 throw ISO.`9945`.Kernel.Lock.Error(Error::Error.Code.captureErrno())
             }
         }
 
-        static func makeFlock(
-            range: ISO.`9945`.Kernel.Lock.Range,
-            kind: ISO.`9945`.Kernel.Lock.Kind
-        ) -> flock {
-            var fl = flock()
-
-            fl.l_type = kind == .shared ? Int16(F_RDLCK) : Int16(F_WRLCK)
-            fl.l_whence = Int16(SEEK_SET)
-
-            switch range {
-            case .file:
-
-                fl.l_start = 0
-                fl.l_len = 0
-
-            case .bytes(let start, let end):
-                fl.l_start = off_t(start.underlying)
-                fl.l_len = off_t((end - start).underlying)
+        static func record(
+            _ type: Int32,
+            over range: ISO.`9945`.Kernel.Lock.Range
+        ) throws(ISO.`9945`.Kernel.Lock.Error) -> flock? {
+            var record = flock()
+            record.l_type = Int16(truncatingIfNeeded: type)
+            record.l_whence = Int16(truncatingIfNeeded: SEEK_SET)
+            guard case .bytes(let start, let end) = range else { return record }
+            guard try start.underlying.precedes(end.underlying, else: Self.Error.invalidRange) else { return nil }
+            let (length, overflow) = end.underlying.subtractingReportingOverflow(start.underlying)
+            guard !overflow else {
+                throw .invalidRange(start: start.underlying, end: end.underlying)
             }
+            record.l_start = off_t(start.underlying)
+            record.l_len = off_t(length)
+            return record
+        }
+    }
 
-            return fl
+    extension ISO.`9945`.Kernel.Lock.Kind {
+        var type: Int32 {
+            switch self {
+            case .shared: Int32(truncatingIfNeeded: F_RDLCK)
+            case .exclusive: Int32(truncatingIfNeeded: F_WRLCK)
+            }
         }
     }
 

@@ -8,7 +8,7 @@ extension Time::Time.Instant {
         return Time::Time.Instant(
             _unchecked: (),
             secondsSinceUnixEpoch: Int64(ts.tv_sec),
-            nanosecondFraction: Int32(ts.tv_nsec)
+            nanosecondFraction: Int32(truncatingIfNeeded: ts.tv_nsec)
         )
     }
 }

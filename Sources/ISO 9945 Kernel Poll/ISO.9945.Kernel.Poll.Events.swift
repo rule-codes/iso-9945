@@ -13,20 +13,20 @@ extension ISO.`9945`.Kernel.Poll {
 
 extension ISO.`9945`.Kernel.Poll.Events {
 
-    public static let input = Self(rawValue: Int16(POLLIN))
+    public static let input = Self(rawValue: Int16(truncatingIfNeeded: POLLIN))
 
-    public static let priority = Self(rawValue: Int16(POLLPRI))
+    public static let priority = Self(rawValue: Int16(truncatingIfNeeded: POLLPRI))
 
-    public static let output = Self(rawValue: Int16(POLLOUT))
+    public static let output = Self(rawValue: Int16(truncatingIfNeeded: POLLOUT))
 }
 
 extension ISO.`9945`.Kernel.Poll.Events {
 
-    public static let error = Self(rawValue: Int16(POLLERR))
+    public static let error = Self(rawValue: Int16(truncatingIfNeeded: POLLERR))
 
-    public static let hangUp = Self(rawValue: Int16(POLLHUP))
+    public static let hangUp = Self(rawValue: Int16(truncatingIfNeeded: POLLHUP))
 
-    public static let invalid = Self(rawValue: Int16(POLLNVAL))
+    public static let invalid = Self(rawValue: Int16(truncatingIfNeeded: POLLNVAL))
 }
 
 extension Int16 {

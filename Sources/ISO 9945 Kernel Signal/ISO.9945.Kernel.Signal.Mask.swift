@@ -11,28 +11,26 @@ extension ISO.`9945`.Kernel.Signal.Mask {
         _ how: How,
         signals: ISO.`9945`.Kernel.Signal.Set
     ) throws(ISO.`9945`.Kernel.Signal.Error) -> ISO.`9945`.Kernel.Signal.Set {
-        var previous = sigset_t()
-        unsafe sigemptyset(&previous)
+        var previous = ISO.`9945`.Kernel.Signal.Set()
 
         let error = unsafe signals.withUnsafePointer { setPtr in
-            unsafe pthread_sigmask(how.rawValue, setPtr, &previous)
+            unsafe pthread_sigmask(how.rawValue, setPtr, &previous.storage)
         }
 
         guard error == 0 else {
             throw .mask(.posix(error))
         }
 
-        return ISO.`9945`.Kernel.Signal.Set(storage: previous)
+        return previous
     }
 
     public static func pending() throws(ISO.`9945`.Kernel.Signal.Error) -> ISO.`9945`.Kernel.Signal.Set {
-        var set = sigset_t()
-        unsafe sigemptyset(&set)
+        var set = ISO.`9945`.Kernel.Signal.Set()
 
-        guard unsafe sigpending(&set) == 0 else {
+        guard unsafe sigpending(&set.storage) == 0 else {
             throw .mask(Error::Error.Code.captureErrno())
         }
 
-        return ISO.`9945`.Kernel.Signal.Set(storage: set)
+        return set
     }
 }

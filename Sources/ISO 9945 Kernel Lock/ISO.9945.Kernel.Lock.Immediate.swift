@@ -16,17 +16,11 @@
             range: ISO.`9945`.Kernel.Lock.Range,
             kind: ISO.`9945`.Kernel.Lock.Kind
         ) throws(ISO.`9945`.Kernel.Lock.Error) {
-            guard try ISO.`9945`.Kernel.Lock.validate(range) else { return }
-            var fl = ISO.`9945`.Kernel.Lock.makeFlock(range: range, kind: kind)
-
-            let result = unsafe fcntl(fd, F_SETLK, &fl)
-            if result == -1 {
-
-                if errno == EAGAIN || errno == EACCES {
-                    throw .contention
-                }
-                throw ISO.`9945`.Kernel.Lock.Error(Error::Error.Code.captureErrno())
-            }
+            try ISO.`9945`.Kernel.Lock.apply(
+                F_SETLK,
+                to: fd,
+                record: ISO.`9945`.Kernel.Lock.record(kind.type, over: range)
+            )
         }
     }
 

@@ -78,88 +78,39 @@
             kind: ISO.`9945`.Kernel.Lock.Kind,
             deadline: Clock.Monotonic.Instant
         ) throws(ISO.`9945`.Kernel.Lock.Error) {
-            var backoff: Swift.Duration = .milliseconds(1)
-            let maxBackoff: Swift.Duration = .milliseconds(100)
-
-            while true {
-
-                let now = Clock.Monotonic.now
-                if now >= deadline {
-                    throw .timedOut
-                }
-
+            var backoff = 1
+            var now = Clock.Monotonic.now
+            while now < deadline {
                 do throws(ISO.`9945`.Kernel.Lock.Error) {
-                    try ISO.`9945`.Kernel.Lock.Immediate.lock(descriptor, range: range, kind: kind)
-
-                    if Clock.Monotonic.now >= deadline {
-
-                        try ISO.`9945`.Kernel.Lock.unlock(descriptor, range: range)
-                        throw ISO.`9945`.Kernel.Lock.Error.timedOut
-                    }
-                    return
+                    return try ISO.`9945`.Kernel.Lock.Immediate.lock(descriptor, range: range, kind: kind)
                 } catch {
-                    switch error {
-                    case .contention:
-                        break
-
-                    default:
-                        throw error
-                    }
+                    guard case .contention = error else { throw error }
                 }
-
-                let remaining = deadline.offset - Clock.Monotonic.now.offset
-                if remaining <= .zero {
-                    throw .timedOut
-                }
-
-                let sleepDuration = min(backoff, remaining)
-                sleep(sleepDuration)
-
-                backoff = min(backoff * 2, maxBackoff)
+                sleep(min(.milliseconds(backoff), deadline.offset - now.offset))
+                backoff = min(backoff * 2, 100)
+                now = Clock.Monotonic.now
             }
+            throw .timedOut
         }
 
         private static func sleep(_ duration: Swift.Duration) {
             let (seconds, attoseconds) = duration.components
-            let nanoseconds = UInt64(seconds) * 1_000_000_000 + UInt64(attoseconds) / 1_000_000_000
 
             var ts = timespec()
-            ts.tv_sec = Int(nanoseconds / 1_000_000_000)
-            ts.tv_nsec = Int(nanoseconds % 1_000_000_000)
+            ts.tv_sec = Int(clamping: seconds)
+            ts.tv_nsec = Int(truncatingIfNeeded: attoseconds / 1_000_000_000)
             unsafe nanosleep(&ts, nil)
         }
     }
 
     extension ISO.`9945`.Kernel.Lock {
-
         public static func withExclusive<T, E: Swift::Error>(
             _ descriptor: consuming ISO.`9945`.Kernel.Descriptor,
             range: ISO.`9945`.Kernel.Lock.Range = .file,
             acquire: ISO.`9945`.Kernel.Lock.Acquire = .wait,
             _ body: () throws(E) -> T
         ) throws(ISO.`9945`.Kernel.Lock.Scope.Error<E>) -> T {
-            var token: Token
-            do throws(ISO.`9945`.Kernel.Lock.Error) {
-                token = try Token(
-                    descriptor: consume descriptor,
-                    range: range,
-                    kind: .exclusive,
-                    acquire: acquire
-                )
-            } catch {
-                throw .lock(error)
-            }
-
-            defer {
-                do throws(ISO.`9945`.Kernel.Lock.Error) {
-                    try token.release()
-                } catch {}
-            }
-            do throws(E) {
-                return try body()
-            } catch {
-                throw .body(error)
-            }
+            try with(.exclusive, on: descriptor, range: range, acquire: acquire, body)
         }
 
         public static func withShared<T, E: Swift::Error>(
@@ -168,24 +119,26 @@
             acquire: ISO.`9945`.Kernel.Lock.Acquire = .wait,
             _ body: () throws(E) -> T
         ) throws(ISO.`9945`.Kernel.Lock.Scope.Error<E>) -> T {
-            var token: Token
+            try with(.shared, on: descriptor, range: range, acquire: acquire, body)
+        }
+
+        private static func with<T, E: Swift::Error>(
+            _ kind: ISO.`9945`.Kernel.Lock.Kind,
+            on descriptor: consuming ISO.`9945`.Kernel.Descriptor,
+            range: ISO.`9945`.Kernel.Lock.Range,
+            acquire: ISO.`9945`.Kernel.Lock.Acquire,
+            _ body: () throws(E) -> T
+        ) throws(ISO.`9945`.Kernel.Lock.Scope.Error<E>) -> T {
+            let token: Token
             do throws(ISO.`9945`.Kernel.Lock.Error) {
-                token = try Token(
-                    descriptor: consume descriptor,
-                    range: range,
-                    kind: .shared,
-                    acquire: acquire
-                )
+                token = try Token(descriptor: consume descriptor, range: range, kind: kind, acquire: acquire)
             } catch {
                 throw .lock(error)
             }
-            defer {
-                do throws(ISO.`9945`.Kernel.Lock.Error) {
-                    try token.release()
-                } catch {}
-            }
             do throws(E) {
-                return try body()
+                let result = try body()
+                _ = consume token
+                return result
             } catch {
                 throw .body(error)
             }

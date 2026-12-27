@@ -114,37 +114,22 @@ extension ISO.`9945`.Kernel.Signal.Action.Configuration {
             let sigactionPtr = unsafe action.__sa_handler.sa_sigaction
         #endif
 
-        let sigDflRaw = unsafe unsafeBitCast(SIG_DFL, to: Int.self)
-        let sigIgnRaw = unsafe unsafeBitCast(SIG_IGN, to: Int.self)
-
-        if flags.contains(.sigInfo) {
-
-            let handlerRaw = unsafe unsafeBitCast(sigactionPtr, to: Int.self)
-            if handlerRaw == sigDflRaw {
-                unsafe handler = .default
-            } else if handlerRaw == sigIgnRaw {
+        if let handlerPtr, let sigactionPtr = unsafe sigactionPtr {
+            if address(of: handlerPtr) == address(of: SIG_IGN) {
                 unsafe handler = .ignore
-            } else if let ptr = unsafe sigactionPtr {
-                unsafe handler = .customInfo(ptr)
+            } else if flags.contains(.sigInfo) {
+                unsafe handler = .customInfo(sigactionPtr)
             } else {
-
-                unsafe handler = .default
+                unsafe handler = .custom(handlerPtr)
             }
         } else {
-
-            let handlerRaw = unsafe unsafeBitCast(handlerPtr, to: Int.self)
-
-            if handlerRaw == sigDflRaw {
-                unsafe handler = .default
-            } else if handlerRaw == sigIgnRaw {
-                unsafe handler = .ignore
-            } else if let ptr = handlerPtr {
-                unsafe handler = .custom(ptr)
-            } else {
-                unsafe handler = .default
-            }
+            unsafe handler = .default
         }
 
         unsafe self.init(__unchecked: (), handler: handler, mask: mask, flags: flags)
     }
+}
+
+private func address(of handler: (@convention(c) (Int32) -> Void)?) -> Int {
+    unsafe unsafeBitCast(handler, to: Int.self)
 }

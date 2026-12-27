@@ -3,8 +3,7 @@ public import ISO_9945_C_Library
 extension ISO.`9945`.Kernel.Signal {
 
     @safe
-    // SAFETY: a copy of C's siginfo_t, immutable to other threads once copied; its pointer fields (si_addr, si_value) are addresses the kernel reports, and this type never reads through them.
-    public struct Information: @unchecked Sendable {
+    public struct Information {
         internal var cValue: siginfo_t
 
         public init() {
@@ -29,12 +28,12 @@ extension ISO.`9945`.Kernel.Signal.Information {
         let signo = unsafe cValue.si_signo
         let code = unsafe cValue.si_code
 
-        let isUserOrQueue = code == Int32(SI_USER) || code == Int32(SI_QUEUE)
+        let isUserOrQueue = code == Int32(truncatingIfNeeded: SI_USER) || code == Int32(truncatingIfNeeded: SI_QUEUE)
         var isChildCode = false
         if signo == Int32(SIGCHLD) {
             switch code {
-            case Int32(CLD_EXITED), Int32(CLD_KILLED), Int32(CLD_DUMPED), Int32(CLD_TRAPPED),
-                Int32(CLD_STOPPED), Int32(CLD_CONTINUED):
+            case Int32(truncatingIfNeeded: CLD_EXITED), Int32(truncatingIfNeeded: CLD_KILLED), Int32(truncatingIfNeeded: CLD_DUMPED), Int32(truncatingIfNeeded: CLD_TRAPPED),
+                Int32(truncatingIfNeeded: CLD_STOPPED), Int32(truncatingIfNeeded: CLD_CONTINUED):
                 isChildCode = true
 
             default:
@@ -49,9 +48,6 @@ extension ISO.`9945`.Kernel.Signal.Information {
             return ISO.`9945`.Kernel.Process.ID(rawValue: unsafe cValue.si_pid)
         #elseif canImport(Glibc)
 
-            guard isUserOrQueue else {
-                return ISO.`9945`.Kernel.Process.ID(rawValue: unsafe cValue._sifields._sigchld.si_pid)
-            }
             return ISO.`9945`.Kernel.Process.ID(rawValue: unsafe cValue._sifields._kill.si_pid)
         #elseif canImport(Musl)
 

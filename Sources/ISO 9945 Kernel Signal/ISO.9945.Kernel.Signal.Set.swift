@@ -22,9 +22,7 @@ extension ISO.`9945`.Kernel.Signal.Set {
 
     public init(_ signal: ISO.`9945`.Kernel.Signal.Number) throws(ISO.`9945`.Kernel.Signal.Error) {
         self.init()
-        guard unsafe sigaddset(&self.storage, Int32(signal)) == 0 else {
-            throw .set(Error::Error.Code.captureErrno())
-        }
+        try insert(signal)
     }
 
     @inlinable
@@ -82,13 +80,6 @@ extension ISO.`9945`.Kernel.Signal.Set {
         try unsafe withUnsafePointer { (pointer: UnsafePointer<sigset_t>) throws(E) -> R in
             try unsafe body(unsafe UnsafeRawPointer(pointer))
         }
-    }
-
-    @unsafe
-    internal mutating func withUnsafeMutablePointer<R, E: Swift::Error>(
-        _ body: (UnsafeMutablePointer<sigset_t>) throws(E) -> R
-    ) throws(E) -> R {
-        try Swift::withUnsafeMutablePointer(to: &storage, body)
     }
 
     internal init(storage: sigset_t) {

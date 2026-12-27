@@ -403,15 +403,12 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 ### ISO_9945_Kernel_Test_Support
 
-- `Gate` (class)
 - `KernelIOTest` (enum)
 - `KernelIOTest.Temporary` (enum)
 - `KernelThreadTest` (enum)
 - `KernelThreadTest.Harness` (class)
 - `KernelThreadTest.Timeout` (struct)
-- `LockedBox` (class)
 - `POSIXTestHelper` (enum)
-- `Signal` (class)
 - `TestExecutable` (enum)
 - `TestExecutable.Failure` (enum)
 - `TestExecutable.NotFound` (struct)
@@ -426,6 +423,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `ISO.9945.Kernel.Thread.Handle` (struct)
 - `ISO.9945.Kernel.Thread.Key` (class)
 - `ISO.9945.Kernel.Thread.Mutex` (class)
+- `ISO.9945.Kernel.Thread.Mutex.Checked` (struct)
 - `ISO.9945.Kernel.Thread.Mutex.Lock` (struct)
 - `ISO.9945.Kernel.Thread.Mutex.Lock.Error` (enum)
 - `ISO.9945.Kernel.Thread.Scheduling` (struct)

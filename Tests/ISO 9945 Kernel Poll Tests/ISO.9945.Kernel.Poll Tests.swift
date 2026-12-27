@@ -1,3 +1,4 @@
+import Error
 @_spi(Syscall) import ISO_9945
 import ISO_9945_C_Library
 @_spi(Syscall) import ISO_9945_Kernel_Poll
@@ -54,4 +55,21 @@ struct `ISO.9945.Kernel.Poll Tests` {
         var entries: [Poll.Entry] = []
         #expect(try Poll.poll(&entries, timeout: 0) == 0)
     }
+
+    #if os(Linux)
+        private static var openFileLimit: Int {
+            var limit = rlimit()
+            _ = unsafe getrlimit(__rlimit_resource_t(RLIMIT_NOFILE.rawValue), &limit)
+            return Int(clamping: limit.rlim_cur)
+        }
+
+        @Test(.enabled(if: openFileLimit < 1 << 24, "the entries would not fit in memory"))
+        func `polling more entries than files may be open is refused`() {
+            let ends = Self.pipe()
+            _ = close(ends.write)
+            let reader = ISO.`9945`.Kernel.Descriptor(_rawValue: ends.read)
+            var entries = [Poll.Entry](repeating: Poll.Entry(reader, requested: .input), count: Self.openFileLimit + 1)
+            #expect(throws: Error::Error.self) { _ = try Poll.poll(&entries, timeout: 0) }
+        }
+    #endif
 }

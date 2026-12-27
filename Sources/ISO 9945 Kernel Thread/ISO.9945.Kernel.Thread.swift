@@ -79,11 +79,12 @@ extension ISO.`9945`.Kernel.Thread {
                 &thread,
                 &attr,
                 { ctx in
-                    guard let ctx = unsafe ctx else { return nil }
-                    let bodyPtr = unsafe ctx.assumingMemoryBound(to: (@Sendable () -> Void).self)
-                    let work = unsafe bodyPtr.move()
-                    unsafe bodyPtr.deallocate()
-                    work()
+                    if let ctx = unsafe ctx {
+                        let bodyPtr = unsafe ctx.assumingMemoryBound(to: (@Sendable () -> Void).self)
+                        let work = unsafe bodyPtr.move()
+                        unsafe bodyPtr.deallocate()
+                        work()
+                    }
                     return nil
                 },
                 unsafe context
@@ -103,9 +104,6 @@ extension ISO.`9945`.Kernel.Thread {
 extension ISO.`9945`.Kernel.Thread {
 
     public static func yield() {
-        let result = sched_yield()
-        #if DEBUG
-            precondition(result == 0, "sched_yield() failed with errno \(errno)")
-        #endif
+        _ = sched_yield()
     }
 }

@@ -35,22 +35,24 @@ extension ISO.`9945`.Kernel.Thread.Condition {
 
     public func wait(mutex: ISO.`9945`.Kernel.Thread.Mutex, timeout: Swift.Duration) -> Bool {
         unsafe mutex.withUnsafeMutablePointer { mutexPtr in
-            let (seconds, attoseconds) = timeout.components
-            var ts = timespec()
+            var deadline = timespec()
             #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
-                unsafe clock_gettime(CLOCK_REALTIME, &ts)
+                unsafe clock_gettime(CLOCK_REALTIME, &deadline)
             #else
-                unsafe clock_gettime(CLOCK_MONOTONIC, &ts)
+                unsafe clock_gettime(CLOCK_MONOTONIC, &deadline)
             #endif
-            ts.tv_sec += Int(seconds)
-            ts.tv_nsec += Int(attoseconds / 1_000_000_000)
-            if ts.tv_nsec >= 1_000_000_000 {
-                ts.tv_sec += 1
-                ts.tv_nsec -= 1_000_000_000
-            }
-            let result = unsafe pthread_cond_timedwait(&cond, mutexPtr, &ts)
+            deadline.advance(by: timespec(timeout))
+            let result = unsafe pthread_cond_timedwait(&cond, mutexPtr, &deadline)
             return result == 0
         }
+    }
+
+    public func wait(mutex: ISO.`9945`.Kernel.Thread.Mutex.Checked) {
+        wait(mutex: mutex.mutex)
+    }
+
+    public func wait(mutex: ISO.`9945`.Kernel.Thread.Mutex.Checked, timeout: Swift.Duration) -> Bool {
+        wait(mutex: mutex.mutex, timeout: timeout)
     }
 }
 

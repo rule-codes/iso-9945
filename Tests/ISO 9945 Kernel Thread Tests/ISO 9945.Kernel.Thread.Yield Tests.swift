@@ -43,61 +43,20 @@ extension `ISO 9945.Kernel.Thread.Yield Tests` {
     }
 }
 
-#if canImport(Darwin)
-    import Darwin
-
-    extension `ISO 9945.Kernel.Thread.Yield Tests`.`Thread Yield Tests` {
-        @Test(.timeLimit(.minutes(1)))
-        func `yield from multiple OS threads`() throws {
-
-            let threadCount = 4
-            let iterations = 100
-            var threads: [pthread_t?] = unsafe Array(repeating: nil, count: threadCount)
-
-            final class Context: @unchecked Sendable {
-                let iterations: Int
-                init(iterations: Int) { self.iterations = iterations }
-            }
-
-            for i in (0..<threadCount) {
-                let context = Context(iterations: iterations)
-                let contextPtr = unsafe Unmanaged.passRetained(context).toOpaque()
-
-                let result = unsafe pthread_create(
-                    &threads[i],
-                    nil,
-                    { raw -> UnsafeMutableRawPointer? in
-                        let ctx = unsafe Unmanaged<Context>.fromOpaque(raw).takeRetainedValue()
-
-                        for _ in 0..<ctx.iterations {
-                            ISO.`9945`.Kernel.Thread.yield()
-                        }
-
-                        return nil
-                    },
-                    unsafe contextPtr
-                )
-
-                guard result == 0 else {
-
-                    for j in (0..<i) {
-                        if let thread = unsafe threads[j] {
-                            unsafe pthread_join(thread, nil)
-                        }
-                    }
-                    throw TestError.threadCreationFailed(errno: result)
+extension `ISO 9945.Kernel.Thread.Yield Tests`.`Thread Yield Tests` {
+    @Test(.timeLimit(.minutes(1)))
+    func `yield from multiple OS threads`() throws {
+        let threadCount = 4
+        let harness = KernelThreadTest.Harness(0)
+        for _ in 0..<threadCount {
+            let thread = try ISO.`9945`.Kernel.Thread.create {
+                for _ in 0..<100 {
+                    ISO.`9945`.Kernel.Thread.yield()
                 }
+                harness.update { $0 += 1 }
             }
-
-            for unsafe thread in unsafe threads {
-                if let thread = unsafe thread {
-                    unsafe pthread_join(thread, nil)
-                }
-            }
+            try thread.detach()
         }
-
-        enum TestError: Swift::Error {
-            case threadCreationFailed(errno: Int32)
-        }
+        try harness.wait(until: { $0 == threadCount })
     }
-#endif
+}

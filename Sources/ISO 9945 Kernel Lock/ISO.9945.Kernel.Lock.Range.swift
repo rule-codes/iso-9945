@@ -19,8 +19,11 @@
                     self = .bytes(start: offset, end: .max)
                     return
                 }
-                let roundedEnd = ISO.`9945`.Kernel.File.Offset(granularity.underlying.align(up: sum))
-                self = .bytes(start: offset, end: roundedEnd)
+                let rounded = granularity.underlying.align(upReportingOverflow: sum)
+                self = .bytes(
+                    start: offset,
+                    end: rounded.overflow ? .max : ISO.`9945`.Kernel.File.Offset(rounded.partialValue)
+                )
             }
         }
     }

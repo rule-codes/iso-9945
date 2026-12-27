@@ -4,13 +4,10 @@ extension ISO.`9945`.Kernel.Thread {
 
     public static func sleep(_ duration: Swift.Duration) -> Swift.Duration? {
         guard duration > .zero else { return nil }
-        let (seconds, attoseconds) = duration.components
-        var ts = timespec()
-        ts.tv_sec = Int(seconds)
-        ts.tv_nsec = Int(attoseconds / 1_000_000_000)
-        var rem = timespec()
-        guard unsafe _nanosleep(&ts, &rem) == -1, errno == EINTR else { return nil }
-        return .seconds(rem.tv_sec) + .nanoseconds(rem.tv_nsec)
+        var request = timespec(duration)
+        var remaining = timespec()
+        guard unsafe _nanosleep(&request, &remaining) == -1, errno == EINTR else { return nil }
+        return duration - .nanoseconds(max(0, request.nanoseconds &- remaining.nanoseconds))
     }
 }
 

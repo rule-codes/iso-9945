@@ -47,4 +47,12 @@ extension `ISO 9945.Kernel.Time.Zone Tests`.`Kernel Time Zone Tests`.Unit {
             #expect(zone.minutes == 30)
         }
     }
+
+    @Test
+    func `POSIX.1-2024 localtime_r has no year for the last second, which reads as UTC`() {
+        Self.with(zone: "XXX-2") {
+            let zone = Time.Zone.Rule.local.offset(at: Time::Time.Instant(secondsSinceUnixEpoch: .max))
+            #expect(zone.isUTC)
+        }
+    }
 }

@@ -135,248 +135,140 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
     }
 }
 
-#if os(macOS) || os(Linux)
+extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.`Edge Case` {
+    @Test
+    func `a checked mutex refuses a second lock from the same thread`() throws {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
+        let mutex = ISO.`9945`.Kernel.Thread.Mutex.Checked()
+        try mutex.lock()
+        #expect { try mutex.lock() } throws: { "\($0)" == "\(ISO.`9945`.Kernel.Thread.Mutex.Lock.Error.platform(.posix(EDEADLK)))" }
+        try mutex.unlock()
+    }
 
-    extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.`Edge Case` {
-        @Test(.timeLimit(.minutes(1)))
-        func `error checking mutex reports a second lock from the same thread`() async {
-            await #expect(processExitsWith: .failure) {
-                // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
-                let mutex = ISO.`9945`.Kernel.Thread.Mutex(kind: .errorChecking)
-                mutex.lock()
-                mutex.lock()
-            }
+    @Test
+    func `a checked mutex refuses an unlock while it is not held`() throws {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
+        let mutex = ISO.`9945`.Kernel.Thread.Mutex.Checked()
+        #expect { try mutex.unlock() } throws: { "\($0)" == "\(ISO.`9945`.Kernel.Thread.Mutex.Lock.Error.platform(.posix(EPERM)))" }
+        try mutex.lock()
+        try mutex.unlock()
+    }
+}
+
+extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
+    @Test(.timeLimit(.minutes(1)))
+    func `lock.immediate throws contention when held by another thread`() throws {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
+        let mutex = ISO.`9945`.Kernel.Thread.Mutex()
+
+        struct State {
+            var workerAttempting = false
+            var lockImmediateThrew: Bool? = nil
+            var workerDone = false
         }
+        let harness = KernelThreadTest.Harness(State())
 
-        @Test(.timeLimit(.minutes(1)))
-        func `error checking mutex reports an unlock of a mutex not held`() async {
-            await #expect(processExitsWith: .failure) {
-                // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
-                let mutex = ISO.`9945`.Kernel.Thread.Mutex(kind: .errorChecking)
+        mutex.lock()
+        defer { mutex.unlock() }
+
+        let thread = try ISO.`9945`.Kernel.Thread.create {
+            harness.update { $0.workerAttempting = true }
+
+            var didThrow = false
+            do {
+                try mutex.lock.immediate()
                 mutex.unlock()
+            } catch {
+                didThrow = true
+            }
+
+            harness.update {
+                $0.lockImmediateThrew = didThrow
+                $0.workerDone = true
             }
         }
 
-        @Test
-        func `error checking mutex locks and unlocks`() throws {
-            // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
-            let mutex = ISO.`9945`.Kernel.Thread.Mutex(kind: .errorChecking)
-            mutex.withLock {}
-            try mutex.lock.immediate()
-            mutex.unlock()
-        }
+        try harness.wait(until: { $0.workerAttempting })
+        try harness.wait(until: { $0.workerDone })
+
+        let result = harness.withLocked { $0.lockImmediateThrew }
+        #expect(
+            result == true,
+            "lock.immediate must throw when mutex is held by another thread"
+        )
+
+        try thread.join()
     }
 
-#endif
+    @Test(.timeLimit(.minutes(1)))
+    func `lock blocks until mutex is available`() throws {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
+        let mutex = ISO.`9945`.Kernel.Thread.Mutex()
 
-#if canImport(Darwin)
-
-    extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
-        @Test(.timeLimit(.minutes(1)))
-        func `lock.immediate throws contention when held by another thread`() throws {
-            // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
-            let mutex = ISO.`9945`.Kernel.Thread.Mutex()
-
-            struct State {
-                var workerAttempting = false
-                var lockImmediateThrew: Bool? = nil
-                var workerDone = false
-            }
-            let harness = KernelThreadTest.Harness(State())
-
-            final class Context: @unchecked Sendable {
-                // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
-                let mutex: ISO.`9945`.Kernel.Thread.Mutex
-                let harness: KernelThreadTest.Harness<State>
-
-                init(mutex: ISO.`9945`.Kernel.Thread.Mutex, harness: KernelThreadTest.Harness<State>) {
-                    self.mutex = mutex
-                    self.harness = harness
-                }
-            }
-            let context = Context(mutex: mutex, harness: harness)
-
-            mutex.lock()
-            defer { mutex.unlock() }
-
-            var thread: pthread_t? = nil
-            let contextPtr = unsafe Unmanaged.passRetained(context).toOpaque()
-
-            let rc = unsafe pthread_create(
-                &thread,
-                nil,
-                { raw -> UnsafeMutableRawPointer? in
-                    let ctx = unsafe Unmanaged<Context>.fromOpaque(raw).takeRetainedValue()
-
-                    ctx.harness.update { $0.workerAttempting = true }
-
-                    var didThrow = false
-                    do {
-                        try ctx.mutex.lock.immediate()
-                        ctx.mutex.unlock()
-                    } catch {
-                        didThrow = true
-                    }
-
-                    ctx.harness.update {
-                        $0.lockImmediateThrew = didThrow
-                        $0.workerDone = true
-                    }
-                    return nil
-                },
-                unsafe contextPtr
-            )
-
-            #expect(rc == 0, "pthread_create should succeed")
-
-            try harness.wait(until: { $0.workerAttempting })
-            try harness.wait(until: { $0.workerDone })
-
-            let result = harness.withLocked { $0.lockImmediateThrew }
-            #expect(
-                result == true,
-                "lock.immediate must throw when mutex is held by another thread"
-            )
-
-            if let t = unsafe thread {
-                unsafe pthread_join(t, nil)
-            }
+        struct State {
+            var workerAttempting = false
+            var workerAcquired = false
         }
+        let harness = KernelThreadTest.Harness(State())
 
-        @Test(.timeLimit(.minutes(1)))
-        func `lock blocks until mutex is available`() throws {
-            // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
-            let mutex = ISO.`9945`.Kernel.Thread.Mutex()
+        mutex.lock()
 
-            struct State {
-                var workerAttempting = false
-                var workerAcquired = false
-            }
-            let harness = KernelThreadTest.Harness(State())
-
-            final class Context: @unchecked Sendable {
-                // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
-                let mutex: ISO.`9945`.Kernel.Thread.Mutex
-                let harness: KernelThreadTest.Harness<State>
-
-                init(mutex: ISO.`9945`.Kernel.Thread.Mutex, harness: KernelThreadTest.Harness<State>) {
-                    self.mutex = mutex
-                    self.harness = harness
-                }
-            }
-            let context = Context(mutex: mutex, harness: harness)
+        let thread = try ISO.`9945`.Kernel.Thread.create {
+            harness.update { $0.workerAttempting = true }
 
             mutex.lock()
-
-            var thread: pthread_t? = nil
-            let contextPtr = unsafe Unmanaged.passRetained(context).toOpaque()
-
-            let rc = unsafe pthread_create(
-                &thread,
-                nil,
-                { raw -> UnsafeMutableRawPointer? in
-                    let ctx = unsafe Unmanaged<Context>.fromOpaque(raw).takeRetainedValue()
-
-                    ctx.harness.update { $0.workerAttempting = true }
-
-                    ctx.mutex.lock()
-                    ctx.harness.update { $0.workerAcquired = true }
-                    ctx.mutex.unlock()
-
-                    return nil
-                },
-                unsafe contextPtr
-            )
-
-            #expect(rc == 0, "pthread_create should succeed")
-
-            try harness.wait(until: { $0.workerAttempting })
-
-            #expect(
-                harness.withLocked { $0.workerAcquired } == false,
-                "Worker should be blocked waiting for mutex"
-            )
-
+            harness.update { $0.workerAcquired = true }
             mutex.unlock()
-
-            try harness.wait(until: { $0.workerAcquired })
-
-            if let t = unsafe thread {
-                unsafe pthread_join(t, nil)
-            }
         }
 
-        @Test(.timeLimit(.minutes(1)))
-        func `mutex protects shared counter from data races`() throws {
-            // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
-            let mutex = ISO.`9945`.Kernel.Thread.Mutex()
+        try harness.wait(until: { $0.workerAttempting })
 
-            struct State {
-                var counter: Int = 0
-                var threadsCompleted: Int = 0
-            }
-            let harness = KernelThreadTest.Harness(State())
+        #expect(
+            harness.withLocked { $0.workerAcquired } == false,
+            "Worker should be blocked waiting for mutex"
+        )
 
-            final class Context: @unchecked Sendable {
-                // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
-                let mutex: ISO.`9945`.Kernel.Thread.Mutex
-                let harness: KernelThreadTest.Harness<State>
-                let iterations: Int
+        mutex.unlock()
 
-                init(
-                    mutex: ISO.`9945`.Kernel.Thread.Mutex,
-                    harness: KernelThreadTest.Harness<State>,
-                    iterations: Int
-                ) {
-                    self.mutex = mutex
-                    self.harness = harness
-                    self.iterations = iterations
-                }
-            }
+        try harness.wait(until: { $0.workerAcquired })
 
-            let iterations = 10_000
-            let threadCount = 4
-            let context = Context(mutex: mutex, harness: harness, iterations: iterations)
-
-            var threads: [pthread_t?] = unsafe Array(repeating: nil, count: threadCount)
-
-            for i in (0..<threadCount) {
-                let contextPtr = unsafe Unmanaged.passRetained(context).toOpaque()
-                let rc = unsafe pthread_create(
-                    &threads[i],
-                    nil,
-                    { raw -> UnsafeMutableRawPointer? in
-                        let ctx = unsafe Unmanaged<Context>.fromOpaque(raw).takeRetainedValue()
-
-                        for _ in 0..<ctx.iterations {
-                            ctx.mutex.withLock {
-                                ctx.harness.update { $0.counter += 1 }
-                            }
-                        }
-
-                        ctx.harness.update { $0.threadsCompleted += 1 }
-                        return nil
-                    },
-                    unsafe contextPtr
-                )
-
-                #expect(rc == 0, "pthread_create should succeed for thread \(i)")
-            }
-
-            try harness.wait(until: { $0.threadsCompleted >= threadCount })
-
-            for i in (0..<threadCount) {
-                if let t = unsafe threads[i] {
-                    unsafe pthread_join(t, nil)
-                }
-            }
-
-            let finalCount = harness.withLocked { $0.counter }
-            #expect(
-                finalCount == iterations * threadCount,
-                "Counter should be exactly \(iterations * threadCount), got \(finalCount)"
-            )
-        }
+        try thread.join()
     }
 
-#endif
+    @Test(.timeLimit(.minutes(1)))
+    func `mutex protects shared counter from data races`() throws {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
+        let mutex = ISO.`9945`.Kernel.Thread.Mutex()
+
+        struct State {
+            var counter: Int = 0
+            var threadsCompleted: Int = 0
+        }
+        let harness = KernelThreadTest.Harness(State())
+
+        let iterations = 10_000
+        let threadCount = 4
+
+        for _ in 0..<threadCount {
+            let thread = try ISO.`9945`.Kernel.Thread.create {
+                for _ in 0..<iterations {
+                    mutex.withLock {
+                        harness.update { $0.counter += 1 }
+                    }
+                }
+
+                harness.update { $0.threadsCompleted += 1 }
+            }
+            try thread.detach()
+
+        }
+
+        try harness.wait(until: { $0.threadsCompleted >= threadCount })
+
+        let finalCount = harness.withLocked { $0.counter }
+        #expect(
+            finalCount == iterations * threadCount,
+            "Counter should be exactly \(iterations * threadCount), got \(finalCount)"
+        )
+    }
+}
