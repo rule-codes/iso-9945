@@ -59,8 +59,8 @@ struct `Memory.Page.size Tests` {
     }
 
     @Test
-    func `allocation granularity equals the page size on POSIX`() {
-        let size: Int = Memory.Allocation.system.underlying.magnitude()
+    func `allocation granularity equals the page size on POSIX`() throws {
+        let size: Int = try Memory.Allocation.system.underlying.magnitude()
         #expect(size == Int(Memory.Page.size))
     }
 

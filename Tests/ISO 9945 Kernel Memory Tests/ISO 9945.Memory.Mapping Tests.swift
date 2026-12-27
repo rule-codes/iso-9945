@@ -18,7 +18,7 @@
                 flags: .private | .anonymous
             )
             Memory.Map.advise(addr: address, length: length, advice: .sequential)
-            let pointer = unsafe UnsafeMutableRawPointer(address)
+            let pointer = unsafe UnsafeMutableRawPointer(unchecked: address)
             unsafe Memory.Map.advise(addr: pointer, length: length, advice: .normal)
             unsafe Memory.Map.advise(addr: UnsafeRawPointer(pointer), length: length, advice: .random)
             try Memory.Map.unmap(addr: address, length: length)

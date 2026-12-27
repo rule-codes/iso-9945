@@ -43,15 +43,15 @@ extension `Memory.Map Tests`.Test.Unit {
         )
         defer { try? Memory.Map.unmap(region) }
 
-        unsafe UnsafeMutableRawPointer(region.base).storeBytes(of: UInt8(42), toByteOffset: 0, as: UInt8.self)
-        unsafe UnsafeMutableRawPointer(region.base).storeBytes(
+        unsafe UnsafeMutableRawPointer(unchecked: region.base).storeBytes(of: UInt8(42), toByteOffset: 0, as: UInt8.self)
+        unsafe UnsafeMutableRawPointer(unchecked: region.base).storeBytes(
             of: UInt8(123),
             toByteOffset: 1,
             as: UInt8.self
         )
 
-        #expect(unsafe region.base.pointer.load(fromByteOffset: 0, as: UInt8.self) == 42)
-        #expect(unsafe region.base.pointer.load(fromByteOffset: 1, as: UInt8.self) == 123)
+        #expect(unsafe UnsafeRawPointer(unchecked: region.base).load(fromByteOffset: 0, as: UInt8.self) == 42)
+        #expect(unsafe UnsafeRawPointer(unchecked: region.base).load(fromByteOffset: 1, as: UInt8.self) == 123)
     }
 
     @Test
@@ -72,7 +72,7 @@ extension `Memory.Map Tests`.Test.Unit {
         )
         defer { try? Memory.Map.unmap(region) }
 
-        unsafe UnsafeMutableRawPointer(region.base).storeBytes(of: UInt8(99), toByteOffset: 0, as: UInt8.self)
+        unsafe UnsafeMutableRawPointer(unchecked: region.base).storeBytes(of: UInt8(99), toByteOffset: 0, as: UInt8.self)
 
         try Memory.Map.protect(
             addr: region.base,
@@ -80,7 +80,7 @@ extension `Memory.Map Tests`.Test.Unit {
             protection: .read
         )
 
-        #expect(unsafe region.base.pointer.load(fromByteOffset: 0, as: UInt8.self) == 99)
+        #expect(unsafe UnsafeRawPointer(unchecked: region.base).load(fromByteOffset: 0, as: UInt8.self) == 99)
 
     }
 
@@ -106,15 +106,15 @@ extension `Memory.Map Tests`.Test.Unit {
         #expect(region.length == multiPageSize)
 
         let lastOffset = Int(region.length.subtract.saturating(.one))
-        unsafe UnsafeMutableRawPointer(region.base).storeBytes(of: UInt8(1), toByteOffset: 0, as: UInt8.self)
-        unsafe UnsafeMutableRawPointer(region.base).storeBytes(
+        unsafe UnsafeMutableRawPointer(unchecked: region.base).storeBytes(of: UInt8(1), toByteOffset: 0, as: UInt8.self)
+        unsafe UnsafeMutableRawPointer(unchecked: region.base).storeBytes(
             of: UInt8(255),
             toByteOffset: lastOffset,
             as: UInt8.self
         )
 
-        #expect(unsafe region.base.pointer.load(fromByteOffset: 0, as: UInt8.self) == 1)
-        #expect(unsafe region.base.pointer.load(fromByteOffset: lastOffset, as: UInt8.self) == 255)
+        #expect(unsafe UnsafeRawPointer(unchecked: region.base).load(fromByteOffset: 0, as: UInt8.self) == 1)
+        #expect(unsafe UnsafeRawPointer(unchecked: region.base).load(fromByteOffset: lastOffset, as: UInt8.self) == 255)
     }
 
     @Test
