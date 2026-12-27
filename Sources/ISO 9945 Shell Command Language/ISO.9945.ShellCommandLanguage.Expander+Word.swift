@@ -88,7 +88,7 @@
                     pattern += Self.escaped(part.text)
                 }
             }
-            let prefix = pattern.hasPrefix("/") ? "" : folder + "/"
+            let prefix = pattern.hasPrefix("/") ? "" : folder.description + "/"
             let matches = Self.matches(Self.escaped(prefix) + pattern)
             guard !matches.isEmpty else { return [settled(field.parts)] }
             return matches.map { match in

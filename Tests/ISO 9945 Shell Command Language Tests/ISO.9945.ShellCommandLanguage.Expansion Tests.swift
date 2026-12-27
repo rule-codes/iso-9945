@@ -1,5 +1,6 @@
 #if ShellCommandLanguage && !os(Windows)
     import ISO_9945_Shell_Command_Language
+    import Path
     import Testing
 
     private func rendered(_ command: ISO.`9945`.ShellCommandLanguage.Command.Simple) -> String {
@@ -13,7 +14,12 @@
         #filePath.split(separator: "/", omittingEmptySubsequences: false).dropLast(3).joined(separator: "/")
     }
 
-    private func expanded(_ text: String, folder: String = "/w") -> [String] {
+    private func expanded(_ text: String, in folder: String) -> [String] {
+        guard let path = Path(checking: folder) else { return [] }
+        return expanded(text, folder: path)
+    }
+
+    private func expanded(_ text: String, folder: Path = "/w") -> [String] {
         ISO.`9945`.ShellCommandLanguage.Program(reading: text).expansions(folder: folder, home: "/h").map { "\($0.folder): \(rendered($0.command))" }
     }
 
@@ -49,12 +55,12 @@
             @Test func `pathname expansion`() {
                 let folder = root
                 #expect(
-                    expanded("a 'Sources/ISO 9945 Shims'/* '*' none*", folder: folder) == [
+                    expanded("a 'Sources/ISO 9945 Shims'/* '*' none*", in: folder) == [
                         "\(folder): a | Sources/ISO 9945 Shims/include | Sources/ISO 9945 Shims/shim.c | * | none*"
                     ]
                 )
                 #expect(
-                    expanded("cd 'Sources/ISO 9945 Shims'; for f in s*.c; do b > \"$f\"; done", folder: folder).suffix(1) == [
+                    expanded("cd 'Sources/ISO 9945 Shims'; for f in s*.c; do b > \"$f\"; done", in: folder).suffix(1) == [
                         "\(folder)/Sources/ISO 9945 Shims: b | > shim.c"
                     ]
                 )

@@ -100,13 +100,13 @@
             _ text: Swift::String,
             isLiteral: Swift::Bool,
             manner: ISO.`9945`.Utility.Write.Manner,
-            in folder: Swift::String
+            in folder: Path
         ) -> ISO.`9945`.Utility.Write? {
             guard !text.isEmpty else { return nil }
-            let joined = !isLiteral || text.hasPrefix("/") ? text : folder + "/" + text
+            let joined = !isLiteral || text.hasPrefix("/") ? text : folder.description + "/" + text
             guard let path = Path(checking: joined) else { return nil }
             let normalized = isLiteral ? path.normalized : path
-            guard !Self.isDevice(normalized.description) else { return nil }
+            guard !Self.isDevice(normalized) else { return nil }
             return .init(path: normalized, manner: manner, isLiteral: isLiteral)
         }
 
@@ -118,8 +118,9 @@
             return Swift::String(path[path.index(after: separator)...])
         }
 
-        static func isDevice(_ path: Swift::String) -> Swift::Bool {
-            ["/dev/null", "/dev/stdin", "/dev/stdout", "/dev/stderr"].contains(path) || path.hasPrefix("/dev/fd/")
+        static func isDevice(_ path: Path) -> Swift::Bool {
+            let text = path.description
+            return ["/dev/null", "/dev/stdin", "/dev/stdout", "/dev/stderr"].contains(text) || text.hasPrefix("/dev/fd/")
         }
     }
 #endif

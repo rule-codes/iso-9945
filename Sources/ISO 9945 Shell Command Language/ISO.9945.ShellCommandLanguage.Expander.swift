@@ -1,9 +1,11 @@
 #if ShellCommandLanguage && !os(Windows)
+    internal import Path
+
     extension ISO.`9945`.ShellCommandLanguage {
 
         struct Expander {
 
-            var folder: Swift::String
+            var folder: Path
 
             let home: Swift::String
 
@@ -17,10 +19,10 @@
 
     extension ISO.`9945`.ShellCommandLanguage.Expander {
 
-        init(folder: Swift::String, home: Swift::String) {
+        init(folder: Path, home: Swift::String) {
             self.folder = folder
             self.home = home
-            self.variables = ["HOME": home, "PWD": folder]
+            self.variables = ["HOME": home, "PWD": folder.description]
         }
 
         mutating func walk(_ elements: [ISO.`9945`.ShellCommandLanguage.Program.Element]) {
@@ -116,27 +118,16 @@
         mutating func change(_ operands: [ISO.`9945`.ShellCommandLanguage.Word]) {
             let operand = operands.first { !$0.text.hasPrefix("-") || $0.text == "-" }
             guard let operand else {
-                folder = home
-                variables["PWD"] = folder
+                guard let path = Path(checking: home) else { return }
+                folder = path
+                variables["PWD"] = home
                 return
             }
             guard operand.isLiteral, operand.text != "-", !operand.text.isEmpty else { return }
-            folder = Self.normalized(operand.text.hasPrefix("/") ? operand.text : folder + "/" + operand.text)
-            variables["PWD"] = folder
-        }
-
-        static func normalized(_ path: Swift::String) -> Swift::String {
-            var components: [Swift::Substring] = []
-            for component in path.split(separator: "/") {
-                if component == "." { continue }
-                if component == "..", let last = components.last, last != ".." {
-                    components.removeLast()
-                } else {
-                    components.append(component)
-                }
-            }
-            let joined = components.joined(separator: "/")
-            return path.hasPrefix("/") ? "/" + joined : joined
+            let stated = operand.text.hasPrefix("/") ? operand.text : folder.description + "/" + operand.text
+            guard let path = Path(checking: stated) else { return }
+            folder = path.normalized
+            variables["PWD"] = folder.description
         }
     }
 #endif
