@@ -1,0 +1,520 @@
+[
+  {
+    "place": "Sources/ISO 9945 Kernel Clock/timespec+clock.swift init unseen",
+    "digest": "ab40f85cf8c1eecc-6f15242f7fb85ebb",
+    "claim": "safe",
+    "reason": "POSIX takes any clock id and reports an unknown one as -1. It writes only `self`, which `self.init()` set to zero on the line before, so a refused clock reads as zero.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Lock/ISO.9945.Kernel.Lock.Token.swift acquireWithDeadline arithmetic",
+    "digest": "3af7bd5bd2417133-be2f50e70356701e",
+    "claim": "safe",
+    "reason": "`while now < deadline` holds here, and `now` is a reading of the monotonic clock, never below zero: the difference lies between zero and `deadline.offset`.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Lock/ISO.9945.Kernel.Lock.Token.swift acquireWithDeadline arithmetic",
+    "digest": "1d6228a7cae19343-be2f50e70356701e",
+    "claim": "safe",
+    "reason": "`backoff` starts at 1 and is written only as `min(backoff * 2, 100)`: it is at most 100, and the product at most 200.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Lock/ISO.9945.Kernel.Lock.Token.swift sleep unseen",
+    "digest": "892ebf8e358b71be-ef0722975d7badfc",
+    "claim": "safe",
+    "reason": "`ts` holds `Int(clamping: seconds)` and the attoseconds divided by 1_000_000_000. nanosleep reports a value it does not take, or a signal, as -1; the remainder is not asked for, and POSIX allows a null pointer there.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Lock/ISO.9945.Kernel.Lock.swift apply unseen",
+    "digest": "5c4a5961faaf8030-6293862dcd2418cb",
+    "claim": "safe",
+    "reason": "`record` is a whole flock that `record(_:over:)` made, and `command` is F_SETLK or F_SETLKW, which take one. A bad descriptor or range comes back as -1, which the `guard` turns into an error.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Poll/ISO.9945.Kernel.Poll.poll.swift poll unseen",
+    "digest": "17698feaf7b3f660-8abb9c5a6a69cdc3",
+    "claim": "safe",
+    "reason": "`Entry` stores only `cValue`, a pollfd, so size, stride and alignment are those of a pollfd; an empty buffer is rebound without memory.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Poll/ISO.9945.Kernel.Poll.poll.swift platformPoll unseen",
+    "digest": "4cc9c8f36e4c99c5-d3a14eeee8eb6c75",
+    "claim": "safe",
+    "reason": "The pointer and the count come from one buffer, `descriptors.baseAddress` and `descriptors.count`; with a count of zero poll reads no memory. Too many entries come back as -1, which the `guard` turns into an error.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Signal/ISO.9945.Kernel.Signal.Action.swift set unseen",
+    "digest": "243e39fad406e434-0f1d8cf7b3aa91de",
+    "claim": "safe",
+    "reason": "Both records are local and whole: `newAction` is built from the configuration, `oldAction` is `sigaction()`. A signal that cannot have an action comes back as -1, which the `guard` turns into an error.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Signal/ISO.9945.Kernel.Signal.Action.swift get unseen",
+    "digest": "d4fdf6467ae4b55b-197c2ee30471be64",
+    "claim": "safe",
+    "reason": "POSIX takes a null new action to read the old one, and `action` is a whole local record. An unknown signal comes back as -1, which the `guard` turns into an error.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Signal/ISO.9945.Kernel.Signal.Action.swift address unseen",
+    "digest": "a97d3771e86021ca-d4534820b703fe8b",
+    "claim": "safe",
+    "reason": "`handler` is an optional `@convention(c)` function, one pointer with null for nil, and has the size of an Int on every platform of this package.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Signal/ISO.9945.Kernel.Signal.Mask.swift change unseen",
+    "digest": "1bc12e01a20b4490-8ac7575a7f343b35",
+    "claim": "safe",
+    "reason": "`setPtr` points to the storage of `signals` during the closure, and `previous` is a local set that `ISO.`9945`.Kernel.Signal.Set()` emptied. An unknown `how` comes back as an error number, which the `guard` throws.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Signal/ISO.9945.Kernel.Signal.Mask.swift pending unseen",
+    "digest": "915536b0cb527ece-d51f6d5335247c66",
+    "claim": "safe",
+    "reason": "It writes only `set.storage`, a local set that `ISO.`9945`.Kernel.Signal.Set()` emptied.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Signal/ISO.9945.Kernel.Signal.Send.swift toProcess unseen",
+    "digest": "70d9d9881b2c982e-6b42c6c7a377e6c9",
+    "claim": "safe",
+    "reason": "kill takes every process id and every signal number; what it refuses comes back as -1, which the `guard` turns into an error. What a delivered signal does is its receiver's action, not a failure of this call.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Signal/ISO.9945.Kernel.Signal.Send.swift toSelf unseen",
+    "digest": "cd0b43916e0b79db-66122230d7a7dc28",
+    "claim": "safe",
+    "reason": "raise takes every signal number; an unknown one comes back as not zero, which the `guard` turns into an error. What a delivered signal does is its receiver's action, not a failure of this call.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Signal/ISO.9945.Kernel.Signal.Send.swift toGroup unseen",
+    "digest": "7b8cba0e39cf1b6a-8ec7a901a6b31f19",
+    "claim": "safe",
+    "reason": "`pgid.underlying != Int32.min` was tested before, so the negation fits, and kill reports what it refuses as -1, which the `guard` turns into an error.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Signal/ISO.9945.Kernel.Signal.Set.swift init unseen",
+    "digest": "a2bad552b9460040-e747d67b5d6b148f",
+    "claim": "safe",
+    "reason": "It writes only `self.storage`, a whole sigset_t made by `sigset_t()` on the line before.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Signal/ISO.9945.Kernel.Signal.Set.swift all unseen",
+    "digest": "2e220ad7269d7fe2-679ee5c51e209ee4",
+    "claim": "safe",
+    "reason": "It writes only `set.storage`, which `Self()` made and emptied on the line before.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Signal/ISO.9945.Kernel.Signal.Set.swift insert unseen",
+    "digest": "f7bbed3f641f5af7-7aba3a37c1651939",
+    "claim": "safe",
+    "reason": "`self.storage` is a sigset_t that every initializer sets. A number that is no signal comes back as -1, which the `guard` turns into an error.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Signal/ISO.9945.Kernel.Signal.Set.swift remove unseen",
+    "digest": "95c51d4a930dede3-c642e2841012ccb8",
+    "claim": "safe",
+    "reason": "`self.storage` is a sigset_t that every initializer sets. A number that is no signal comes back as -1, which the `guard` turns into an error.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Signal/ISO.9945.Kernel.Signal.Set.swift contains unseen",
+    "digest": "7a8296c0fedd933f-90999e569786a134",
+    "claim": "safe",
+    "reason": "`mutableStorage` is a copy of the whole set. A number that is no signal comes back as -1, which `guard result >= 0` turns into an error.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Signal/ISO.9945.Kernel.Signal.Set.swift withUnsafePointer unseen",
+    "digest": "5ce49795f3ce7133-a11bda29435bc0f7",
+    "claim": "safe",
+    "reason": "It hands `body` a pointer to the stored `storage` for the time of the call and takes every value; only `body` runs in it.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Attributes+apply.swift apply unseen",
+    "digest": "dc9ba4353fa69808-d490c615a3a59d2f",
+    "claim": "safe",
+    "reason": "`attr` comes from `create`, after `pthread_attr_init` returned 0. A size it does not take comes back as an error number, which the `guard` throws.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Attributes+apply.swift apply unseen",
+    "digest": "8e2a8ddf2f76f2f5-d490c615a3a59d2f",
+    "claim": "safe",
+    "reason": "`attr` comes from `create`, after `pthread_attr_init` returned 0, and the value is the constant PTHREAD_EXPLICIT_SCHED.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Attributes+apply.swift apply unseen",
+    "digest": "769c5fed0232ab90-d490c615a3a59d2f",
+    "claim": "safe",
+    "reason": "`attr` comes from `create`, after `pthread_attr_init` returned 0, and `parameter` is a whole local record. A priority outside the policy comes back as an error number, which the `guard` throws.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Attributes+apply.swift apply unseen",
+    "digest": "304e7ef4f6b775c1-b34c209d2e7c0add",
+    "claim": "safe",
+    "reason": "`attr` comes from `create`, after `pthread_attr_init` returned 0. An unknown policy comes back as an error number, which the `guard` throws.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Condition.swift init unseen",
+    "digest": "b18caaeebc4c867f-b27b07aa1ed96960",
+    "claim": "safe",
+    "reason": "It fills the local `attr`, made whole by `pthread_condattr_t()` on the line before.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Condition.swift init unseen",
+    "digest": "9826b8901dd60f5f-b27b07aa1ed96960",
+    "claim": "safe",
+    "reason": "`attr` was set up by `pthread_condattr_init` on the line before, and CLOCK_MONOTONIC is a clock that POSIX allows here.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Condition.swift init unseen",
+    "digest": "9019718e88431562-b27b07aa1ed96960",
+    "claim": "safe",
+    "reason": "`self.cond` is new and used by no thread yet, and `attr` was set up by `pthread_condattr_init`.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Condition.swift init unseen",
+    "digest": "d167a7d3a1b339b2-b27b07aa1ed96960",
+    "claim": "safe",
+    "reason": "`attr` was set up by `pthread_condattr_init` in this initializer and is not used after.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Condition.swift deinit unseen",
+    "digest": "45a085a97ec63fe2-a22178005ffc0b6a",
+    "claim": "safe",
+    "reason": "`pthread_cond_init` in `init` set `cond` up. It runs in `deinit`: a thread that waits holds a reference to this object, so none waits now.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Condition.swift wait unseen",
+    "digest": "5a2457d4c3d072f2-6d5ce79bbcf4089e",
+    "claim": "safe",
+    "reason": "`pthread_cond_init` in `init` set `cond` up, and `mutexPtr` is the mutex that `Mutex.setUp(type:)` set up, alive during the closure. A mutex that is not held is reported or waited on, and does not stop the process.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Condition.swift wait unseen",
+    "digest": "e1cd569878b28969-2c88698486cfd4b2",
+    "claim": "safe",
+    "reason": "CLOCK_MONOTONIC exists on every platform that compiles this line, and it writes only the local `deadline`.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Condition.swift wait unseen",
+    "digest": "219ade483cef8a0b-2c88698486cfd4b2",
+    "claim": "safe",
+    "reason": "`pthread_cond_init` in `init` set `cond` up, `mutexPtr` is the mutex that `Mutex.setUp(type:)` set up, and `deadline.advance(by:)` leaves the nanoseconds below 1_000_000_000. Whatever ends the wait is in `result`.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Condition.swift signal unseen",
+    "digest": "d3fe52a7e1b9be3f-b83a346384309d18",
+    "claim": "safe",
+    "reason": "`pthread_cond_init` in `init` set `cond` up; without a waiting thread the call does nothing.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Condition.swift broadcast unseen",
+    "digest": "5e070f060baf9b3e-ad02ae0707f86aa0",
+    "claim": "safe",
+    "reason": "`pthread_cond_init` in `init` set `cond` up; without a waiting thread the call does nothing.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Handle.swift join unseen",
+    "digest": "fef192644d61dbc8-7ae0c56d64f1c9f0",
+    "claim": "safe",
+    "reason": "`rawValue` is the thread that `pthread_create` gave to `create`, and `join()` consumes the handle, so it is joined or detached once. An error comes back as a number, which the `guard` throws.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Handle.swift detach unseen",
+    "digest": "a0972e970c7998b0-7ae0c56d64f1c9f0",
+    "claim": "safe",
+    "reason": "`rawValue` is the thread that `pthread_create` gave to `create`, and `detach()` consumes the handle, so it is joined or detached once. An error comes back as a number, which the `guard` throws.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Handle.swift isCurrent unseen",
+    "digest": "04252fc05b46bb54-8ba6a142a62d4220",
+    "claim": "safe",
+    "reason": "It compares two thread ids and reads no memory behind them; `rawValue` is a `let` that `init(rawValue:)` sets.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Handle.swift isCurrent unseen",
+    "digest": "30c8d8bfe9a544f5-8ba6a142a62d4220",
+    "claim": "safe",
+    "reason": "It takes nothing and always gives the id of the calling thread, which is compared with the stored `rawValue`.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Key.swift init unseen",
+    "digest": "02318c922e1a4f21-8fdb6a739af47429",
+    "claim": "safe",
+    "reason": "It writes the local `created` and takes a null destructor. A lack of keys comes back as an error number, which the `guard` throws.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Key.swift init unseen",
+    "digest": "3ca6835fab784d13-43e0a8c0fc446040",
+    "claim": "safe",
+    "reason": "Both types are `@convention(c)` functions of one pointer, so of one size; the C library calls a destructor only with a value that is not null.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Key.swift init unseen",
+    "digest": "cb3564ee11090120-43e0a8c0fc446040",
+    "claim": "safe",
+    "reason": "It writes the local `created` and stores the function `optDestructor`. A lack of keys comes back as an error number, which the `guard` throws.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Key.swift deinit unseen",
+    "digest": "76a3d5f5109c3fb2-47b09afd69f77ed0",
+    "claim": "safe",
+    "reason": "`key` is a `let` that an initializer sets only after `pthread_key_create` returned 0, and `deinit` runs once.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Key.swift value unseen",
+    "digest": "792f97a49e071610-47b09afd69f77ed0",
+    "claim": "safe",
+    "reason": "`key` is a `let` that an initializer sets only after `pthread_key_create` returned 0, and it is deleted only in `deinit`.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Key.swift value unseen",
+    "digest": "f85f57979d9444eb-47b09afd69f77ed0",
+    "claim": "safe",
+    "reason": "`key` is a `let` that an initializer sets only after `pthread_key_create` returned 0, and it is deleted only in `deinit`. The value is stored and not read; an error comes back as a number.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Key.swift setValue unseen",
+    "digest": "9884708747dbe56c-4d6fb7283e90a456",
+    "claim": "safe",
+    "reason": "`key` is a `let` that an initializer sets only after `pthread_key_create` returned 0, and it is deleted only in `deinit`. The value is stored and not read; an error comes back as a number.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Mutex.swift deinit unseen",
+    "digest": "2a7aaa8a83626970-c82f886aedc5d824",
+    "claim": "safe",
+    "reason": "`pthread_mutex_init` in `setUp(type:)` returned 0. It runs in `deinit`: a thread that uses the mutex holds a reference to this object. Of a mutex that is held it gives back an error number.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Mutex.swift unlock precondition",
+    "digest": "3c7a913f4e75a06c-e4d31a176cf7f335",
+    "claim": "safe",
+    "reason": "Only a mutex made by `init()` gets here, with the type PTHREAD_MUTEX_DEFAULT, whose unlock checks no owner and gives 0. The type that does check is behind `Checked`, whose `unlock()` calls `release()` and throws.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Mutex.swift setUp unseen",
+    "digest": "c79a0af859ce1545-870549cd2ac96bc3",
+    "claim": "safe",
+    "reason": "It fills the local `attr`, made whole by `pthread_mutexattr_t()` on the line before.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Mutex.swift setUp unseen",
+    "digest": "6930b6e1b7a9eb98-870549cd2ac96bc3",
+    "claim": "safe",
+    "reason": "`attr` was set up on the line before, and `type` is one of the two constants its callers pass: PTHREAD_MUTEX_DEFAULT in `init()` and PTHREAD_MUTEX_ERRORCHECK in `init(checked:)`.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Mutex.swift setUp unseen",
+    "digest": "5bf89c150676cabd-870549cd2ac96bc3",
+    "claim": "safe",
+    "reason": "`mutex` is new and used by no thread yet, for only the initializers call this function, and `attr` was set up by `pthread_mutexattr_init`.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Mutex.swift setUp unseen",
+    "digest": "5d7e414a1305b0d0-870549cd2ac96bc3",
+    "claim": "safe",
+    "reason": "`attr` was set up by `pthread_mutexattr_init` in this function and is not used after.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Mutex.swift setUp precondition",
+    "digest": "b03201187cd558a3-870549cd2ac96bc3",
+    "claim": "safe",
+    "reason": "pthread_mutex_init refuses only attributes it does not know, and `attr` holds the defaults and a type that `init()` or `init(checked:)` passes as a constant; what else POSIX names is exhausted memory.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Mutex.swift acquireBlocking precondition",
+    "digest": "0e27bde03babae7f-870549cd2ac96bc3",
+    "claim": "safe",
+    "reason": "Only a mutex made by `init()` gets here, with the type PTHREAD_MUTEX_DEFAULT, which waits for its owner and gives 0. The type that reports its own owner is behind `Checked`, whose `lock()` calls `acquire()` and throws.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Mutex.swift acquire unseen",
+    "digest": "f622abc54b947b55-870549cd2ac96bc3",
+    "claim": "safe",
+    "reason": "`pthread_mutex_init` in `setUp(type:)` returned 0, or that function stopped; an error comes back as a number.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Mutex.swift release unseen",
+    "digest": "05a7accc7978b554-870549cd2ac96bc3",
+    "claim": "safe",
+    "reason": "`pthread_mutex_init` in `setUp(type:)` returned 0, or that function stopped; an error comes back as a number.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Mutex.swift tryAcquire unseen",
+    "digest": "bd52b0ef040f1709-870549cd2ac96bc3",
+    "claim": "safe",
+    "reason": "`pthread_mutex_init` in `setUp(type:)` returned 0, or that function stopped; a mutex that is held comes back as EBUSY.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Mutex.swift withUnsafeMutablePointer unseen",
+    "digest": "cae33469ed4f163f-870549cd2ac96bc3",
+    "claim": "safe",
+    "reason": "It hands `body` a pointer to the stored `mutex` for the time of the call; only `body` runs in it, and the class keeps the mutex in one place.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Scheduling.Policy.swift priorities unseen",
+    "digest": "47ce2c0b01202b05-7fc8b388931808e6",
+    "claim": "safe",
+    "reason": "It takes every number; an unknown policy comes back as -1, which the `guard` turns into nil.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Scheduling.Policy.swift priorities unseen",
+    "digest": "6d08a5127494759d-7fc8b388931808e6",
+    "claim": "safe",
+    "reason": "It takes every number; an unknown policy comes back as -1, which the `guard` turns into nil.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.sleep.swift sleep arithmetic",
+    "digest": "dce2046ae59b8764",
+    "claim": "safe",
+    "reason": "The time taken off is `max(0, …)` of a count of nanoseconds, and `guard duration > .zero` holds: the result is at most `duration`, and at least minus 9_223_372_037 seconds.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.sleep.swift _nanosleep unseen",
+    "digest": "1d8a73ad88128c16-234bee6886ff3801",
+    "claim": "safe",
+    "reason": "`request` is `timespec(duration)`, whose seconds are not negative and whose nanoseconds are below 1_000_000_000, and `remaining` is a whole local record. A signal comes back as -1.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.swift create unseen",
+    "digest": "3b4db7fc8f8ff11c-3de96a2152e61d44",
+    "claim": "safe",
+    "reason": "It fills the local `attr`, made whole by `pthread_attr_t()` on the line before; an error comes back as a number, which the `guard` throws.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.swift create unseen",
+    "digest": "aeeaf771f91285c0-3de96a2152e61d44",
+    "claim": "safe",
+    "reason": "`guard initialized == 0` holds before this `defer` is reached, and `attr` is not used after it.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.swift create unseen",
+    "digest": "7d8f34fcb22a32c1-3de96a2152e61d44",
+    "claim": "safe",
+    "reason": "`attr` was set up by `pthread_attr_init`, and `context` holds the body, written by `context.initialize(to:)`; the new thread moves it out once, and it is freed here only when no thread started.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.swift yield unseen",
+    "digest": "1070ca859868a517",
+    "claim": "safe",
+    "reason": "It takes nothing. A system without it gives back -1, and the thread runs on.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Time/Time.Instant.realtime.swift realtime unseen",
+    "digest": "69f99c00f88f4655",
+    "claim": "safe",
+    "reason": "CLOCK_REALTIME exists on every POSIX system, and it writes only the local `ts`.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Time/Time.Zone.Rule.local.swift unseen",
+    "digest": "5b7d848db7405d09",
+    "claim": "safe",
+    "reason": "It takes nothing and reports nothing; it reads TZ and falls back to UTC for a value it does not know.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Time/Time.Zone.Rule.local.swift unseen",
+    "digest": "b885ff6e0d8acb0f",
+    "claim": "safe",
+    "reason": "`seconds` and `broken` are whole local values. A time whose year does not fit comes back as null, which the `guard` turns into UTC.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Condition.swift ISO.9945.Kernel.Thread.Condition unchecked Sendable",
+    "digest": "df75d3b5b81c4ffc",
+    "claim": "synchronized",
+    "reason": "The only stored field is a pthread_cond_t, used only through pthread_cond_* calls, which synchronize by themselves. It is what a thread sleeps on: `sending` gives it to one thread only, an actor and an atomic cannot put a thread to sleep, and a lock around it would be held while the thread sleeps.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Handle.swift ISO.9945.Kernel.Thread.Handle unchecked Sendable",
+    "digest": "177d8442d48497ee",
+    "claim": "immutable",
+    "reason": "Compiled only on Darwin and Musl, where pthread_t is a pointer; elsewhere the conformance is checked. The only stored field is a `let`, set in `init(rawValue:)` and never read through. `sending` does not do: a thread's owner is kept in shared state and joined from another thread. There is no state for an actor, a lock or an atomic to guard.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Mutex.swift ISO.9945.Kernel.Thread.Mutex unchecked Sendable",
+    "digest": "b2b6a0483175e842",
+    "claim": "synchronized",
+    "reason": "The only stored field is a pthread_mutex_t, used only through pthread_mutex_* calls, which synchronize by themselves. It is the lock: `sending` gives it to one thread only, no actor or atomic can be handed to pthread_cond_wait, and it guards no value of its own that could move into a lock.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Lock/ISO.9945.Kernel.Lock.Token.swift ISO.`9945`.Kernel.Lock.Token.acquireWithDeadline call",
+    "digest": "7f458ef7d796891c",
+    "claim": "unnoticeable",
+    "reason": "It only changes speed: without the pause the loop asks for the lock again at once, and gives the same lock, the same error or the same end at the deadline.",
+    "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Mutex.swift ISO.`9945`.Kernel.Thread.Mutex.init call",
+    "digest": "be3a0975e1e2c15d",
+    "claim": "unnoticeable",
+    "reason": "With the C library this command runs on, Glibc, a mutex of all zeroes, which `pthread_mutex_t()` gives, is the same as one that pthread_mutex_init set up with the defaults. The call stays because POSIX asks for it: Darwin refuses a mutex of all zeroes, and the tests notice it there.",
+    "writer": 10112
+  }
+]
