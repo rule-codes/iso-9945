@@ -10,7 +10,7 @@
 
         @usableFromInline
         internal static func captureError() -> Loader.Message {
-            pendingError() ?? Loader.Message(ascii: "unknown error")
+            pendingError() ?? Loader.Message("unknown error")
         }
 
         internal static func pendingError() -> Loader.Message? {

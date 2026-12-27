@@ -21,7 +21,7 @@
             }
 
             guard let symbol = unsafe symbol else {
-                throw .symbol(Loader.Message(ascii: "symbol resolved to NULL (no dlerror)"))
+                throw .symbol(Loader.Message("symbol resolved to NULL (no dlerror)"))
             }
 
             return UnsafeRawPointer(symbol)
