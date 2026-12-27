@@ -78,10 +78,10 @@ extension `ISO.9945.Kernel.File.System.Block Tests`.Test.Unit {
     }
 
     @Test
-    func `Count addition`() {
+    func `Count addition`() throws {
         let a = ISO.`9945`.Kernel.File.System.Block.Count(UInt(100))
         let b = ISO.`9945`.Kernel.File.System.Block.Count(UInt(50))
-        let sum = a + b
+        let sum = try a.add.exact(b)
         #expect(sum == ISO.`9945`.Kernel.File.System.Block.Count(UInt(150)))
     }
 
@@ -108,11 +108,11 @@ extension `ISO.9945.Kernel.File.System.Block Tests`.Test.`Edge Case` {
     }
 
     @Test
-    func `Count zero additions`() {
+    func `Count zero additions`() throws {
         let zero = ISO.`9945`.Kernel.File.System.Block.Count.zero
         let hundred = ISO.`9945`.Kernel.File.System.Block.Count(UInt(100))
-        #expect((zero + hundred) == hundred)
-        #expect((hundred + zero) == hundred)
+        #expect(try zero.add.exact(hundred) == hundred)
+        #expect(try hundred.add.exact(zero) == hundred)
     }
 
     @Test
