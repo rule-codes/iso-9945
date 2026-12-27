@@ -8,6 +8,6 @@ extension Time.Zone.Rule {
         var seconds = time_t(instant.seconds)
         var broken = unsafe ISO_9945_C_Library::tm()
         guard unsafe localtime_r(&seconds, &broken) != nil else { return .utc }
-        return .seconds(Int(unsafe broken.tm_gmtoff))
+        return .seconds(Difference(exactly: Int(unsafe broken.tm_gmtoff)))
     }
 }

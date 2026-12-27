@@ -470,17 +470,17 @@
   },
   {
     "place": "Sources/ISO 9945 Kernel Time/Time.Zone.Rule.local.swift unseen",
-    "digest": "5b7d848db7405d09",
+    "digest": "9bdcdfc75e599322",
     "claim": "safe",
     "reason": "It takes nothing and reports nothing; it reads TZ and falls back to UTC for a value it does not know.",
-    "writer": 10112
+    "writer": 9695
   },
   {
     "place": "Sources/ISO 9945 Kernel Time/Time.Zone.Rule.local.swift unseen",
-    "digest": "b885ff6e0d8acb0f",
+    "digest": "64d14db2bed9cdad",
     "claim": "safe",
     "reason": "`seconds` and `broken` are whole local values. A time whose year does not fit comes back as null, which the `guard` turns into UTC.",
-    "writer": 10112
+    "writer": 9695
   },
   {
     "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Condition.swift ISO.9945.Kernel.Thread.Condition unchecked Sendable",
