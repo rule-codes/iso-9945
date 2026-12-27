@@ -77,6 +77,31 @@
         }
 
         @Test
+        func `a connected socket sends with control messages and reports a send without a peer`() throws {
+            let receiver = try Socket.Create.create(domain: .inet, kind: .datagram)
+            try Socket.Bind.bind(receiver, address: Address.IPv4.loopback(port: 0))
+            try Socket.Option.set(receiver, level: .ip, name: .ipReceiveTypeOfService, to: .enabled)
+            let destination = try Socket.Name.local(receiver)
+            let sender = try Socket.Create.create(domain: .inet, kind: .datagram)
+            let message = [Byte](utf8: "abc")
+            let marking: [Control] = [.trafficClass(.init(congestion: .experienced), .inet)]
+
+            #expect(throws: Socket.Error.self) {
+                try Socket.Send.send(sender, from: message.span, control: marking)
+            }
+
+            try Socket.Connect.connect(sender, address: destination.address, length: destination.length)
+            let sent = try Socket.Send.send(sender, from: message.span, control: marking)
+            #expect(sent == 3)
+
+            var control: [Control] = []
+            _ = try [Byte](capacity: 8) { output in
+                _ = try Socket.Receive.datagram(receiver, into: &output, control: &control)
+            }
+            #expect(Self.marks(in: control) == [.experienced])
+        }
+
+        @Test
         func `control messages without room are dropped and Linux reports them truncated`() throws {
             let receiver = try Socket.Create.create(domain: .inet, kind: .datagram)
             try Socket.Bind.bind(receiver, address: Address.IPv4.loopback(port: 0))
