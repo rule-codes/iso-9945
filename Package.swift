@@ -642,7 +642,7 @@ let package = Package(
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Memory", package: "memory"),
                 .product(name: "String", package: "string"),
-                .product(name: "Standard Library Extensions Span", package: "standard-library-extensions"),
+                .product(name: "Standard Library Extensions Span", package: "standard-library-extensions", condition: .when(traits: ["Environment"])),
             ]
         ),
         .testTarget(

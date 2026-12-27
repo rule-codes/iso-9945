@@ -19,20 +19,22 @@
 
     extension `Terminal.Stream.Read Tests`.Test.Integration {
 
-        @Test
-        func `Read returns 0 on EOF when write end closed`() throws {
-            let descriptors = try ISO.`9945`.Kernel.Pipe.pipe()
+        #if File
+            @Test
+            func `Read returns 0 on EOF when write end closed`() throws {
+                let descriptors = try ISO.`9945`.Kernel.Pipe.pipe()
 
-            let readEnd = try ISO.`9945`.Kernel.Pipe.Close.write(descriptors)
+                let readEnd = try ISO.`9945`.Kernel.Pipe.Close.write(descriptors)
 
-            var buffer = [UInt8](repeating: 0, count: 16)
-            let bytesRead = try buffer.withUnsafeMutableBytes { ptr in
-                try unsafe ISO.`9945`.Kernel.IO.Read.read(readEnd, into: ptr)
+                var buffer = [UInt8](repeating: 0, count: 16)
+                let bytesRead = try buffer.withUnsafeMutableBytes { ptr in
+                    try unsafe ISO.`9945`.Kernel.IO.Read.read(readEnd, into: ptr)
+                }
+
+                #expect(bytesRead == 0)
+
             }
-
-            #expect(bytesRead == 0)
-
-        }
+        #endif
 
         @Test
         func `reading nothing from standard output gives no bytes or a refusal`() {

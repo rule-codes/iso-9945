@@ -1,8 +1,10 @@
+public enum KernelIOTest {}
+
 #if File
     public import ISO_9945
     @_spi(Syscall) import ISO_9945_Kernel_File
 
-    public enum KernelIOTest {
+    extension KernelIOTest {
 
         #if Environment
             public static func makeTempPath(prefix: Swift::String = "io-test") -> Swift::String {

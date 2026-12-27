@@ -1,4 +1,4 @@
-#if Lock && os(Linux)
+#if Lock && File && Environment && os(Linux)
     import Clock
     import Error
     @_spi(Syscall) import ISO_9945
