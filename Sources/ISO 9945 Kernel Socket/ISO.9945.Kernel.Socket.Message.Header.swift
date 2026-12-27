@@ -27,7 +27,7 @@
             }
             set {
                 unsafe cValue.msg_name = newValue.pointer
-                unsafe cValue.msg_namelen = socklen_t(newValue.length)
+                unsafe cValue.msg_namelen = socklen_t(clamping: UInt(newValue.length))
             }
         }
 

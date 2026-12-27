@@ -79,7 +79,7 @@
                 ) in
 
                 var storage = ISO.`9945`.Kernel.Socket.Address.Storage()
-                var addrLen = socklen_t(ISO.`9945`.Kernel.Socket.Address.Storage.size)
+                var addrLen = socklen_t(clamping: UInt(ISO.`9945`.Kernel.Socket.Address.Storage.size))
 
                 var zero: UInt8 = 0
                 let count = withUnsafeMutablePointer(to: &zero) { fallback in

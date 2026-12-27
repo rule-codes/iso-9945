@@ -84,7 +84,7 @@
                             buffer.count,
                             Int32(options),
                             sockaddrPtr,
-                            socklen_t(addressLength)
+                            socklen_t(clamping: UInt(addressLength))
                         )
                     }
                 }

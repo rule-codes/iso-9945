@@ -39,7 +39,7 @@
             options: ISO.`9945`.Kernel.Socket.Message.Options
         ) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal {
             var name = destination?.address ?? ISO.`9945`.Kernel.Socket.Address.Storage()
-            let nameLength = destination.map { socklen_t($0.length) } ?? 0
+            let nameLength = destination.map { socklen_t(clamping: UInt($0.length)) } ?? 0
             return try withUnsafeTemporaryAllocation(
                 byteCount: Swift::max(control.count, 1) * ISO.`9945`.Kernel.Socket.Message.Control.space,
                 alignment: 8

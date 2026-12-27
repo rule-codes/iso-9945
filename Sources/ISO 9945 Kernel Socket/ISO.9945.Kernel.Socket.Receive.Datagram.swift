@@ -48,7 +48,7 @@
                 let received = unsafe storage.withUnsafeMutableBytes { name, length in
                     withUnsafeMutablePointer(to: &vector) { vector in
                         unsafe header.msg_name = name
-                        unsafe header.msg_namelen = socklen_t(length)
+                        unsafe header.msg_namelen = socklen_t(clamping: UInt(length))
                         unsafe header.msg_iov = vector
                         unsafe header.msg_iovlen = 1
                         unsafe header.msg_control = room.baseAddress

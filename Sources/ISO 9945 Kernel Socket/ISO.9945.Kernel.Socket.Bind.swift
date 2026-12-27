@@ -52,7 +52,7 @@
                 return unsafe platformBind(
                     fd,
                     sockaddrPtr,
-                    socklen_t(length)
+                    socklen_t(clamping: UInt(length))
                 )
             }
 
