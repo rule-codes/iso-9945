@@ -170,5 +170,16 @@
             let b = ISO.`9945`.Kernel.Lock.Range.bytes(start: 100, end: 200)
             #expect(a != b)
         }
+
+        @Test
+        func `locking a range that ends before it starts is refused`() {
+            #expect(throws: ISO.`9945`.Kernel.Lock.Error.invalidRange(start: 200, end: 100)) {
+                try ISO.`9945`.Kernel.Lock.lock(
+                    fd: -1,
+                    range: .bytes(start: 200, end: 100),
+                    kind: .exclusive
+                )
+            }
+        }
     }
 #endif
