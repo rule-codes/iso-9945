@@ -1,5 +1,7 @@
 # iso-9945
 
+An independent implementation of ISO 9945. Not affiliated with, endorsed by or certified by ISO.
+
 Use this package when you need to make POSIX system calls from Swift on macOS or Linux with typed errors and owned descriptors: files, directories, locks, pipes, sockets, memory maps, signals, processes, threads, clocks and the environment.
 
 Class: standard.
@@ -10,30 +12,31 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/iso-9945", branch: "main")`
 - `.product(name: "ISO 9945", package: "iso-9945")`
-- `.product(name: "ISO 9945 Kernel File", package: "iso-9945")`
-- `.product(name: "ISO 9945 Kernel Directory", package: "iso-9945")`
-- `.product(name: "ISO 9945 Kernel Lock", package: "iso-9945")`
+- `.product(name: "ISO 9945 Kernel File", package: "iso-9945")`, which needs `traits: ["File"]` on the `.package` line
+- `.product(name: "ISO 9945 Kernel Directory", package: "iso-9945")`, which needs `traits: ["Directory"]` on the `.package` line
+- `.product(name: "ISO 9945 Kernel Lock", package: "iso-9945")`, which needs `traits: ["Lock"]` on the `.package` line
 - `.product(name: "ISO 9945 Kernel Socket Address", package: "iso-9945")`
-- `.product(name: "ISO 9945 Kernel Socket", package: "iso-9945")`
+- `.product(name: "ISO 9945 Kernel Socket", package: "iso-9945")`, which needs `traits: ["Socket"]` on the `.package` line
 - `.product(name: "ISO 9945 Kernel Memory", package: "iso-9945")`
 - `.product(name: "ISO 9945 Kernel Signal", package: "iso-9945")`
 - `.product(name: "ISO 9945 Kernel Process", package: "iso-9945")`
 - `.product(name: "ISO 9945 Kernel Thread", package: "iso-9945")`
-- `.product(name: "ISO 9945 Kernel Terminal", package: "iso-9945")`
-- `.product(name: "ISO 9945 Kernel Environment", package: "iso-9945")`
-- `.product(name: "ISO 9945 Kernel Clock", package: "iso-9945")`
+- `.product(name: "ISO 9945 Kernel Terminal", package: "iso-9945")`, which needs `traits: ["Terminal"]` on the `.package` line
+- `.product(name: "ISO 9945 Kernel Environment", package: "iso-9945")`, which needs `traits: ["Environment"]` on the `.package` line
+- `.product(name: "ISO 9945 Kernel Clock", package: "iso-9945")`, which needs `traits: ["Clock"]` on the `.package` line
 - `.product(name: "ISO 9945 Kernel Time", package: "iso-9945")`
 - `.product(name: "ISO 9945 Kernel System", package: "iso-9945")`
+- `.product(name: "ISO 9945 C Library", package: "iso-9945")`
 - `.product(name: "ISO 9945 Kernel Identity", package: "iso-9945")`
 - `.product(name: "ISO 9945 Kernel Poll", package: "iso-9945")`
 - `.product(name: "ISO 9945 Glob", package: "iso-9945")`
-- `.product(name: "ISO 9945 Loader", package: "iso-9945")`
+- `.product(name: "ISO 9945 Loader", package: "iso-9945")`, which needs `traits: ["Loader"]` on the `.package` line
 - `.product(name: "ISO 9945 Utility", package: "iso-9945")`
 - `.product(name: "ISO 9945 Kernel Test Support", package: "iso-9945")`
-- `.product(name: "ISO 9945 Utility Coder", package: "iso-9945")`
-- `.product(name: "ISO 9945 Shell Command Language", package: "iso-9945")`
+- `.product(name: "ISO 9945 Utility Coder", package: "iso-9945")`, which needs `traits: ["Coder"]` on the `.package` line
+- `.product(name: "ISO 9945 Shell Command Language", package: "iso-9945")`, which needs `traits: ["ShellCommandLanguage"]` on the `.package` line
 - `.product(name: "ISO 9945 Utility Write", package: "iso-9945")`
-- `.product(name: "ISO 9945 Utility Syntax", package: "iso-9945")`
+- `.product(name: "ISO 9945 Utility Syntax", package: "iso-9945")`, which needs `traits: ["UtilitySyntax"]` on the `.package` line
 - `.product(name: "ISO 9945 Utility Syntax Test Support", package: "iso-9945")`
 
 ## Products
@@ -53,6 +56,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `ISO 9945 Kernel Clock` (library)
 - `ISO 9945 Kernel Time` (library)
 - `ISO 9945 Kernel System` (library)
+- `ISO 9945 C Library` (library)
 - `ISO 9945 Kernel Identity` (library)
 - `ISO 9945 Kernel Poll` (library)
 - `ISO 9945 Glob` (library)
@@ -76,8 +80,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Lock`
 - `Clock`
 - `Terminal`
-- `UtilitySyntax`
 - `ShellCommandLanguage`
+- `UtilitySyntax`
 
 ## Platforms
 
