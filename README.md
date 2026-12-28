@@ -6,7 +6,7 @@ Use this package when you need to make POSIX system calls from Swift on macOS or
 
 Class: standard.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
@@ -38,6 +38,20 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "ISO 9945 Utility Write", package: "iso-9945")`
 - `.product(name: "ISO 9945 Utility Syntax", package: "iso-9945")`, which needs `traits: ["UtilitySyntax"]` on the `.package` line
 - `.product(name: "ISO 9945 Utility Syntax Test Support", package: "iso-9945")`
+
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `Path` here has the same name as the one of mxcl/path.swift; to use both, write:
+
+`.product(name: "Path", package: "path.swift", moduleAliases: ["Path": "MXPath"])`
+
+Module `Path` here has the same name as the one of mxcl/swift-sh, and no alias is known to build both into one app.
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
 
 ## Products
 
@@ -99,10 +113,11 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `ISO.9945.Kernel` (enum)
 - `ISO.9945.Kernel.Close` (enum)
 - `ISO.9945.Kernel.Close.Error` (enum)
+- `ISO.9945.Kernel.Copy` (enum)
+- `ISO.9945.Kernel.Copy.Error` (enum)
 - `ISO.9945.Kernel.Descriptor` (struct)
 - `ISO.9945.Kernel.Descriptor.Duplicate` (enum)
 - `ISO.9945.Kernel.Descriptor.Duplicate.Error` (enum)
-- `ISO.9945.Kernel.Descriptor.Lent` (struct)
 - `ISO.9945.Kernel.Descriptor.Validity` (enum)
 - `ISO.9945.Kernel.Descriptor.Validity.Error` (enum)
 - `ISO.9945.Kernel.Descriptor.Validity.Error.Limit` (enum)
@@ -256,6 +271,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `ISO.9945.Components` (struct)
 - `ISO.9945.Filename` (struct)
 - `ISO.9945.Filename.Error` (enum)
+- `ISO.9945.Kernel.Descriptor.Lent` (struct)
 - `ISO.9945.Kernel.Device.Major` (struct)
 - `ISO.9945.Kernel.Device.Minor` (struct)
 - `ISO.9945.Kernel.File.Advice` (struct)
@@ -318,7 +334,11 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `ISO.9945.Kernel.Process.Spawn` (enum)
 - `ISO.9945.Kernel.Process.Spawn.Actions` (struct)
 - `ISO.9945.Kernel.Process.Spawn.Actions.Target` (struct)
+- `ISO.9945.Kernel.Process.Spawn.Failure` (struct)
+- `ISO.9945.Kernel.Process.Spawn.Identity` (struct)
 - `ISO.9945.Kernel.Process.Spawn.Isolation` (enum)
+- `ISO.9945.Kernel.Process.Spawn.Session` (enum)
+- `ISO.9945.Kernel.Process.Spawn.Step` (enum)
 - `ISO.9945.Kernel.Process.Status` (struct)
 - `ISO.9945.Kernel.Process.Status.Classification` (enum)
 - `ISO.9945.Kernel.Process.Status.Core` (struct)
@@ -354,7 +374,15 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `ISO.9945.Kernel.Socket.Bind` (enum)
 - `ISO.9945.Kernel.Socket.Connect` (enum)
 - `ISO.9945.Kernel.Socket.Create` (enum)
+- `ISO.9945.Kernel.Socket.Interface` (struct)
+- `ISO.9945.Kernel.Socket.Interface.Assignment` (struct)
+- `ISO.9945.Kernel.Socket.Interface.Index` (struct)
 - `ISO.9945.Kernel.Socket.Listen` (enum)
+- `ISO.9945.Kernel.Socket.Membership` (enum)
+- `ISO.9945.Kernel.Socket.Message.Control` (enum)
+- `ISO.9945.Kernel.Socket.Message.Control.Congestion` (enum)
+- `ISO.9945.Kernel.Socket.Message.Control.Packet` (enum)
+- `ISO.9945.Kernel.Socket.Message.Control.TrafficClass` (struct)
 - `ISO.9945.Kernel.Socket.Message.Header` (struct)
 - `ISO.9945.Kernel.Socket.Message.Header.Control` (struct)
 - `ISO.9945.Kernel.Socket.Message.Header.Name` (struct)
@@ -362,6 +390,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `ISO.9945.Kernel.Socket.Name` (enum)
 - `ISO.9945.Kernel.Socket.Option` (enum)
 - `ISO.9945.Kernel.Socket.Option.Level` (struct)
+- `ISO.9945.Kernel.Socket.Option.Linger` (enum)
 - `ISO.9945.Kernel.Socket.Option.Name` (struct)
 - `ISO.9945.Kernel.Socket.Option.Setting` (enum)
 - `ISO.9945.Kernel.Socket.Pair` (enum)
@@ -395,6 +424,10 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `ISO.9945.Kernel.Resource` (struct)
 - `ISO.9945.Kernel.Resource.Limit` (struct)
 - `ISO.9945.Kernel.Resource.Limit.Error` (enum)
+- `ISO.9945.Kernel.Resource.Usage` (struct)
+- `ISO.9945.Kernel.Resource.Usage.Faults` (struct)
+- `ISO.9945.Kernel.Resource.Usage.Scope` (struct)
+- `ISO.9945.Kernel.Resource.Usage.Switches` (struct)
 
 ### ISO_9945_Kernel_Terminal
 
@@ -438,6 +471,24 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `ISO.9945.Loader` (typealias)
 - `Loader.Library.Options` (struct)
 
+### ISO_9945_Shell_Command_Language
+
+- `ISO.9945.ShellCommandLanguage` (enum)
+- `ISO.9945.ShellCommandLanguage.Assignment` (struct)
+- `ISO.9945.ShellCommandLanguage.Command` (enum)
+- `ISO.9945.ShellCommandLanguage.Command.Simple` (struct)
+- `ISO.9945.ShellCommandLanguage.Expansion` (struct)
+- `ISO.9945.ShellCommandLanguage.Options` (struct)
+- `ISO.9945.ShellCommandLanguage.Program` (struct)
+- `ISO.9945.ShellCommandLanguage.Program.Element` (enum)
+- `ISO.9945.ShellCommandLanguage.Redirection` (struct)
+- `ISO.9945.ShellCommandLanguage.Redirection.HereDocument` (struct)
+- `ISO.9945.ShellCommandLanguage.Redirection.Operator` (enum)
+- `ISO.9945.ShellCommandLanguage.Word` (struct)
+- `ISO.9945.ShellCommandLanguage.Word.Parameter` (struct)
+- `ISO.9945.ShellCommandLanguage.Word.Part` (enum)
+- `ISO.9945.ShellCommandLanguage.Word.Quoting` (enum)
+
 ### ISO_9945_Utility
 
 - `ISO.9945.Utility` (enum)
@@ -461,3 +512,38 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `ISO.9945.Utility.Operand.Coder.Error` (enum)
 - `ISO.9945.Utility.Option.Coder` (struct)
 - `ISO.9945.Utility.Option.Coder.Error` (enum)
+
+### ISO_9945_Utility_Syntax
+
+- `ISO.9945.UtilitySyntax` (enum)
+- `ISO.9945.UtilitySyntax.Error` (enum)
+- `ISO.9945.UtilitySyntax.Guideline` (enum)
+- `ISO.9945.UtilitySyntax.Guideline.G1` (enum)
+- `ISO.9945.UtilitySyntax.Guideline.G10` (enum)
+- `ISO.9945.UtilitySyntax.Guideline.G11` (enum)
+- `ISO.9945.UtilitySyntax.Guideline.G12` (enum)
+- `ISO.9945.UtilitySyntax.Guideline.G13` (enum)
+- `ISO.9945.UtilitySyntax.Guideline.G14` (enum)
+- `ISO.9945.UtilitySyntax.Guideline.G2` (enum)
+- `ISO.9945.UtilitySyntax.Guideline.G3` (enum)
+- `ISO.9945.UtilitySyntax.Guideline.G4` (enum)
+- `ISO.9945.UtilitySyntax.Guideline.G5` (enum)
+- `ISO.9945.UtilitySyntax.Guideline.G6` (enum)
+- `ISO.9945.UtilitySyntax.Guideline.G7` (enum)
+- `ISO.9945.UtilitySyntax.Guideline.G8` (enum)
+- `ISO.9945.UtilitySyntax.Guideline.G9` (enum)
+- `ISO.9945.UtilitySyntax.Token` (struct)
+- `ISO.9945.UtilitySyntax.Token.Kind` (enum)
+- `ISO.9945.UtilitySyntax.Tokenizer` (struct)
+- `ISO.9945.UtilitySyntax.Tokenizer.Body` (typealias)
+- `ISO.9945.UtilitySyntax.Tokenizer.Input` (typealias)
+- `ISO.9945.UtilitySyntax.Tokenizer.Output` (typealias)
+
+### ISO_9945_Utility_Write
+
+- `ISO.9945.Utility.Write` (struct)
+- `ISO.9945.Utility.Write.Manner` (enum)
+- `ISO.9945.Utility.Write.Rule` (struct)
+- `ISO.9945.Utility.Write.Rule.Effect` (enum)
+- `ISO.9945.Utility.Write.Rule.Operands` (enum)
+- `ISO.9945.Utility.Write.Table` (struct)
