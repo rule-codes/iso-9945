@@ -1713,5 +1713,502 @@
     "claim": "unnoticeable",
     "reason": "The guard only saves reading a text without a dollar sign or a backquote. `doubleQuoted(into:closing:)` finds no substitution in such a text, so the answer is empty with or without the guard.",
     "writer": 10150
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket Address/ISO.9945.Kernel.Socket.Address.IPv6.swift init unseen",
+    "digest": "25e2897efcacb346-a1774a31d10e564b",
+    "claim": "safe",
+    "reason": "Both sides are 16 bytes: `address` is a tuple of 16 UInt8 and `sin6_addr` is the in6_addr of `cValue`.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket Address/ISO.9945.Kernel.Socket.Address.IPv6.swift octets unseen",
+    "digest": "54706acce73cce64-f384047258abe43c",
+    "claim": "safe",
+    "reason": "It reads a tuple of 16 UInt8 from `cValue.sin6_addr`, an in6_addr, which is 16 bytes; `loadUnaligned` asks for no alignment.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket Address/ISO.9945.Kernel.Socket.Address.Info.Error.swift message unseen",
+    "digest": "42c9a5bf5d8bd99d-55300704f1818bf3",
+    "claim": "safe",
+    "reason": "It takes every number, an unknown one included, and gives a text of the C library that is never freed, or null, which the `guard` handles.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket Address/ISO.9945.Kernel.Socket.Address.Info.List.swift deinit unseen",
+    "digest": "89a23f7d9cff873d-64f2bffbd07aa068",
+    "claim": "safe",
+    "reason": "`head` is a private `let` that only `get` sets, to the list getaddrinfo gave with the result 0. `List` cannot be copied and `deinit` runs once, so the list is freed once.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket Address/ISO.9945.Kernel.Socket.Address.Info.List.swift get unseen",
+    "digest": "235b228d85d5ea2e-799ec3359bfcc3b4",
+    "claim": "safe",
+    "reason": "It lends the closure `host` as text with a final zero and takes every String; only the closure runs in it.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket Address/ISO.9945.Kernel.Socket.Address.Info.List.swift get unseen",
+    "digest": "19e184ac6565e626-799ec3359bfcc3b4",
+    "claim": "safe",
+    "reason": "It lends `body` the whole of `constraints` for the time of the call; only the closure runs in it.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket Address/ISO.9945.Kernel.Socket.Address.Info.List.swift get unseen",
+    "digest": "2eeec594305994f4-799ec3359bfcc3b4",
+    "claim": "safe",
+    "reason": "The texts come from `withCString`, the service may be null, `constraints` starts as a zeroed `addrinfo()` whose pointers stay null, and `head` is a local. Hints it does not know come back as an error code, which the `guard` throws.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket Address/ISO.9945.Kernel.Socket.Address.Info.List.swift withService unseen",
+    "digest": "97b679bf56144d8c-81fd17715329dc38",
+    "claim": "safe",
+    "reason": "It lends `body` the text with a final zero and takes every String; only `body` runs in it.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket Address/ISO.9945.Kernel.Socket.Address.Info.List.swift address unseen",
+    "digest": "1f32e826021f6806-ea0c1cbd6b1ae60e",
+    "claim": "safe",
+    "reason": "`count` is the smaller of `ai_addrlen`, the size of the address at `source`, and `capacity`, the size of the storage; both are unsigned, so it is not negative and neither side is passed.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket Address/ISO.9945.Kernel.Socket.Address.Storage.swift withUnsafeBytes unseen",
+    "digest": "025e0b6d3981400b-4f91afdd8fadb45f",
+    "claim": "safe",
+    "reason": "It lends `body` the whole of `cValue` for the time of the call; only the closure runs in it.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket Address/ISO.9945.Kernel.Socket.Address.Storage.swift withUnsafeMutableBytes unseen",
+    "digest": "023215904907e923-b9ae44e35c3dc31c",
+    "claim": "safe",
+    "reason": "It lends `body` the whole of `cValue` for the time of the call; only the closure runs in it.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket Address/ISO.9945.Kernel.Socket.Address.Storage.swift init unseen",
+    "digest": "c815e1ab51f5db80-70de28c1b735bbc9",
+    "claim": "safe",
+    "reason": "It lends `body` the whole of `address` for the time of the call; only the closure runs in it.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket Address/ISO.9945.Kernel.Socket.Address.Storage.swift init unseen",
+    "digest": "26ab89462d383ad1-70de28c1b735bbc9",
+    "claim": "safe",
+    "reason": "It lends `body` the whole of `cValue` for the time of the call; only the closure runs in it.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket Address/ISO.9945.Kernel.Socket.Address.Storage.swift init unseen",
+    "digest": "90da8068fe639bfd-70de28c1b735bbc9",
+    "claim": "safe",
+    "reason": "`count(of:)` is the smaller of the two sizes, so neither side is passed, and it is not negative; both are whole local values.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket Address/ISO.9945.Kernel.Socket.Address.Storage.swift copy unseen",
+    "digest": "2009077f4afdc123-70de28c1b735bbc9",
+    "claim": "safe",
+    "reason": "It lends `body` the whole of `cValue` for the time of the call; only the closure runs in it.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket Address/ISO.9945.Kernel.Socket.Address.Storage.swift copy unseen",
+    "digest": "ff92e0d2e322bce6-70de28c1b735bbc9",
+    "claim": "safe",
+    "reason": "It lends `body` the whole of `address` for the time of the call; only the closure runs in it.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket Address/ISO.9945.Kernel.Socket.Address.Storage.swift copy unseen",
+    "digest": "3ea32cbd67d09fb5-70de28c1b735bbc9",
+    "claim": "safe",
+    "reason": "`count(of:)` is the smaller of the two sizes, so neither side is passed, and it is not negative; both are whole local values.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket Address/ISO.9945.Kernel.Socket.Address.Unix.Error.swift init unseen",
+    "digest": "fe519b5ce0b0e074-29adc23c5e52f583",
+    "claim": "safe",
+    "reason": "`guard length < Self.pathCapacity` holds, with `length` the count of the same `path.utf8` and `pathCapacity` the size of `sun_path`, which `room` is.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Accept.Options.swift accept unseen",
+    "digest": "ab15ee5565ee809c-ff8cd4c3b7d8108f",
+    "claim": "safe",
+    "reason": "iso9945_accept in shim.c passes numbers and null for the address, which accept allows. What the system refuses, a bad descriptor included, comes back as -1, which the `guard` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Accept.swift platformAccept unseen",
+    "digest": "0182baf70752bf71-dff0efcb9ef81733",
+    "claim": "safe",
+    "reason": "`accept(fd:)` hands over its local storage of 128 bytes with that size in `addrLen`. What the system refuses, a bad descriptor included, comes back as -1, which the `guard` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Bind.swift platformBind unseen",
+    "digest": "25b5b010c325815b-4d4b1c939a16e769",
+    "claim": "safe",
+    "reason": "`bind(fd:address:length:)` lends the storage for the call, and Linux refuses a length above that storage. What the system refuses, a bad descriptor included, comes back as a number that is not 0, which the `guard` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Connect.swift platformConnect unseen",
+    "digest": "51cbe9542d31b361-46096fcda2b6741d",
+    "claim": "safe",
+    "reason": "`connect(fd:address:length:)` lends the storage for the call, and Linux refuses a length above that storage. What the system refuses, a bad descriptor included, comes back as a number that is not 0, which the `guard` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Create.Options.swift create unseen",
+    "digest": "48b0b879121f4c83-465fa21788ab4632",
+    "claim": "safe",
+    "reason": "iso9945_socket in shim.c passes only numbers. A family, kind or protocol the system does not know comes back as -1, which the `guard` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Create.swift create unseen",
+    "digest": "36bfad01863313ef-669be824fe2079f2",
+    "claim": "safe",
+    "reason": "It takes any three numbers. A family, kind or protocol it does not know comes back as -1, which the `guard` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Interface.Index.swift named unseen",
+    "digest": "fb4c563f4413d0f4-750ab349d6aa3ac3",
+    "claim": "safe",
+    "reason": "It lends the closure `name` as text with a final zero and takes every String; only the closure runs in it.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Interface.Index.swift named unseen",
+    "digest": "8d6bb8d9d25771cd-750ab349d6aa3ac3",
+    "claim": "safe",
+    "reason": "`withCString` gives the text its final zero. A name that no interface has, too long a one included, comes back as 0, which the `guard` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Interface.swift all unseen",
+    "digest": "71f78e8d1277f2cc-323f86b0ba798f87",
+    "claim": "safe",
+    "reason": "iso9945_interfaces_open in shim.c writes the local `list` and gives the result of getifaddrs, which the `guard` turns into an error when it is not 0.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Interface.swift all unseen",
+    "digest": "1ac437db59a6063b-323f86b0ba798f87",
+    "claim": "safe",
+    "reason": "The `defer` is reached only after `iso9945_interfaces_open(&list) == 0`, so `list` is a list of getifaddrs, and it is freed once, after `cursor` was last used.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Interface.swift all unseen",
+    "digest": "1c2ce04da67000f2-323f86b0ba798f87",
+    "claim": "safe",
+    "reason": "`cursor` starts at the open `list` and iso9945_interfaces_next in shim.c moves it to the next node; at null it returns 0. It copies at most a sockaddr_in6, 28 bytes, into `address`, `netmask` and `peer`, which are storages of 128.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Interface.swift all index",
+    "digest": "169794a48cc19c19-323f86b0ba798f87",
+    "claim": "safe",
+    "reason": "`position` is `interfaces.count` just before the `append`, or a value of `positions`, where only such a number is written; nothing is removed from `interfaces`.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Listen.swift platformListen unseen",
+    "digest": "08566ef2d4b7cec4-90eb04ede5d5391c",
+    "claim": "safe",
+    "reason": "It takes any two numbers. What the system refuses comes back as -1, which the `guard` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Membership.swift change unseen",
+    "digest": "1d946f5e3082dca3-b51d1448443f21d3",
+    "claim": "safe",
+    "reason": "iso9945_membership in shim.c reads 16 bytes of the group for AF_INET6 and 4 for any other family; `change(fd:joining:)` passes the 16 octets with `.inet6` and a UInt32 with `.inet`. A refusal comes back as -1, which the `guard` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Message.Control.Buffer.swift encode unseen",
+    "digest": "4c1e693b8ae341d9-b81e592bc1c66b25",
+    "claim": "safe",
+    "reason": "It writes 4 bytes at the start of `message.address`, a field of 16 bytes; storeBytes asks for no alignment.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Message.Control.Buffer.swift encode unseen",
+    "digest": "64c1bdc00ea71357-b81e592bc1c66b25",
+    "claim": "safe",
+    "reason": "`buffer` holds `Control.space`, 64 bytes, for each message, and iso9945_control_encode in shim.c writes at most 40 after it compared `capacity - used` with that; `used` is its own last result, never above `capacity`.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Message.Control.Buffer.swift decode unseen",
+    "digest": "be379560de124a51-1b599bd651d41b8c",
+    "claim": "safe",
+    "reason": "iso9945_control_decode in shim.c reads only while `offset` is within `buffer.count` and the length in the message fits in what is left; it writes the locals `offset` and `message`.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Message.Control.Buffer.swift init unseen",
+    "digest": "e3b3b84a9f12252d-2eb854eb4530df9c",
+    "claim": "safe",
+    "reason": "It reads 4 bytes at the start of `message.address`, a field of 16 bytes; loadUnaligned asks for no alignment.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Name.swift local unseen",
+    "digest": "0a6e9c0adefd4441-a5ae07f20ea263ba",
+    "claim": "safe",
+    "reason": "It writes the local `storage`, whose size `addrLen` holds. What the system refuses, a bad descriptor included, comes back as a number that is not 0, which the `guard` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Name.swift peer unseen",
+    "digest": "be814e829094900d-8124348d8337e869",
+    "claim": "safe",
+    "reason": "It writes the local `storage`, whose size `addrLen` holds. What the system refuses, a bad descriptor included, comes back as a number that is not 0, which the `guard` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Option.Bytes.swift get unseen",
+    "digest": "df34362bcae9bcad-292df5233cef8ae2",
+    "claim": "safe",
+    "reason": "The pointer and `length` are those of one buffer, which the caller of this function marked unsafe keeps valid; `length` never says more than the buffer holds. What the system refuses, a bad descriptor included, comes back as a number that is not 0, which the `guard` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Option.Bytes.swift set unseen",
+    "digest": "878a8800110e0ac2-292df5233cef8ae2",
+    "claim": "safe",
+    "reason": "The pointer and the length are those of one buffer, which the caller of this function marked unsafe keeps valid; the length never says more than the buffer holds. What the system refuses, a bad descriptor included, comes back as a number that is not 0, which the `guard` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Option.Name.Ancillary.swift unseen",
+    "digest": "a16e33f450b675f4-a8b145737a8bac1b",
+    "claim": "safe",
+    "reason": "The function in shim.c takes nothing and returns a constant of the C library.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Option.Name.Ancillary.swift unseen",
+    "digest": "8957ba1a7d2d07cd-a8b145737a8bac1b",
+    "claim": "safe",
+    "reason": "The function in shim.c takes nothing and returns a constant of the C library.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Option.Name.Ancillary.swift unseen",
+    "digest": "c55f02480d4899eb-a8b145737a8bac1b",
+    "claim": "safe",
+    "reason": "The function in shim.c takes nothing and returns a constant of the C library.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Option.Name.Ancillary.swift unseen",
+    "digest": "3680e9db286692fb-a8b145737a8bac1b",
+    "claim": "safe",
+    "reason": "The function in shim.c takes nothing and returns a constant of the C library.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Option.swift read unseen",
+    "digest": "c074976e67472e30-4e68ce7ab4882c05",
+    "claim": "safe",
+    "reason": "It writes at most `length` bytes, the size of `Value`, into `value`, and every caller passes a C number or record that takes any bytes. What the system refuses, a bad descriptor included, comes back as a number that is not 0, which the `guard` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Option.swift write unseen",
+    "digest": "905a121a7b510a98-b127abd8ee4e02d8",
+    "claim": "safe",
+    "reason": "It reads the local `value`, whose size it is given. What the system refuses, a bad descriptor included, comes back as a number that is not 0, which the `guard` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Pair.Options.swift create unseen",
+    "digest": "b973be4b746eb706-4347d364dadae7bc",
+    "claim": "safe",
+    "reason": "iso9945_socketpair in shim.c passes numbers and an array of two of its own, and writes one number each to the locals `first` and `second`. What the system refuses comes back as -1, which the `guard` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Pair.swift create unseen",
+    "digest": "0d82eeeffdd4738a-efa65617b4077855",
+    "claim": "safe",
+    "reason": "It writes two Int32 into `fds`, a tuple of two Int32, and takes the constants `.unix` and `.stream`. A lack of descriptors comes back as -1, which the `guard` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Receive.Datagram.Control.swift datagram unseen",
+    "digest": "6adbe29b7c8ac3c6-0fac7e09b5f4784b",
+    "claim": "safe",
+    "reason": "The byte count and the alignment are the constants 256 and 8, a power of two; only the closure runs in it.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Receive.Datagram.swift datagram unseen",
+    "digest": "031674a8d9f4eca1-48232a3142573a46",
+    "claim": "safe",
+    "reason": "It lends `body` the whole of `vector` for the time of the call; only the closure runs in it.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Receive.Datagram.swift datagram unseen",
+    "digest": "48c97818262a6dd8-48232a3142573a46",
+    "claim": "safe",
+    "reason": "`header` is a local record with the name in `storage`, the bytes in `free` and the control messages in `room`, each with its own size. What the system refuses, a bad descriptor included, comes back as -1, which the `guard` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Receive.Datagram.swift datagram arithmetic",
+    "digest": "eb490e590938e9bb-48232a3142573a46",
+    "claim": "safe",
+    "reason": "`received` is at most `iov_len`, which is `free.count`, for no flag asks for the full length: the sum is at most `buffer.count`. `guard received >= 0` holds.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Receive.Datagram.swift datagram precondition",
+    "digest": "30730b69435b45c2-48232a3142573a46",
+    "claim": "safe",
+    "reason": "`free` starts at `count` in `buffer`, and `received` is at most `free.count`, for no flag asks for the full length: the count stays within the buffer, and recvmsg wrote those bytes.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Receive.swift receive unseen",
+    "digest": "4b6e2045c6f026cf-da96d295fcf2a3aa",
+    "claim": "safe",
+    "reason": "It lends `body` the whole of `zero` for the time of the call; only the closure runs in it.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Receive.swift from unseen",
+    "digest": "cc9353727ce61596-6291bf4704431f97",
+    "claim": "safe",
+    "reason": "It lends `body` the whole of `zero` for the time of the call; only the closure runs in it.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Receive.swift from unseen",
+    "digest": "d06fe7da763a4dab-6291bf4704431f97",
+    "claim": "safe",
+    "reason": "The bytes and their count are those of `buffer`; an empty buffer has the address of `zero` and the count 0. The sender goes to the local `storage`, whose size `addrLen` holds. What the system refuses, a bad descriptor included, comes back as -1, which the `guard` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Receive.swift message unseen",
+    "digest": "37ff8c35bc362c55-84c522e3cbce3e1f",
+    "claim": "safe",
+    "reason": "`header.cValue` is a whole record. Its pointers are null or come through the initializers marked unsafe of `Name`, `Vectors` and `Control`; an address that is not mapped is an error of the system. What the system refuses, a bad descriptor included, comes back as -1, which `Syscall.count` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Receive.swift platformReceive unseen",
+    "digest": "2f51b2eb2afb3f1c-4aa35d80511ed1c8",
+    "claim": "safe",
+    "reason": "The pointer and the count are those of one buffer in `receive(fd:into:options:)`; an empty buffer has the address of `zero` and the count 0. What the system refuses, a bad descriptor included, comes back as -1, which `Syscall.count` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Send.Control.swift message unseen",
+    "digest": "f4058d93b13a39bf-75033e07cd2892bf",
+    "claim": "safe",
+    "reason": "The byte count is 64 times the messages, at least 64: an array in memory has far fewer than Int.max / 64 of them. The alignment is 8, a power of two; only the closure runs in it.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Send.Control.swift message unseen",
+    "digest": "b8f05a8827cb4e38-75033e07cd2892bf",
+    "claim": "safe",
+    "reason": "It lends `body` the whole of `vector` for the time of the call; only the closure runs in it.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Send.Control.swift message unseen",
+    "digest": "c45adceb005615d7-75033e07cd2892bf",
+    "claim": "safe",
+    "reason": "`header` is a local record with the address in `name`, the bytes in `vector` and `used` bytes of `room`; Linux refuses a name above its storage. `flags` asks for no signal when the peer is gone. What the system refuses, a bad descriptor included, comes back as -1, which `Syscall.count` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Send.swift send unseen",
+    "digest": "7e8b2c8ffda2f0de-9c4fb6c35312f99d",
+    "claim": "safe",
+    "reason": "It lends `body` the whole of `zero` for the time of the call; only the closure runs in it.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Send.swift to unseen",
+    "digest": "adae447d3b94e1b5-8ce486991baba62d",
+    "claim": "safe",
+    "reason": "It lends `body` the whole of `zero` for the time of the call; only the closure runs in it.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Send.swift to unseen",
+    "digest": "1e0dc2b9f5afd7e9-8ce486991baba62d",
+    "claim": "safe",
+    "reason": "The bytes and their count are those of `buffer`; an empty buffer has the address of `zero` and the count 0. Linux refuses an address length above the storage. `flags` asks for no signal when the peer is gone. What the system refuses, a bad descriptor included, comes back as -1, which `Syscall.count` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Send.swift message unseen",
+    "digest": "293f1851fc61cf1f-623b01ba67b0f0cb",
+    "claim": "safe",
+    "reason": "`header.cValue` is a whole record. Its pointers are null or come through the initializers marked unsafe of `Name`, `Vectors` and `Control`; an address that is not mapped is an error of the system. `flags` asks for no signal when the peer is gone. What the system refuses, a bad descriptor included, comes back as -1, which `Syscall.count` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Send.swift platformSend unseen",
+    "digest": "8defe082b12d0cad-e3d7a29cefbe1edf",
+    "claim": "safe",
+    "reason": "The pointer and the count are those of one buffer in `send(fd:from:options:)`; an empty buffer has the address of `zero` and the count 0. `flags` asks for no signal when the peer is gone. What the system refuses, a bad descriptor included, comes back as -1, which `Syscall.count` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Shutdown.swift shutdown unseen",
+    "digest": "34318338f12c3474-16fd8abdec823fe4",
+    "claim": "safe",
+    "reason": "It takes any two numbers. What the system refuses comes back as -1, which the `guard` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.swift seal unseen",
+    "digest": "d0564af33228747a-6cee5b17096a1c42",
+    "claim": "safe",
+    "reason": "It takes a descriptor and two constants. A bad descriptor comes back as -1, which the `guard` turns into an error.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket Address/ISO.9945.Kernel.Socket.Address.Info.Error.swift ISO.`9945`.Kernel.Socket.Address.Info.Error.message unrun",
+    "digest": "c1c9ab05b1b31656",
+    "claim": "unreachable",
+    "reason": "No number reaches it: gai_strerror gives a text for every number, an unknown one included, and its type in Swift is optional only because the C header does not say so.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.Send.Control.swift ISO.`9945`.Kernel.Socket.Send.message unrun",
+    "digest": "b6ddddb6f7be20f8",
+    "claim": "unreachable",
+    "reason": "No input reaches it: `encode(into:used:)` gives 0 only when a message does not fit, and `room` holds `Control.space`, 64 bytes, for each message, of which iso9945_control_encode in shim.c needs at most 40.",
+    "writer": 10149
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Socket/ISO.9945.Kernel.Socket.swift ISO.`9945`.Kernel.Socket.seal unrun",
+    "digest": "e8463edc5c00ab31",
+    "claim": "unreachable",
+    "reason": "No input reaches it: `Create.create`, `Accept.accept` and `Pair.create` hand over a descriptor the system just gave them, and F_SETFD with FD_CLOEXEC fails only for one that is not open.",
+    "writer": 10149
   }
 ]
