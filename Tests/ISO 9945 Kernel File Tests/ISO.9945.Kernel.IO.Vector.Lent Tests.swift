@@ -29,5 +29,22 @@
             #expect(room == [1, 2, 3, 4])
             #expect(rest == [5, 0, 0, 0])
         }
+
+        @Test
+        func `lent segments are refused by the wrong end of a pipe`() throws {
+            let pipe = try ISO.`9945`.Kernel.Pipe.pipe()
+            var byte: [UInt8] = [0]
+            byte.withUnsafeMutableBytes { byte in
+                let segments = unsafe [Vector.Segment(byte)]
+                segments.withUnsafeBufferPointer { segments in
+                    #expect(throws: ISO.`9945`.Kernel.IO.Read.Error.handle(.invalid)) {
+                        try unsafe Vector.read(pipe.write, into: segments)
+                    }
+                    #expect(throws: ISO.`9945`.Kernel.IO.Write.Error.handle(.invalid)) {
+                        try unsafe Vector.write(pipe.read, from: segments)
+                    }
+                }
+            }
+        }
     }
 #endif
