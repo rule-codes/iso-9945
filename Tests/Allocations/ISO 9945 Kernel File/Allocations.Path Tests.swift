@@ -49,6 +49,22 @@
         }
 
         @Test
+        func `walking the components of a path allocates nothing`() throws {
+            let components = ISO.`9945`.Components(try Path("/usr/local/lib"))
+            let first = components.startIndex
+            let end = components.endIndex
+            Self.record("ISO.`9945`.Components.subscript(_:)", expected: 0) {
+                Benchmark.consume(components[first])
+            }
+            Self.record("ISO.`9945`.Components.index(after:)", expected: 0) {
+                Benchmark.consume(components.index(after: first))
+            }
+            Self.record("ISO.`9945`.Components.index(before:)", expected: 0) {
+                Benchmark.consume(components.index(before: end))
+            }
+        }
+
+        @Test
         func `a serialized filename allocates the buffer that holds its bytes`() {
             let name = ISO.`9945`.Filename(unchecked: "name")
             Self.record("ISO.`9945`.Filename.serialize(_:into:)", expected: 1) {
