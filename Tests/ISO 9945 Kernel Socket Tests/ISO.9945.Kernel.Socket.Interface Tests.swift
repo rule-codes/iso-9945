@@ -21,6 +21,19 @@
         }
 
         @Test
+        func `a broadcast address lies in the network of its assignment`() throws {
+            for assignment in try Socket.Interface.all().flatMap(\.assignments) {
+                #expect(assignment.broadcast == nil || assignment.destination == nil)
+                guard let address = assignment.address.ipv4?.address.rawValue,
+                    let mask = assignment.netmask?.ipv4?.address.rawValue,
+                    let broadcast = assignment.broadcast?.ipv4?.address.rawValue,
+                    broadcast != 0
+                else { continue }
+                #expect(broadcast & mask == address & mask)
+            }
+        }
+
+        @Test
         func `each interface is listed once`() throws {
             let names = try Socket.Interface.all().map(\.name)
             #expect(Set(names).count == names.count)

@@ -2,15 +2,15 @@
 
 #define _GNU_SOURCE
 #include <dlfcn.h>
+#include <errno.h>
+#include <fcntl.h>
 #include <ifaddrs.h>
+#include <net/if.h>
 #include <netinet/in.h>
 #include <stddef.h>
 #include <string.h>
 #include <sys/socket.h>
-#if defined(__linux__)
-#include <fcntl.h>
 #include <unistd.h>
-#endif
 
 #include "shim.h"
 
@@ -187,7 +187,8 @@ void iso9945_interfaces_close(void *list) {
     freeifaddrs(list);
 }
 
-int iso9945_interfaces_next(const void **position, iso9945_interface_entry *entry, void *address, void *netmask) {
+int iso9945_interfaces_next(
+    const void **position, iso9945_interface_entry *entry, void *address, void *netmask, void *peer) {
     const struct ifaddrs *node = *position;
     if (node == NULL) {
         return 0;
@@ -195,6 +196,7 @@ int iso9945_interfaces_next(const void **position, iso9945_interface_entry *entr
     *position = node->ifa_next;
     memset(entry, 0, sizeof *entry);
     entry->name = node->ifa_name;
+    entry->iso9945_multicast = (node->ifa_flags & IFF_MULTICAST) != 0;
     if (node->ifa_addr == NULL) {
         return 1;
     }
@@ -208,7 +210,90 @@ int iso9945_interfaces_next(const void **position, iso9945_interface_entry *entr
         entry->iso9945_masked = 1;
         iso9945_address_copy(node->ifa_netmask, family, netmask);
     }
+    if (node->ifa_dstaddr != NULL && node->ifa_dstaddr->sa_family == family) {
+        if (node->ifa_flags & IFF_BROADCAST) {
+            entry->iso9945_peer = 1;
+        } else if (node->ifa_flags & IFF_POINTOPOINT) {
+            entry->iso9945_peer = 2;
+        }
+        if (entry->iso9945_peer != 0) {
+            iso9945_address_copy(node->ifa_dstaddr, family, peer);
+        }
+    }
     return 1;
 }
+
+#if defined(__linux__)
+
+static int iso9945_socket_flags(int nonblocking, int close_on_exec) {
+    return (nonblocking ? SOCK_NONBLOCK : 0) | (close_on_exec ? SOCK_CLOEXEC : 0);
+}
+
+int iso9945_socket(int domain, int type, int protocol, int nonblocking, int close_on_exec) {
+    return socket(domain, type | iso9945_socket_flags(nonblocking, close_on_exec), protocol);
+}
+
+int iso9945_accept(int fd, int nonblocking, int close_on_exec) {
+    return accept4(fd, NULL, NULL, iso9945_socket_flags(nonblocking, close_on_exec));
+}
+
+int iso9945_socketpair(
+    int domain, int type, int protocol, int nonblocking, int close_on_exec, int *first, int *second) {
+    int pair[2] = {-1, -1};
+    int result = socketpair(domain, type | iso9945_socket_flags(nonblocking, close_on_exec), protocol, pair);
+    *first = pair[0];
+    *second = pair[1];
+    return result;
+}
+
+#else
+
+static int iso9945_socket_set(int fd, int nonblocking, int close_on_exec) {
+    if (fd < 0) {
+        return -1;
+    }
+    int flags = nonblocking ? fcntl(fd, F_GETFL) : 0;
+    if (flags < 0 || (nonblocking && fcntl(fd, F_SETFL, flags | O_NONBLOCK) < 0)
+        || (close_on_exec && fcntl(fd, F_SETFD, FD_CLOEXEC) < 0)) {
+        int error = errno;
+        close(fd);
+        errno = error;
+        return -1;
+    }
+    return fd;
+}
+
+int iso9945_socket(int domain, int type, int protocol, int nonblocking, int close_on_exec) {
+    return iso9945_socket_set(socket(domain, type, protocol), nonblocking, close_on_exec);
+}
+
+int iso9945_accept(int fd, int nonblocking, int close_on_exec) {
+    return iso9945_socket_set(accept(fd, NULL, NULL), nonblocking, close_on_exec);
+}
+
+int iso9945_socketpair(
+    int domain, int type, int protocol, int nonblocking, int close_on_exec, int *first, int *second) {
+    int pair[2] = {-1, -1};
+    if (socketpair(domain, type, protocol, pair) != 0) {
+        return -1;
+    }
+    if (iso9945_socket_set(pair[0], nonblocking, close_on_exec) < 0) {
+        int error = errno;
+        close(pair[1]);
+        errno = error;
+        return -1;
+    }
+    if (iso9945_socket_set(pair[1], nonblocking, close_on_exec) < 0) {
+        int error = errno;
+        close(pair[0]);
+        errno = error;
+        return -1;
+    }
+    *first = pair[0];
+    *second = pair[1];
+    return 0;
+}
+
+#endif
 
 #endif

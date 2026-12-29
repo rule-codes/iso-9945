@@ -11,6 +11,8 @@
 
             public let index: Index
 
+            public let isMulticast: Bool
+
             public internal(set) var assignments: [Assignment]
         }
     }
@@ -29,9 +31,12 @@
                 var entry = unsafe iso9945_interface_entry()
                 var address = ISO.`9945`.Kernel.Socket.Address.Storage()
                 var netmask = ISO.`9945`.Kernel.Socket.Address.Storage()
+                var peer = ISO.`9945`.Kernel.Socket.Address.Storage()
                 let found = unsafe address.withUnsafeMutableBytes { address, _ in
                     unsafe netmask.withUnsafeMutableBytes { netmask, _ in
-                        unsafe iso9945_interfaces_next(&cursor, &entry, address, netmask)
+                        unsafe peer.withUnsafeMutableBytes { peer, _ in
+                            unsafe iso9945_interfaces_next(&cursor, &entry, address, netmask, peer)
+                        }
                     }
                 }
                 guard found == 1 else { return interfaces }
@@ -43,12 +48,19 @@
                     position = interfaces.count
                     positions[name] = position
                     let index = try Index.named(name)
-                    interfaces.append(Self(name: name, index: index, assignments: []))
+                    let isMulticast = unsafe entry.iso9945_multicast != 0
+                    interfaces.append(Self(name: name, index: index, isMulticast: isMulticast, assignments: []))
                 }
                 guard unsafe entry.family != 0 else { continue }
                 let masked = unsafe entry.iso9945_masked != 0
+                let kind = unsafe entry.iso9945_peer
                 interfaces[position].assignments.append(
-                    Assignment(address: address, netmask: masked ? netmask : nil)
+                    Assignment(
+                        address: address,
+                        netmask: masked ? netmask : nil,
+                        broadcast: kind == 1 ? peer : nil,
+                        destination: kind == 2 ? peer : nil
+                    )
                 )
             }
         }

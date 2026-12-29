@@ -116,13 +116,23 @@ typedef struct {
     const char *name;
     int32_t family;
     int32_t iso9945_masked;
+    int32_t iso9945_multicast;
+    int32_t iso9945_peer;
 } iso9945_interface_entry;
 
 int iso9945_interfaces_open(void **list);
 
 void iso9945_interfaces_close(void *list);
 
-int iso9945_interfaces_next(const void **position, iso9945_interface_entry *entry, void *address, void *netmask);
+int iso9945_interfaces_next(
+    const void **position, iso9945_interface_entry *entry, void *address, void *netmask, void *peer);
+
+int iso9945_socket(int domain, int type, int protocol, int nonblocking, int close_on_exec);
+
+int iso9945_accept(int fd, int nonblocking, int close_on_exec);
+
+int iso9945_socketpair(
+    int domain, int type, int protocol, int nonblocking, int close_on_exec, int *first, int *second);
 
 #endif
 
