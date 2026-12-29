@@ -34,7 +34,7 @@ extension ISO.`9945`.Kernel.Process.Spawn.Actions {
             source._raw,
             target._raw
         )
-        guard rc == 0 else { throw .spawn(.posix(rc)) }
+        try ISO.`9945`.Kernel.Process.Spawn.check(rc)
     }
 
     public mutating func add(
@@ -44,7 +44,7 @@ extension ISO.`9945`.Kernel.Process.Spawn.Actions {
             _handle,
             target._raw
         )
-        guard rc == 0 else { throw .spawn(.posix(rc)) }
+        try ISO.`9945`.Kernel.Process.Spawn.check(rc)
     }
 
     @unsafe
@@ -56,7 +56,7 @@ extension ISO.`9945`.Kernel.Process.Spawn.Actions {
             _handle,
             pathCChar
         )
-        guard rc == 0 else { throw .spawn(.posix(rc)) }
+        try ISO.`9945`.Kernel.Process.Spawn.check(rc)
     }
 
     @unsafe
@@ -72,18 +72,21 @@ extension ISO.`9945`.Kernel.Process.Spawn.Actions {
             target._raw,
             pathCChar,
             flags,
-            mode_t(mode)
+            mode_t(truncatingIfNeeded: mode)
         )
-        guard rc == 0 else { throw .spawn(.posix(rc)) }
+        try ISO.`9945`.Kernel.Process.Spawn.check(rc)
     }
 }
 
 extension ISO.`9945`.Kernel.Process.Spawn.Actions {
 
     public mutating func isolate() throws(ISO.`9945`.Kernel.Process.Error) -> Bool {
-        let rc = unsafe swift_posix_spawn_file_actions_isolate(_handle)
-        if rc == ENOTSUP { return false }
-        guard rc == 0 else { throw .spawn(.posix(rc)) }
+        try Self.isolated(unsafe swift_posix_spawn_file_actions_isolate(_handle))
+    }
+
+    internal static func isolated(_ code: Int32) throws(ISO.`9945`.Kernel.Process.Error) -> Bool {
+        if code == ENOTSUP { return false }
+        try ISO.`9945`.Kernel.Process.Spawn.check(code)
         return true
     }
 }

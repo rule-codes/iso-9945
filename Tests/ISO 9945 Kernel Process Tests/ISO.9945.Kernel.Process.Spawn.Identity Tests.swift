@@ -88,6 +88,16 @@
         }
 
         @Test
+        func `a child is started with its group alone`() throws {
+            let child = try Shell.start(
+                "/bin/sh",
+                "test \"$(id -u) $(id -g)\" = \"\(geteuid()) \(getegid())\"",
+                identity: .init(group: .init(_unchecked: getegid()))
+            )
+            #expect(try Shell.code(child) == 0)
+        }
+
+        @Test
         func `the child gets the environment it was given`() throws {
             let child = try Shell.start(
                 "/bin/sh",

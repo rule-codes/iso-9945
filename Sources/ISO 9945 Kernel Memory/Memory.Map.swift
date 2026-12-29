@@ -16,21 +16,20 @@ extension Memory.Map {
             throw .invalid(.length)
         }
 
+        let hint = unsafe addr.flatMap { unsafe UnsafeMutableRawPointer($0) }
+        guard unsafe hint != nil || Int32(flags) & MAP_FIXED == 0 else {
+            throw .map(.posix(EINVAL))
+        }
         let result = unsafe mmap(
-            addr.flatMap { unsafe UnsafeMutableRawPointer($0) },
+            hint,
             byteCount,
             Int32(protection),
             Int32(flags),
             fd,
             off_t(offset.underlying)
         )
-
-        guard unsafe result != MAP_FAILED else {
+        guard let mapped = unsafe result, unsafe mapped != MAP_FAILED else {
             throw .map(.captureErrno())
-        }
-
-        guard let mapped = unsafe result else {
-            preconditionFailure("mmap returns a non-nil address when it does not return MAP_FAILED")
         }
         return unsafe Memory.Address(mapped)
     }

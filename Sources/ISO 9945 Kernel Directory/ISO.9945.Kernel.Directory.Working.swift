@@ -32,97 +32,47 @@
         public static func withCurrentBytes<R: ~Copyable>(
             _ body: (Swift::Span<Path.Char>) -> R
         ) throws(ISO.`9945`.Kernel.Directory.Working.Error) -> R {
-
-            var capacity = 1024
-            let maxCapacity = 1 << 20
-
-            while true {
-                var result: R? = nil
-                var thrown: ISO.`9945`.Kernel.Directory.Working.Error? = nil
-                var rangeExceeded = false
-
-                Swift::withUnsafeTemporaryAllocation(of: CChar.self, capacity: capacity) {
-                    buffer in
-                    guard let base = buffer.baseAddress, buffer.count > 0 else {
-                        thrown = .invalidBuffer
-                        return
-                    }
-
-                    let cwdResult = unsafe ISO_9945_C_Library::getcwd(base, buffer.count)
-
-                    guard unsafe (cwdResult != nil) else {
-                        let code = Error::Error.Code.captureErrno()
-                        if case .posix(ERANGE) = code, capacity < maxCapacity {
-                            rangeExceeded = true
-                            return
-                        }
-                        thrown = ISO.`9945`.Kernel.Directory.Working.Error.current(code: code)
-                        return
-                    }
-
-                    var length = 0
-                    while length < buffer.count && (unsafe base[length]) != 0 {
-                        length += 1
-                    }
-
-                    let u8Ptr = unsafe UnsafePointer<UInt8>(base)
-                    let span = unsafe Span(_unsafeStart: u8Ptr, count: length)
-                    result = body(span)
+            try unsafe withPath { path in
+                var length = 0
+                while unsafe (path[length] != 0) {
+                    length += 1
                 }
-
-                if rangeExceeded {
-                    capacity *= 2
-                    continue
-                }
-                if let thrown { throw thrown }
-                // swift-format-ignore: NeverForceUnwrap
-                return result!
+                return unsafe body(Span(_unsafeStart: path, count: length))
             }
         }
 
         public static func withCurrent<R: ~Copyable>(
             _ body: (borrowing String.Borrowed) -> R
         ) throws(ISO.`9945`.Kernel.Directory.Working.Error) -> R {
+            try unsafe withPath { path in
+                unsafe body(String.Borrowed(path))
+            }
+        }
 
-            var capacity = 1024
-            let maxCapacity = 1 << 20
-
+        internal static func withPath<R: ~Copyable>(
+            capacity: Int = 1024,
+            limit: Int = 1 << 20,
+            _ body: (UnsafePointer<UInt8>) -> R
+        ) throws(ISO.`9945`.Kernel.Directory.Working.Error) -> R {
+            var capacity = max(capacity, 1)
             while true {
-                var result: R? = nil
-                var thrown: ISO.`9945`.Kernel.Directory.Working.Error? = nil
-                var rangeExceeded = false
-
-                Swift::withUnsafeTemporaryAllocation(of: CChar.self, capacity: capacity) {
-                    buffer in
-                    guard let base = buffer.baseAddress, buffer.count > 0 else {
-                        thrown = .invalidBuffer
-                        return
+                let answer = Swift::withUnsafeTemporaryAllocation(of: CChar.self, capacity: capacity) {
+                    buffer -> Swift::Result<R, Error::Error> in
+                    guard let path = unsafe ISO_9945_C_Library::getcwd(buffer.baseAddress, buffer.count) else {
+                        return .failure(Error::Error(code: .captureErrno()))
                     }
+                    return unsafe .success(body(UnsafePointer<UInt8>(UnsafePointer(path))))
+                }
+                switch consume answer {
+                case .success(let value):
+                    return value
 
-                    let cwdResult = unsafe ISO_9945_C_Library::getcwd(base, buffer.count)
-
-                    guard unsafe (cwdResult != nil) else {
-                        let code = Error::Error.Code.captureErrno()
-                        if case .posix(ERANGE) = code, capacity < maxCapacity {
-                            rangeExceeded = true
-                            return
-                        }
-                        thrown = ISO.`9945`.Kernel.Directory.Working.Error.current(code: code)
-                        return
+                case .failure(let error):
+                    guard error.code == .posix(ERANGE), capacity < limit else {
+                        throw .current(code: error.code)
                     }
-
-                    let u8Ptr = unsafe UnsafePointer<UInt8>(base)
-                    let view = unsafe String.Borrowed(u8Ptr, count: String.count(of: u8Ptr))
-                    result = body(view)
                 }
-
-                if rangeExceeded {
-                    capacity *= 2
-                    continue
-                }
-                if let thrown { throw thrown }
-                // swift-format-ignore: NeverForceUnwrap
-                return result!
+                capacity = max(capacity &* 2, 1)
             }
         }
 

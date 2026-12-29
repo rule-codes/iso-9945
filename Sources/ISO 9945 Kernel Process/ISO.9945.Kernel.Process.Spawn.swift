@@ -26,9 +26,7 @@ extension ISO.`9945`.Kernel.Process.Spawn {
             envp
         )
 
-        guard rc == 0 else {
-            throw .spawn(.posix(rc))
-        }
+        try check(rc)
 
         return ISO.`9945`.Kernel.Process.ID(pid)
     }
@@ -88,9 +86,7 @@ extension ISO.`9945`.Kernel.Process.Spawn {
             )
             : unsafe swift_posix_spawn(&pid, path, actions._handle, nil, argv, envp)
 
-        guard rc == 0 else {
-            throw .spawn(.posix(rc))
-        }
+        try check(rc)
 
         return ISO.`9945`.Kernel.Process.ID(pid)
     }
@@ -128,4 +124,8 @@ extension ISO.`9945`.Kernel.Process.Spawn {
 }
 
 extension ISO.`9945`.Kernel.Process.Spawn {
+
+    internal static func check(_ code: Int32) throws(ISO.`9945`.Kernel.Process.Error) {
+        guard code == 0 else { throw .spawn(.posix(code)) }
+    }
 }

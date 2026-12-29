@@ -103,6 +103,7 @@ extension `ISO.9945.Kernel.Process.Status Tests`.Test.Unit {
         let status = ISO.`9945`.Kernel.Process.Status(rawValue: 3 << 8)
         #expect(status.classification == .exited(code: 3))
         #expect(!status.core.dumped)
+        #expect(!ISO.`9945`.Kernel.Process.Status(rawValue: 0x80).core.dumped)
         #expect(status.terminating.signal == nil)
         #expect(status.stop.signal == nil)
     }
@@ -117,6 +118,11 @@ extension `ISO.9945.Kernel.Process.Status Tests`.Test.Unit {
         #expect(killed.classification == .signaled(signal: first, false))
         #expect(dumped.classification == .signaled(signal: second, true))
         #expect(killed.exit.code == nil)
+    }
+
+    @Test
+    func `a status that is none of the four has no classification`() {
+        #expect(ISO.`9945`.Kernel.Process.Status(rawValue: 0xff).classification == nil)
     }
 
     @Test

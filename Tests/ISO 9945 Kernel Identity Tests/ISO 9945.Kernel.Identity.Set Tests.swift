@@ -1,11 +1,22 @@
+import Error
 import ISO_9945_C_Library
 import ISO_9945_Kernel_Test_Support
+import Tagged
 import Testing
 
 private typealias Kernel = ISO.`9945`.Kernel
 
-@Suite(.enabled(if: unsafe getenv("GITHUB_ACTIONS") != nil))
+@Suite
 struct `ISO 9945.Kernel.Identity.Set Tests` {
+
+    @Test
+    func `the number that stands for no user and no group is refused`() {
+        #expect(throws: Error::Error.self) { try Kernel.User.Real.set(.init(_unchecked: .max)) }
+        #expect(throws: Error::Error.self) { try Kernel.User.Effective.set(.init(_unchecked: .max)) }
+        #expect(throws: Error::Error.self) { try Kernel.Group.Real.set(.init(_unchecked: .max)) }
+        #expect(throws: Error::Error.self) { try Kernel.Group.Effective.set(.init(_unchecked: .max)) }
+    }
+
     @Test
     func `the process keeps the user ids it sets to their own values`() throws {
         let real = Kernel.User.Real.id()

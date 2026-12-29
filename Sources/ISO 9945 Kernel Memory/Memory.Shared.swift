@@ -19,14 +19,7 @@ extension Memory.Shared {
         guard access.read || access.write else {
             throw .open(.posix(EINVAL))
         }
-        let accessMode: Int32 =
-            switch (access.read, access.write) {
-            case (true, false): O_RDONLY
-            case (false, true): O_WRONLY
-            case (true, true): O_RDWR
-            case (false, false): O_RDONLY
-            }
-
+        let accessMode = access.read ? (access.write ? O_RDWR : O_RDONLY) : O_WRONLY
         var flags = accessMode
         if options.contains(.create) { flags |= O_CREAT }
         if options.contains(.exclusive) { flags |= O_EXCL }

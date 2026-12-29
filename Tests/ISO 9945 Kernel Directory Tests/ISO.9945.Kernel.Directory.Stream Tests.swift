@@ -36,6 +36,22 @@
             }
         }
 
+        #if os(Linux)
+            @Test
+            func `a stream whose descriptor stops being a directory reports the read`() throws {
+                let other = unsafe open("/dev/null", O_RDONLY)
+                try #require(other >= 0)
+                defer { close(other) }
+                guard let directory = unsafe opendir("/"), unsafe dup2(other, dirfd(directory)) >= 0 else {
+                    Issue.record("the root directory could not be opened")
+                    return
+                }
+                let stream = unsafe Scenario.Directory.Stream(dir: directory)
+
+                #expect(throws: Scenario.Directory.Error.self) { _ = try stream.next() }
+            }
+        #endif
+
         @Test
         func `a failed read is an input or output error when the system says so`() {
             errno = EIO

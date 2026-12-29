@@ -516,5 +516,684 @@
     "claim": "unnoticeable",
     "reason": "With the C library this command runs on, Glibc, a mutex of all zeroes, which `pthread_mutex_t()` gives, is the same as one that pthread_mutex_init set up with the defaults. The call stays because POSIX asks for it: Darwin refuses a mutex of all zeroes, and the tests notice it there.",
     "writer": 10112
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Create.swift mkdirat unseen",
+    "digest": "b6e2c345a5cd05b2-d948bf6b26e309df",
+    "claim": "safe",
+    "reason": "mkdirat takes every descriptor number and every mode, and `cPath` is `path`, a null-terminated path. What the system refuses comes back as -1, which this function returns.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream.swift deinit unseen",
+    "digest": "60d919fcda1470ad-967a44b55796ad78",
+    "claim": "safe",
+    "reason": "`d` is the open stream that `init(dir:)` stored; `close()` sets `dir` to nil, so a closed stream does not get here, and `deinit` runs once.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream.swift close unseen",
+    "digest": "35d2d7d26f0c3bad-11b82377d0faad8a",
+    "claim": "safe",
+    "reason": "`d` is the open stream that `init(dir:)` stored, and `self.dir = nil` follows, so neither a second `close()` nor `deinit` closes it again.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.swift open unseen",
+    "digest": "88d7fb11743b9daf-3a1281def37d86a0",
+    "claim": "safe",
+    "reason": "opendir reads a null-terminated path, which `path.withUnsafePointer` lends and the pointer overload, marked @unsafe, asks of its caller. What the system refuses comes back as null, which the `guard` turns into an error.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Environment/ISO.9945.Kernel.Environment.Entries.swift next unseen",
+    "digest": "9efceaac28fa4dad-dc7d6c31262c3d0c",
+    "claim": "safe",
+    "reason": "It takes nothing and gives the address of the environment, or null after clearenv, which `next(in:)` answers with no entry.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Environment/ISO.9945.Kernel.Environment.swift withValueBytes unseen",
+    "digest": "4848a5906164fb0d",
+    "claim": "safe",
+    "reason": "getenv takes every null-terminated name, which this function, marked @unsafe, asks of its caller. A name that is not set comes back as null, which the `guard` turns into nil.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Environment/ISO.9945.Kernel.Environment.swift withValue unseen",
+    "digest": "31b505eff7ab19a5",
+    "claim": "safe",
+    "reason": "getenv takes every null-terminated name, which this function, marked @unsafe, asks of its caller. A name that is not set comes back as null, which the `guard` turns into nil.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Environment/ISO.9945.Kernel.Environment.swift set unseen",
+    "digest": "f60a88471282bd22-5c945cd82ee68eae",
+    "claim": "safe",
+    "reason": "Both texts are null-terminated, which this function, marked @unsafe, asks of its caller, and `validate(name:)` kept out an empty name and one with an equals sign. An error comes back as -1, which `check` throws.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Environment/ISO.9945.Kernel.Environment.swift unset unseen",
+    "digest": "3de44555c9f449ff-5c945cd82ee68eae",
+    "claim": "safe",
+    "reason": "The name is null-terminated, which this function, marked @unsafe, asks of its caller, and `validate(name:)` kept out an empty name and one with an equals sign. An error comes back as -1, which `check` throws.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Identity/ISO.9945.Kernel.Group.Database.swift find unseen",
+    "digest": "195b33df98425189-5b3032b3536ba396",
+    "claim": "safe",
+    "reason": "It lends the closure a null-terminated copy of any string; only the closure runs in it.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Identity/ISO.9945.Kernel.Group.Database.swift find unseen",
+    "digest": "af954d572da91877-5b3032b3536ba396",
+    "claim": "safe",
+    "reason": "`name` is null-terminated, `record` and `result` are whole local values of `lookup`, and `buffer` holds `count` characters, as `Reentrant.call` made it. A buffer that is too small comes back as ERANGE, any other failure as its number.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Identity/ISO.9945.Kernel.Group.Database.swift find unseen",
+    "digest": "652be9ace910cb33-5b3032b3536ba396",
+    "claim": "safe",
+    "reason": "Every number is taken; one without an entry leaves `result` null. `record` and `result` are whole local values of `lookup`, and `buffer` holds `count` characters, as `Reentrant.call` made it. A failure comes back as its number.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Identity/ISO.9945.Kernel.Group.Database.swift lookup unseen",
+    "digest": "fcce16f3426f8e70-7e445d197606779e",
+    "claim": "safe",
+    "reason": "The name is a constant of the C library. A system that states no size gives back -1, which `max(…, 1024)` turns into 1024.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Identity/ISO.9945.Kernel.Group.Effective.swift id unseen",
+    "digest": "faa6e256732ee228-ddd401f98a0535e2",
+    "claim": "safe",
+    "reason": "It takes nothing and cannot fail.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Identity/ISO.9945.Kernel.Group.Effective.swift set unseen",
+    "digest": "933d36c4438f5a82-ddd401f98a0535e2",
+    "claim": "safe",
+    "reason": "It takes every number; one the process may not take, or that stands for no id, comes back as -1, which the `guard` turns into an error.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Identity/ISO.9945.Kernel.Group.Real.swift id unseen",
+    "digest": "7585f4b015dccac9-ddd401f98a0535e2",
+    "claim": "safe",
+    "reason": "It takes nothing and cannot fail.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Identity/ISO.9945.Kernel.Group.Real.swift set unseen",
+    "digest": "5452e0f01798d5f4-ddd401f98a0535e2",
+    "claim": "safe",
+    "reason": "It takes every number; one the process may not take, or that stands for no id, comes back as -1, which the `guard` turns into an error.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Identity/ISO.9945.Kernel.Group.Supplementary.swift get unseen",
+    "digest": "a12291f87022ac6b-ddd401f98a0535e2",
+    "claim": "safe",
+    "reason": "With a count of zero getgroups writes nothing and gives the number of groups; a failure comes back as -1, which `read` hands on and throws.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Identity/ISO.9945.Kernel.Group.Supplementary.swift read unseen",
+    "digest": "ea330d29b7814220-b081bcce7fae8f64",
+    "claim": "safe",
+    "reason": "The capacity is `max(Int(count), 0)`. The closure sets `initializedCount` only after getgroups wrote `result` numbers, to `min(Int(result), buffer.count)`, and leaves it zero after a failure.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Identity/ISO.9945.Kernel.Group.Supplementary.swift read unseen",
+    "digest": "8b15e18d14400c02-b081bcce7fae8f64",
+    "claim": "safe",
+    "reason": "`Kernel.Group.ID` is a `Tagged` value that stores one `gid_t` and nothing else, so size, stride and alignment are those of a `gid_t`.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Identity/ISO.9945.Kernel.Group.Supplementary.swift read unseen",
+    "digest": "9352f02f18b00ce8-b081bcce7fae8f64",
+    "claim": "safe",
+    "reason": "The buffer has room for `count` numbers, for its capacity is `max(Int(count), 0)`. A count below zero, or a list that grew since it was counted, comes back as -1, which the `guard` keeps as the error.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Identity/ISO.9945.Kernel.User.Database.swift find unseen",
+    "digest": "c45a46380230d762-f642ffbc556829e4",
+    "claim": "safe",
+    "reason": "It lends the closure a null-terminated copy of any string; only the closure runs in it.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Identity/ISO.9945.Kernel.User.Database.swift find unseen",
+    "digest": "f1e9f9de4a70b4de-f642ffbc556829e4",
+    "claim": "safe",
+    "reason": "`name` is null-terminated, `record` and `result` are whole local values of `lookup`, and `buffer` holds `count` characters, as `Reentrant.call` made it. A buffer that is too small comes back as ERANGE, any other failure as its number.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Identity/ISO.9945.Kernel.User.Database.swift find unseen",
+    "digest": "5a7bf225580bf9f3-f642ffbc556829e4",
+    "claim": "safe",
+    "reason": "Every number is taken; one without an entry leaves `result` null. `record` and `result` are whole local values of `lookup`, and `buffer` holds `count` characters, as `Reentrant.call` made it. A failure comes back as its number.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Identity/ISO.9945.Kernel.User.Database.swift lookup unseen",
+    "digest": "c4df3c22e70dd8c3-10dbc6dcfaafd574",
+    "claim": "safe",
+    "reason": "The name is a constant of the C library. A system that states no size gives back -1, which `max(…, 1024)` turns into 1024.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Identity/ISO.9945.Kernel.User.Effective.swift id unseen",
+    "digest": "5f1351e7efad5d9f",
+    "claim": "safe",
+    "reason": "It takes nothing and cannot fail.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Identity/ISO.9945.Kernel.User.Effective.swift set unseen",
+    "digest": "3dbc56f2f9de0fdb",
+    "claim": "safe",
+    "reason": "It takes every number; one the process may not take, or that stands for no id, comes back as -1, which the `guard` turns into an error.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Identity/ISO.9945.Kernel.User.Real.swift id unseen",
+    "digest": "afefc399538afb13",
+    "claim": "safe",
+    "reason": "It takes nothing and cannot fail.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Identity/ISO.9945.Kernel.User.Real.swift set unseen",
+    "digest": "bb37272e86f2fe62",
+    "claim": "safe",
+    "reason": "It takes every number; one the process may not take, or that stands for no id, comes back as -1, which the `guard` turns into an error.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Memory/Memory.Map.swift advise unseen",
+    "digest": "c7c054144283f326",
+    "claim": "safe",
+    "reason": "madvise takes every address, length and advice, and reports what it does not take as -1, which advice may ignore. A length that Int does not hold was turned away by the `guard`.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Execute.swift execve unseen",
+    "digest": "eea68a7de395902e-720404109d792878",
+    "claim": "safe",
+    "reason": "The path and both arrays end in null, which this function, marked @unsafe, asks of its caller. The kernel reads them and reports what it does not take as -1; the next line throws it.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Exit.swift now unseen",
+    "digest": "62eb029ae2a06765",
+    "claim": "safe",
+    "reason": "It ends the process with any status, which is what `now` says and why it returns Never.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Exit.swift normal unseen",
+    "digest": "865e0636f84070f6",
+    "claim": "safe",
+    "reason": "It ends the process with any status after the handlers ran, which is what `normal` says and why it returns Never.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Fork.swift fork unseen",
+    "digest": "7762c0e9bab8452a-167f6966e26ea810",
+    "claim": "safe",
+    "reason": "It takes nothing; a process that cannot be made comes back as -1, which `Result.init` throws.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Group.swift set unseen",
+    "digest": "d0eac4335a24f94e-9965cfc718342b28",
+    "claim": "safe",
+    "reason": "It takes every pair of numbers; what it refuses comes back as -1, which the `guard` turns into an error.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Group.swift id unseen",
+    "digest": "83e5f9bad27b54f8-9965cfc718342b28",
+    "claim": "safe",
+    "reason": "It takes every number; an unknown process comes back as -1, which the `guard` turns into an error.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.ID.swift current unseen",
+    "digest": "bb2245156c9f1815-d5cf03c8d14dcb21",
+    "claim": "safe",
+    "reason": "It takes nothing and cannot fail.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.ID.swift parent unseen",
+    "digest": "44035b9aeb591736-d5cf03c8d14dcb21",
+    "claim": "safe",
+    "reason": "It takes nothing and cannot fail.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Kill.swift kill unseen",
+    "digest": "e0907242b2e454b5-58c17eb1dd01109c",
+    "claim": "safe",
+    "reason": "kill takes every process id and signal number; what it refuses comes back as -1, which is thrown. What a delivered signal does is its receiver's action, not a failure of this call.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Kill.swift exists unseen",
+    "digest": "4e80ecfaa6eaace2-d5cf03c8d14dcb21",
+    "claim": "safe",
+    "reason": "kill takes every process id, and signal zero is sent to nobody; an unknown process comes back as -1 with ESRCH, which reads as false.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Session.swift create unseen",
+    "digest": "791ded446223a73b-7e4d286089975ab8",
+    "claim": "safe",
+    "reason": "It takes nothing; the leader of a group gets -1, which the `guard` turns into an error.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Session.swift id unseen",
+    "digest": "9f62c12addc2d032-2fe2a07ca2119fbb",
+    "claim": "safe",
+    "reason": "It takes every number; an unknown process comes back as -1, which the `guard` turns into an error.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Spawn.Actions.swift init unseen",
+    "digest": "64b0ead5528d960b-720404109d792878",
+    "claim": "safe",
+    "reason": "shim.h: it writes only the local `result` and memory it allocates; without memory it gives back null, which the `guard` turns into an error.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Spawn.Actions.swift deinit unseen",
+    "digest": "cc454195b4b05b7b-88fd0de600f04f93",
+    "claim": "safe",
+    "reason": "shim.h: it frees what `swift_posix_spawn_file_actions_init` allocated and `swift_spawn_record` added. `_handle` is a `let` of a type that is not copied, so `deinit` runs once and nothing uses the handle after it.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Spawn.Actions.swift add unseen",
+    "digest": "843adacb46b5ae48-539e746f49104e58",
+    "claim": "safe",
+    "reason": "`_handle` is what `swift_posix_spawn_file_actions_init` gave to `init()`, not null, and only `deinit` frees it. shim.h: it copies the path, which is null-terminated as this function, marked @unsafe, asks of its caller. An error comes back as a number, which `Spawn.check` throws.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Spawn.Actions.swift isolate unseen",
+    "digest": "7c055abd197cd3a3-be60d52f3cc09aa9",
+    "claim": "safe",
+    "reason": "`_handle` is what `swift_posix_spawn_file_actions_init` gave to `init()`, not null, and only `deinit` frees it. shim.h: it adds one action with the constant 3, or gives back ENOTSUP; `isolated` reads the number.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Spawn.Identity+spawn.swift spawn unseen",
+    "digest": "3f56e92f675fd09f-2429cd1b2f9bb960",
+    "claim": "safe",
+    "reason": "It lends the closure a pointer to a copy of any number; only the closure runs in it.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Spawn.Identity+spawn.swift spawn unseen",
+    "digest": "d229212e2414c81b-2429cd1b2f9bb960",
+    "claim": "safe",
+    "reason": "It lends the closure a pointer to a copy of any number; only the closure runs in it.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Spawn.Identity+spawn.swift spawn unseen",
+    "digest": "56462dd6e3071fd1-2429cd1b2f9bb960",
+    "claim": "safe",
+    "reason": "shim.c: `actions._handle` is made by `Actions.init()`, `pid` and `step` are whole local values, `user`, `gid` and `groups` live during the closure and their count is their own. The path and the arrays end in null, which this function, marked @unsafe, asks of its caller. An error comes back as a number, which the `guard` throws.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Spawn.swift spawn unseen",
+    "digest": "8f3d5d92d3abd536-5374a27e7132de19",
+    "claim": "safe",
+    "reason": "shim.h: it sets up and destroys its own attributes, takes every number and writes only the local `pid`; `actions._handle` is made by `Actions.init()`. The path and the arrays end in null, which this function, marked @unsafe, asks of its caller. An error comes back as a number, which `check` throws.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Spawn.swift spawn unseen",
+    "digest": "99c65a2c6bc6d05b-5374a27e7132de19",
+    "claim": "safe",
+    "reason": "shim.h: posix_spawn takes null for the attributes and writes only the local `pid`; `actions._handle` is made by `Actions.init()`. The path and the arrays end in null, which this function, marked @unsafe, asks of its caller. An error comes back as a number, which `check` throws.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Status.Core.swift dumped unseen",
+    "digest": "e528de1cbc3371ba-a78a7b9a37ecef0b",
+    "claim": "safe",
+    "reason": "shim.h: the macro of the C library masks and shifts the bits of its number and takes every one.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Status.Exit.swift code unseen",
+    "digest": "5d0e93568041cc95-5a52bdd8aa0fff16",
+    "claim": "safe",
+    "reason": "shim.h: the macro of the C library masks and shifts the bits of its number and takes every one.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Status.Stop.swift signal unseen",
+    "digest": "6baa30f0b22a8222-7969c2d69373af4e",
+    "claim": "safe",
+    "reason": "shim.h: the macro of the C library masks and shifts the bits of its number and takes every one.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Status.Terminating.swift signal unseen",
+    "digest": "8f40940c79efae68-5ff8f361b5eb925c",
+    "claim": "safe",
+    "reason": "shim.h: the macro of the C library masks and shifts the bits of its number and takes every one.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Status.swift exited unseen",
+    "digest": "b4d102e0abdf7d69-cd52394378343a33",
+    "claim": "safe",
+    "reason": "shim.h: the macro of the C library masks and shifts the bits of its number and takes every one.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Status.swift signaled unseen",
+    "digest": "a6a1e2d8317e2047-cd52394378343a33",
+    "claim": "safe",
+    "reason": "shim.h: the macro of the C library masks and shifts the bits of its number and takes every one.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Status.swift stopped unseen",
+    "digest": "fe54c3f38c9a65de-cd52394378343a33",
+    "claim": "safe",
+    "reason": "shim.h: the macro of the C library masks and shifts the bits of its number and takes every one.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Status.swift continued unseen",
+    "digest": "e1da66576ae49af7-cd52394378343a33",
+    "claim": "safe",
+    "reason": "shim.h: the macro of the C library masks and shifts the bits of its number and takes every one.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Wait.swift wait unseen",
+    "digest": "40e0e216887b9f9b-3c6a51cdcdcf9606",
+    "claim": "safe",
+    "reason": "It writes only the local `status` and takes every number for the process and the options; `.group(Int32.min)`, which cannot be negated, was refused before. An error comes back as -1, which is thrown.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Wait.swift exit unseen",
+    "digest": "37a6e6721b849258-0008e3b0b64d4624",
+    "claim": "safe",
+    "reason": "shim.h: it writes a local record and the local `exited`, and takes every number for the process and the options. An error comes back as -1, which the `guard` turns into an error.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Spawn.swift spawn unseen",
+    "digest": "9487a0652f6d2936-167f6966e26ea810",
+    "claim": "safe",
+    "reason": "shim.h: posix_spawn takes null for the actions and the attributes, and writes only the local `pid`. The path and the arrays end in null, which this function, marked @unsafe, asks of its caller. An error comes back as a number, which `check` throws.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Memory/Memory.Map.advise.swift advise unseen",
+    "digest": "c2ad102e40590c99",
+    "claim": "safe",
+    "reason": "madvise takes every address, length and advice, and reports what it does not take as -1, which advice may ignore. That the caller owns the range is what this function, marked @unsafe, asks.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Identity/ISO.9945.Kernel.Reentrant.swift call precondition",
+    "digest": "4d1a3715bf860578-c9ed52e02834367a",
+    "claim": "safe",
+    "reason": "`capacity` is written only as `max(…, 1)`, at the start of `call` and at the end of its loop, so it is never below one.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Identity/ISO.9945.Kernel.Reentrant.swift call unseen",
+    "digest": "d24471bc4834614b-c9ed52e02834367a",
+    "claim": "safe",
+    "reason": "It writes a zero to each of the characters the allocation just made, a trivial type, and reads none of them.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Identity/ISO.9945.Kernel.User.Login.swift name unseen",
+    "digest": "5639a45e5ea67a32-1abb8a8b8f57751b",
+    "claim": "safe",
+    "reason": "`buffer` holds `count` characters, as `Reentrant.call` made it. A buffer that is too small comes back as ERANGE, any other failure as its number.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Memory/Memory.Map.advise.swift advise unseen",
+    "digest": "aa6855a8d6e0345b",
+    "claim": "safe",
+    "reason": "madvise takes every address, length and advice, and reports what it does not take as -1, which advice may ignore. That the caller owns the range is what this function, marked @unsafe, asks.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Entry+dirent.swift ISO.`9945`.Kernel.Directory.Entry.init unrun",
+    "digest": "7dae97363dd79aeb",
+    "claim": "unreachable",
+    "reason": "`MemoryLayout<dirent>.offset(of: \\.d_name)` is nil only for a key path to a computed property, and `d_name` is a stored field of the C record. The call gives an optional, so the code cannot be written without the branch.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Identity/ISO.9945.Kernel.Reentrant.swift ISO.`9945`.Kernel.Reentrant.call unrun",
+    "digest": "15c3cbb294f95f1f",
+    "claim": "unreachable",
+    "reason": "`capacity` is written only as `max(…, 1)`, so the buffer has at least one character and an address. `baseAddress` is an optional, so the code cannot be written without the branch; it answers what the C library says of a buffer without room.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Memory/Memory.Allocation.swift Memory.Allocation.system unrun",
+    "digest": "23b5f738eb760c9b",
+    "claim": "unreachable",
+    "reason": "`sysconf(_SC_PAGESIZE)` gives the page size of the processor, a power of two, which `Memory.Alignment` takes. The initializer throws, so the code cannot be written without the branch.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Spawn.Actions.swift ISO.`9945`.Kernel.Process.Spawn.Actions.init unrun",
+    "digest": "e2abe006285d8801",
+    "claim": "unreachable",
+    "reason": "`init()` takes nothing, and `swift_posix_spawn_file_actions_init` in shim.h gives back null only when calloc or posix_spawn_file_actions_init finds no memory.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Spawn.Actions.swift ISO.`9945`.Kernel.Process.Spawn.Actions.add call",
+    "digest": "5a8786799b4bb55c",
+    "claim": "unnoticeable",
+    "reason": "For every path the result is zero: `swift_posix_spawn_file_actions_addchdir` in shim.h only copies the path into the list, and fails only when no memory is left. A directory that does not exist is reported by the spawn itself.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Create.swift _create unseen",
+    "digest": "adaa53dc03236f53-edc86765d54ae103",
+    "claim": "safe",
+    "reason": "`cPath` is the null-terminated path that `path.withUnsafePointer` lends, and every mode is taken. What the system refuses comes back as -1, which `guard result == 0` turns into an error.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Entry+dirent.swift init unseen",
+    "digest": "42eb6b2370157b59-89aef6ec63000412",
+    "claim": "safe",
+    "reason": "`d_name` is a stored field of `dirent`, and the call only asks the layout for its offset; it reads no record.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Entry+dirent.swift init precondition",
+    "digest": "6001467a3b72d5ee-89aef6ec63000412",
+    "claim": "safe",
+    "reason": "The offset is nil only for a key path to a computed property, and `\\.d_name` names a stored field of the C record on every platform.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Entry+dirent.swift init precondition",
+    "digest": "cca9cb16d95cb705-89aef6ec63000412",
+    "claim": "safe",
+    "reason": "`offset` is the offset of a stored field of `dirent`, never below zero, and `dropFirst` takes any count from zero up, also one past the end.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Entry+dirent.swift init call",
+    "digest": "8ad5a3f4031c8a39-89aef6ec63000412",
+    "claim": "safe",
+    "reason": "`rawName.append(0)` stands before the call and nothing removes from `rawName` after it, so its last element is the zero the initializer asks for.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Remove.swift _remove unseen",
+    "digest": "c8dfff912dacc214-a3c5ffcad4854580",
+    "claim": "safe",
+    "reason": "`cPath` is the null-terminated path that `path.withUnsafePointer` lends. What the system refuses comes back as -1, which `guard result == 0` turns into an error.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream.swift next unseen",
+    "digest": "a01ac8c21cda7541-9840347d02067971",
+    "claim": "safe",
+    "reason": "`guard let d = unsafe dir` holds the stream that `init(dir:)` stored and that `close()` has not closed; the end and an error both come back as null, told apart by `errno`.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Working.swift current unseen",
+    "digest": "3d10180f4b85c128-067a3fb2d13dded0",
+    "claim": "safe",
+    "reason": "`base` and `buffer.count` are of one buffer, and the `guard` keeps out a buffer without memory. A path that does not fit comes back as null, which the next `guard` turns into an error.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Working.swift withPath precondition",
+    "digest": "83df78b4604e31df-0e24acc0e15fa6e9",
+    "claim": "safe",
+    "reason": "`capacity` is written only as `max(…, 1)`, at the start of `withPath` and at the end of its loop, so it is never below one.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Working.swift withPath unseen",
+    "digest": "756fc00f53d01e67-0e24acc0e15fa6e9",
+    "claim": "safe",
+    "reason": "The address and the count are of one buffer, which the allocation just made for `capacity` characters. A path that does not fit comes back as null, which the `guard` turns into an error.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Memory/Memory.Allocation.swift system unseen",
+    "digest": "3ab699ffac8175c8-d671327808c6cc53",
+    "claim": "safe",
+    "reason": "The name is a constant of the C library, and the call takes every number.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Memory/Memory.Allocation.swift system precondition",
+    "digest": "0ef5e6f1cdb04612-d671327808c6cc53",
+    "claim": "safe",
+    "reason": "`sysconf(_SC_PAGESIZE)` gives the page size of the processor, which POSIX sets at one or more and which is a power of two on every processor, so `Memory.Alignment` takes it.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Memory/Memory.Lock.lock.swift lock unseen",
+    "digest": "79fcb6615931ff70-5638f53a092241d4",
+    "claim": "safe",
+    "reason": "It reads and writes no memory through `address`, and takes every length. A range that is not mapped, or past the limit, comes back as -1, which `check` throws.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Memory/Memory.Lock.lock.swift unlock unseen",
+    "digest": "1bf39731b4470917-5638f53a092241d4",
+    "claim": "safe",
+    "reason": "It reads and writes no memory through `address`, and takes every length. A range that is not mapped comes back as -1, which `check` throws.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Memory/Memory.Lock.lockAll.swift lockAll unseen",
+    "digest": "beb981a173b75198-5638f53a092241d4",
+    "claim": "safe",
+    "reason": "It takes every number; flags it does not know, or a limit, come back as -1, which `check` throws.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Memory/Memory.Lock.lockAll.swift unlockAll unseen",
+    "digest": "96a1532496905a30-5638f53a092241d4",
+    "claim": "safe",
+    "reason": "It takes nothing; a refusal comes back as -1, which `check` throws.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Memory/Memory.Map.swift map unseen",
+    "digest": "bca69d83ed98b7dc-0460e6023225b225",
+    "claim": "safe",
+    "reason": "`byteCount > 0` was tested before, and mmap takes every other value; what it refuses comes back as MAP_FAILED, which the next `guard` turns into an error, as it does a null address.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Memory/Memory.Map.swift unmap unseen",
+    "digest": "60d6e45b68864771-f7d8008dfea25425",
+    "claim": "safe",
+    "reason": "`byteCount > 0` was tested before, and munmap takes every address and length; what it refuses comes back as -1, which the `guard` turns into an error.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Memory/Memory.Map.swift sync unseen",
+    "digest": "39ca057a0638d384-f7d8008dfea25425",
+    "claim": "safe",
+    "reason": "`byteCount > 0` was tested before, and msync takes every address, length and flag; what it refuses comes back as -1, which the `guard` turns into an error.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Memory/Memory.Map.swift protect unseen",
+    "digest": "90f67afd60f5be73-f7d8008dfea25425",
+    "claim": "safe",
+    "reason": "`byteCount > 0` was tested before, and mprotect takes every address, length and protection; what it refuses comes back as -1, which the `guard` turns into an error.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Memory/Memory.Shared.swift shm_open unseen",
+    "digest": "4c7a8ab56ffc56f8-087e524c9bb3c3bd",
+    "claim": "safe",
+    "reason": "`name` is null-terminated, which this function, marked @unsafe, asks of its caller; every flag and mode is taken. What the system refuses comes back as -1, which `guard fd >= 0` turns into an error.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Memory/Memory.Shared.swift unlink unseen",
+    "digest": "64861b60ee44bbac-f7d8008dfea25425",
+    "claim": "safe",
+    "reason": "`name` is null-terminated, which this function, marked @unsafe, asks of its caller. What the system refuses comes back as -1, which the `guard` turns into an error.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Spawn.Actions.swift add unseen",
+    "digest": "24a2bcd178014472-c1a6e622230aa04a",
+    "claim": "safe",
+    "reason": "`_handle` is what `swift_posix_spawn_file_actions_init` gave to `init()`, not null, and only `deinit` frees it. shim.h: it takes every pair of descriptors and gives back an error number for one that no process can have, which `Spawn.check` throws.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Spawn.Actions.swift add unseen",
+    "digest": "d71a4935a43ed057-0edef43d88be92ef",
+    "claim": "safe",
+    "reason": "`_handle` is what `swift_posix_spawn_file_actions_init` gave to `init()`, not null, and only `deinit` frees it. shim.h: it takes every descriptor and gives back an error number for one that no process can have, which `Spawn.check` throws.",
+    "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Process/ISO.9945.Kernel.Process.Spawn.Actions.swift add unseen",
+    "digest": "8ba3bdd42962b74a-fc3fc0b4cd4a4cdb",
+    "claim": "safe",
+    "reason": "`_handle` is what `swift_posix_spawn_file_actions_init` gave to `init()`, not null, and only `deinit` frees it. shim.h: it copies the path, which is null-terminated as this function, marked @unsafe, asks of its caller, and takes every descriptor, flag and mode. An error comes back as a number, which `Spawn.check` throws.",
+    "writer": 10151
   }
 ]

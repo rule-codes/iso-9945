@@ -8,9 +8,7 @@ extension Memory.Lock {
         address: UnsafeRawPointer,
         length: Memory.Address.Count
     ) throws(Error) {
-        guard unsafe (mlock(address, Int(bitPattern: length)) == 0) else {
-            throw .lock(.captureErrno())
-        }
+        try check(unsafe mlock(address, Int(bitPattern: length)), Error.lock)
     }
 
     @unsafe
@@ -18,8 +16,6 @@ extension Memory.Lock {
         address: UnsafeRawPointer,
         length: Memory.Address.Count
     ) throws(Error) {
-        guard unsafe (munlock(address, Int(bitPattern: length)) == 0) else {
-            throw .unlock(.captureErrno())
-        }
+        try check(unsafe munlock(address, Int(bitPattern: length)), Error.unlock)
     }
 }

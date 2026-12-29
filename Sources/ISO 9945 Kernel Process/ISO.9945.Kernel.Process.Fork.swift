@@ -19,15 +19,22 @@ extension ISO.`9945`.Kernel.Process.Fork {
             let pid = Musl.fork()
         #endif
 
+        return try Result(pid)
+    }
+}
+
+extension ISO.`9945`.Kernel.Process.Fork.Result {
+
+    internal init(_ pid: pid_t) throws(ISO.`9945`.Kernel.Process.Error) {
         switch pid {
         case -1:
             throw .fork(Error::Error.Code.captureErrno())
 
         case 0:
-            return .child
+            self = .child
 
         default:
-            return .parent(child: ISO.`9945`.Kernel.Process.ID(pid))
+            self = .parent(child: ISO.`9945`.Kernel.Process.ID(pid))
         }
     }
 }

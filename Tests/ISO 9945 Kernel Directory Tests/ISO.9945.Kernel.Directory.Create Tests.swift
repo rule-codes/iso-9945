@@ -1,11 +1,36 @@
 #if Directory && Environment
     @_spi(Syscall) import ISO_9945
-    import ISO_9945_Kernel_Directory
+    @testable import ISO_9945_Kernel_Directory
+    import ISO_9945_C_Library
+    import Error
     import Path
     import Testing
 
     @Suite
     struct `ISO.9945.Kernel.Directory.Create Tests` {
+
+        @Test(
+            arguments: [
+                (ENOENT, .notFound),
+                (EACCES, .permission),
+                (EPERM, .permission),
+                (EEXIST, .exists),
+                (ENOTDIR, .notDirectory),
+                (EROFS, .readOnly),
+                (ENOSPC, .noSpace),
+                (ELOOP, .loop),
+                (ENAMETOOLONG, .nameTooLong),
+                (EIO, .platform(Error::Error(code: .posix(EIO)))),
+            ] as [(Int32, ISO.`9945`.Kernel.Directory.Create.Error)]
+        )
+        func `each error number the system gives has its meaning`(
+            number: Int32,
+            meaning: ISO.`9945`.Kernel.Directory.Create.Error
+        ) {
+            errno = number
+
+            #expect(ISO.`9945`.Kernel.Directory.Create.Error.current() == meaning)
+        }
 
         @Test
         func `a created directory is listed in its parent and cannot be created again`() throws {

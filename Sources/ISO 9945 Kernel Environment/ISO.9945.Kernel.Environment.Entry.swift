@@ -1,36 +1,23 @@
 #if Environment
+
     public import String
 
     extension ISO.`9945`.Kernel.Environment {
 
-        @safe public struct Entry: ~Copyable, ~Escapable {
+        public struct Entry: ~Copyable, ~Escapable {
 
             @usableFromInline
-            internal let _base: UnsafePointer<String.Char>
+            internal let _name: Swift::Span<String.Char>
 
             @usableFromInline
-            internal let _separator: Int
+            internal let _value: Swift::Span<String.Char>
 
-            @usableFromInline
-            internal let _length: Int
-
-            @_spi(Syscall)
-            @inlinable
-            @_lifetime(borrow base)
-            @unsafe
-            public init(
-                base: UnsafePointer<String.Char>,
-                separator: Cardinal,
-                length: Cardinal
-            ) {
-                unsafe self._base = base
-                self._separator = Int(bitPattern: separator)
-                self._length = Int(bitPattern: length)
+            @_lifetime(copy name, copy value)
+            internal init(name: Swift::Span<String.Char>, value: Swift::Span<String.Char>) {
+                self._name = name
+                self._value = value
             }
         }
-    }
-
-    extension ISO.`9945`.Kernel.Environment.Entry {
     }
 
     extension ISO.`9945`.Kernel.Environment.Entry {
@@ -38,19 +25,14 @@
         @inlinable
         public var name: Swift::Span<String.Char> {
             @_lifetime(copy self) borrowing get {
-                let s = unsafe Span(_unsafeStart: _base, count: _separator)
-                return unsafe _overrideLifetime(s, copying: self)
+                _name
             }
         }
 
         @inlinable
         public var value: Swift::Span<String.Char> {
             @_lifetime(copy self) borrowing get {
-                let s = unsafe Span(
-                    _unsafeStart: _base + _separator + 1,
-                    count: _length - _separator - 1
-                )
-                return unsafe _overrideLifetime(s, copying: self)
+                _value
             }
         }
     }
@@ -59,12 +41,12 @@
 
         @inlinable
         public var nameLength: Int {
-            _separator
+            _name.count
         }
 
         @inlinable
         public var valueLength: Int {
-            _length - _separator - 1
+            _value.count
         }
     }
 #endif

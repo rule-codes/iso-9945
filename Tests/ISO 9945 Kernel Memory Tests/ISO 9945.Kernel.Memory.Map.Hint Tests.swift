@@ -1,4 +1,5 @@
 import Error
+import ISO_9945_C_Library
 import ISO_9945_Kernel_Test_Support
 import Testing
 
@@ -21,6 +22,17 @@ struct `ISO 9945.Kernel.Memory.Map.Hint Tests` {
         )
         defer { try? Memory.Map.unmap(addr: second, length: pageSize) }
         #expect(second.bitPattern != 0)
+    }
+
+    @Test
+    func `a fixed mapping without an address is refused`() {
+        #expect(throws: Memory.Map.Error.map(.posix(EINVAL))) {
+            _ = try Memory.Map.map(
+                length: Memory.Address.Count(Memory.Page.size.underlying.rawValue),
+                protection: .readWrite,
+                flags: .private | .anonymous | .fixed
+            )
+        }
     }
 
     @Test

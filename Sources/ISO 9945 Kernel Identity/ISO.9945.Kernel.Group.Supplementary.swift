@@ -8,13 +8,14 @@ extension ISO.`9945`.Kernel.Group {
 extension ISO.`9945`.Kernel.Group.Supplementary {
 
     public static func get() throws(Error::Error) -> [ISO.`9945`.Kernel.Group.ID] {
-        let count = getgroups(0, nil)
-        guard count >= 0 else {
-            throw Error::Error.current(operation: "getgroups")
-        }
+        try read(getgroups(0, nil))
+    }
 
+    internal static func read(_ count: Int32) throws(Error::Error) -> [ISO.`9945`.Kernel.Group.ID] {
         var failure: Error::Error?
-        let groups = unsafe [ISO.`9945`.Kernel.Group.ID](unsafeUninitializedCapacity: Int(count)) { buffer, initializedCount in
+        let groups = unsafe [ISO.`9945`.Kernel.Group.ID](unsafeUninitializedCapacity: max(Int(count), 0)) {
+            buffer,
+            initializedCount in
             let result = unsafe buffer.withMemoryRebound(to: gid_t.self) { gids in
                 unsafe getgroups(count, gids.baseAddress)
             }
@@ -22,7 +23,7 @@ extension ISO.`9945`.Kernel.Group.Supplementary {
                 failure = Error::Error.current(operation: "getgroups")
                 return
             }
-            initializedCount = Swift::min(Int(result), buffer.count)
+            initializedCount = min(Int(result), buffer.count)
         }
         if let failure {
             throw failure

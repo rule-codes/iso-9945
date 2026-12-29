@@ -40,7 +40,7 @@
             }
 
             let u8Ptr = unsafe UnsafePointer<UInt8>(valuePtr)
-            let view = unsafe String.Borrowed(u8Ptr, count: String.count(of: u8Ptr))
+            let view = unsafe String.Borrowed(u8Ptr)
             return body(view)
         }
 
@@ -61,10 +61,7 @@
             try unsafe validate(name: name)
             let cName = unsafe UnsafePointer<CChar>(name)
             let cValue = unsafe UnsafePointer<CChar>(value)
-            let result = unsafe setenv(cName, cValue, existing == .replaced ? 1 : 0)
-            guard result == 0 else {
-                throw .current()
-            }
+            try check(unsafe setenv(cName, cValue, existing == .replaced ? 1 : 0))
         }
 
         @unsafe
@@ -73,7 +70,10 @@
         ) throws(ISO.`9945`.Kernel.Environment.Error) {
             try unsafe validate(name: name)
             let cName = unsafe UnsafePointer<CChar>(name)
-            let result = unsafe unsetenv(cName)
+            try check(unsafe unsetenv(cName))
+        }
+
+        internal static func check(_ result: Int32) throws(ISO.`9945`.Kernel.Environment.Error) {
             guard result == 0 else {
                 throw .current()
             }

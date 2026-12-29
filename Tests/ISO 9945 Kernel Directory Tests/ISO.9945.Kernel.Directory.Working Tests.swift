@@ -1,7 +1,9 @@
 #if Directory && Environment
     import Cardinal
+    import Error
+    import ISO_9945_C_Library
     import ISO_9945
-    import ISO_9945_Kernel_Directory
+    @testable import ISO_9945_Kernel_Directory
     import String
     import Testing
 
@@ -23,8 +25,36 @@
             let first = try Working.withCurrentBytes { $0[0] }
 
             #expect(written == Cardinal(UInt(count)))
+            #expect(current.span.indices.map { current.span[$0] } == buffer.prefix(count).map(UInt8.init(bitPattern:)))
             #expect(bytes == count)
             #expect(first == UInt8(ascii: "/"))
+        }
+
+        @Test(arguments: [Int.min, 0, 1, 2, 1024])
+        func `the path is whole from any first capacity`(capacity: Int) throws {
+            let current = try Working.current()
+            let expected = unsafe current.withUnsafePointer { unsafe Swift::String(cString: $0) }
+            let path = try unsafe Working.withPath(capacity: capacity) { path in
+                unsafe Swift::String(cString: path)
+            }
+
+            #expect(path == expected)
+        }
+
+        @Test
+        func `a path longer than the limit is refused`() {
+            #expect(throws: Working.Error.self) {
+                _ = try unsafe Working.withPath(capacity: 1, limit: 1) { _ in true }
+            }
+        }
+
+        @Test
+        func `an error of the path is told apart from one of the system`() {
+            guard case .path = Working.Error.current(code: .posix(ENOENT)) else {
+                Issue.record("expected an error of the path")
+                return
+            }
+            #expect(Working.Error.current(code: .posix(EIO)) == .platform(Error::Error(code: .posix(EIO))))
         }
 
         @Test

@@ -18,6 +18,21 @@
         }
 
         @Test
+        func `the bytes of a variable are its value`() throws {
+            let name: [UInt8] = Array("ISO_9945_VALUE_BYTES".utf8) + [0]
+            let value: [UInt8] = Array("some value".utf8) + [0]
+            let found = try name.withUnsafeBufferPointer { name in
+                try value.withUnsafeBufferPointer { value in
+                    try unsafe Environment.set(name.baseAddress!, to: value.baseAddress!)
+                }
+                defer { try? unsafe Environment.unset(name.baseAddress!) }
+                return unsafe Environment.withValueBytes(name.baseAddress!) { bytes in bytes.indices.map { bytes[$0] } }
+            }
+
+            #expect(found == Array("some value".utf8))
+        }
+
+        @Test
         func `a permission code is told apart`() {
             #expect(Environment.Error(code: .EPERM) != Environment.Error(code: .EIO))
         }

@@ -28,33 +28,42 @@
 
         @_lifetime(copy self)
         public mutating func next() -> ISO.`9945`.Kernel.Environment.Entry? {
+            unsafe next(in: iso9945_environ())
+        }
 
-            guard let entry = unsafe iso9945_environ()[index] else {
+        @_lifetime(copy self)
+        internal mutating func next(
+            in environment: UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>?
+        ) -> ISO.`9945`.Kernel.Environment.Entry? {
+            guard let environment = unsafe environment else {
                 return nil
             }
-            index += 1
 
-            var separator = -1
-            var length = 0
-            while unsafe (entry[length] != 0) {
-                let byte = unsafe entry[length]
-                if separator == -1 && byte == 0x3D {
-                    separator = length
+            while let entry = unsafe environment[index] {
+                index += 1
+
+                let bytes = unsafe UnsafePointer<UInt8>(UnsafePointer(entry))
+                var name = 0
+                while unsafe (bytes[name] != 0 && bytes[name] != 0x3D) {
+                    name += 1
                 }
-                length += 1
+                guard unsafe bytes[name] != 0 else { continue }
+
+                let start = unsafe (bytes + name).successor()
+                var value = 0
+                while unsafe (start[value] != 0) {
+                    value += 1
+                }
+
+                return unsafe _overrideLifetime(
+                    ISO.`9945`.Kernel.Environment.Entry(
+                        name: Span(_unsafeStart: bytes, count: name),
+                        value: Span(_unsafeStart: start, count: value)
+                    ),
+                    copying: self
+                )
             }
-
-            guard separator != -1 else {
-
-                return next()
-            }
-
-            let basePtr = unsafe UnsafePointer<UInt8>(UnsafePointer(entry))
-
-            return unsafe _overrideLifetime(
-                ISO.`9945`.Kernel.Environment.Entry(base: basePtr, separator: Cardinal(UInt(separator)), length: Cardinal(UInt(length))),
-                copying: self
-            )
+            return nil
         }
     }
 #endif
