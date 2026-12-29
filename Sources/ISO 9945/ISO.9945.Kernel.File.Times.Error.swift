@@ -34,3 +34,25 @@ extension ISO.`9945`.Kernel.File.Times.Error: CustomStringConvertible {
         }
     }
 }
+
+#if !os(Windows)
+
+    extension ISO.`9945`.Kernel.File.Times.Error {
+
+        @inlinable
+        public var code: Error::Error.Code {
+            switch self {
+            case .path(.notFound): .ENOENT
+            case .path(.tooLong): .ENAMETOOLONG
+            case .path(.loop): .ELOOP
+            case .permission(.forbidden): .EACCES
+            case .permission(.notPermitted): .EPERM
+            case .permission(.readOnlyFilesystem): .EROFS
+            case .io(.hardware): .EIO
+            case .unrepresentable: .EOVERFLOW
+            case .platform(let error): error.code
+            }
+        }
+    }
+
+#endif

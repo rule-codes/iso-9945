@@ -61,7 +61,7 @@
         func `deleting names why the system refused`() {
             typealias Refusal = File.Delete.Error
             let expected: [(Int32, Refusal)] = [
-                (ENOENT, .notFound), (EACCES, .permission), (EPERM, .permission), (EISDIR, .isDirectory),
+                (ENOENT, .notFound), (EACCES, .permission), (EPERM, .notPermitted), (EISDIR, .isDirectory),
                 (ENOTDIR, .notDirectory), (EROFS, .readOnly), (EBUSY, .busy), (ELOOP, .loop),
                 (ENAMETOOLONG, .nameTooLong), (EIO, .platform(platform(.EIO))),
             ]
@@ -72,7 +72,7 @@
         func `moving names why the system refused`() {
             typealias Refusal = File.Move.Error
             let expected: [(Int32, Refusal)] = [
-                (ENOENT, .notFound), (EACCES, .permission), (EPERM, .permission), (EXDEV, .crossDevice),
+                (ENOENT, .notFound), (EACCES, .permission), (EPERM, .notPermitted), (EXDEV, .crossDevice),
                 (EEXIST, .exists), (ENOTSUP, .notSupported), (ENOTEMPTY, .notEmpty), (ENOTDIR, .notDirectory),
                 (EINVAL, .invalidArgument), (EISDIR, .isDirectory), (EROFS, .readOnly), (ELOOP, .loop),
                 (ENAMETOOLONG, .nameTooLong), (ENOSPC, .noSpace), (EIO, .platform(platform(.EIO))),
@@ -84,7 +84,7 @@
         func `linking names why the system refused`() {
             typealias Refusal = Kernel.Link.Error
             let expected: [(Int32, Refusal)] = [
-                (ENOENT, .notFound), (EACCES, .permission), (EPERM, .permission), (EEXIST, .exists),
+                (ENOENT, .notFound), (EACCES, .permission), (EPERM, .notPermitted), (EEXIST, .exists),
                 (EXDEV, .crossDevice), (EISDIR, .isDirectory), (ENOTDIR, .notDirectory), (EROFS, .readOnly),
                 (EMLINK, .tooManyLinks), (ENOSPC, .noSpace), (ELOOP, .loop), (ENAMETOOLONG, .nameTooLong),
                 (EIO, .platform(platform(.EIO))),
@@ -96,7 +96,7 @@
         func `making and reading a symbolic link name why the system refused`() {
             typealias Refusal = Kernel.Link.Symbolic.Error
             let created: [(Int32, Refusal)] = [
-                (ENOENT, .notFound), (EACCES, .permission), (EPERM, .permission), (EEXIST, .exists),
+                (ENOENT, .notFound), (EACCES, .permission), (EPERM, .notPermitted), (EEXIST, .exists),
                 (ENOTDIR, .notDirectory), (EROFS, .readOnly), (ENOSPC, .noSpace), (ELOOP, .loop),
                 (ENAMETOOLONG, .nameTooLong), (EIO, .platform(platform(.EIO))),
             ]
@@ -106,6 +106,19 @@
                 (ELOOP, .loop), (ENAMETOOLONG, .nameTooLong), (EIO, .platform(platform(.EIO))),
             ]
             for (code, refusal) in read { #expect(error(of: code, Refusal.currentRead) == refusal) }
+        }
+
+        @Test
+        func `a refusal gives back the number the system gave`() {
+            for code in [ENOENT, EACCES, EPERM, EROFS, ELOOP, ENAMETOOLONG, EIO] {
+                #expect(error(of: code, File.Delete.Error.current).code == .posix(code))
+                #expect(error(of: code, File.Move.Error.current).code == .posix(code))
+                #expect(error(of: code, Kernel.Link.Error.current).code == .posix(code))
+                #expect(error(of: code, Kernel.Link.Symbolic.Error.currentCreate).code == .posix(code))
+                #expect(error(of: code, File.Attributes.Error.current).code == .posix(code))
+                #expect(error(of: code, File.Times.Error.current).code == .posix(code))
+                #expect(error(of: code, File.Chown.Error.current).code == .posix(code))
+            }
         }
 
         @Test

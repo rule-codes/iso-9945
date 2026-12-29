@@ -6,6 +6,8 @@ extension ISO.`9945`.Kernel.Link.Symbolic {
 
         case permission
 
+        case notPermitted
+
         case exists
 
         case notDirectory
@@ -31,6 +33,7 @@ extension ISO.`9945`.Kernel.Link.Symbolic.Error: CustomStringConvertible {
         switch self {
         case .notFound: return "path not found"
         case .permission: return "permission denied"
+        case .notPermitted: return "operation not permitted"
         case .exists: return "path already exists"
         case .notDirectory: return "path component is not a directory"
         case .readOnly: return "read-only filesystem"
@@ -43,3 +46,28 @@ extension ISO.`9945`.Kernel.Link.Symbolic.Error: CustomStringConvertible {
         }
     }
 }
+
+#if !os(Windows)
+
+    extension ISO.`9945`.Kernel.Link.Symbolic.Error {
+
+        @inlinable
+        public var code: Error::Error.Code {
+            switch self {
+            case .notFound: .ENOENT
+            case .permission: .EACCES
+            case .notPermitted: .EPERM
+            case .exists: .EEXIST
+            case .notDirectory: .ENOTDIR
+            case .readOnly: .EROFS
+            case .noSpace: .ENOSPC
+            case .loop: .ELOOP
+            case .nameTooLong: .ENAMETOOLONG
+            case .notSymbolicLink: .EINVAL
+            case .bufferTooSmall: .ERANGE
+            case .platform(let error): error.code
+            }
+        }
+    }
+
+#endif

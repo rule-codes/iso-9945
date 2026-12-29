@@ -84,8 +84,11 @@
                 case .ENOENT:
                     .notFound
 
-                case .EACCES, .EPERM:
+                case .EACCES:
                     .permission
+
+                case .EPERM:
+                    .notPermitted
 
                 case .EXDEV:
                     .crossDevice

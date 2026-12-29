@@ -107,8 +107,11 @@
             case .ENOENT:
                 return .notFound
 
-            case .EACCES, .EPERM:
+            case .EACCES:
                 return .permission
+
+            case .EPERM:
+                return .notPermitted
 
             case .EEXIST:
                 return .exists

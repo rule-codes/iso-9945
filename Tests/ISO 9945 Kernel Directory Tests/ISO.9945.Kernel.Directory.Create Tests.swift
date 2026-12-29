@@ -13,7 +13,7 @@
             arguments: [
                 (ENOENT, .notFound),
                 (EACCES, .permission),
-                (EPERM, .permission),
+                (EPERM, .notPermitted),
                 (EEXIST, .exists),
                 (ENOTDIR, .notDirectory),
                 (EROFS, .readOnly),

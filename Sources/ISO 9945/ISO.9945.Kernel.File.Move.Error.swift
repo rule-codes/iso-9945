@@ -6,6 +6,8 @@ extension ISO.`9945`.Kernel.File.Move {
 
         case permission
 
+        case notPermitted
+
         case crossDevice
 
         case exists
@@ -37,6 +39,7 @@ extension ISO.`9945`.Kernel.File.Move.Error: CustomStringConvertible {
         switch self {
         case .notFound: return "source path not found"
         case .permission: return "permission denied"
+        case .notPermitted: return "operation not permitted"
         case .crossDevice: return "cross-device move not supported"
         case .exists: return "destination exists"
         case .notSupported: return "operation not supported by this file system"
@@ -52,3 +55,31 @@ extension ISO.`9945`.Kernel.File.Move.Error: CustomStringConvertible {
         }
     }
 }
+
+#if !os(Windows)
+
+    extension ISO.`9945`.Kernel.File.Move.Error {
+
+        @inlinable
+        public var code: Error::Error.Code {
+            switch self {
+            case .notFound: .ENOENT
+            case .permission: .EACCES
+            case .notPermitted: .EPERM
+            case .crossDevice: .EXDEV
+            case .exists: .EEXIST
+            case .notSupported: .ENOTSUP
+            case .notEmpty: .ENOTEMPTY
+            case .notDirectory: .ENOTDIR
+            case .invalidArgument: .EINVAL
+            case .isDirectory: .EISDIR
+            case .readOnly: .EROFS
+            case .loop: .ELOOP
+            case .nameTooLong: .ENAMETOOLONG
+            case .noSpace: .ENOSPC
+            case .platform(let error): error.code
+            }
+        }
+    }
+
+#endif

@@ -6,6 +6,8 @@ extension ISO.`9945`.Kernel.Link {
 
         case permission
 
+        case notPermitted
+
         case exists
 
         case crossDevice
@@ -33,6 +35,7 @@ extension ISO.`9945`.Kernel.Link.Error: CustomStringConvertible {
         switch self {
         case .notFound: return "source not found"
         case .permission: return "permission denied"
+        case .notPermitted: return "operation not permitted"
         case .exists: return "link already exists"
         case .crossDevice: return "cross-device link not allowed"
         case .isDirectory: return "cannot link directories"
@@ -46,3 +49,29 @@ extension ISO.`9945`.Kernel.Link.Error: CustomStringConvertible {
         }
     }
 }
+
+#if !os(Windows)
+
+    extension ISO.`9945`.Kernel.Link.Error {
+
+        @inlinable
+        public var code: Error::Error.Code {
+            switch self {
+            case .notFound: .ENOENT
+            case .permission: .EACCES
+            case .notPermitted: .EPERM
+            case .exists: .EEXIST
+            case .crossDevice: .EXDEV
+            case .isDirectory: .EISDIR
+            case .notDirectory: .ENOTDIR
+            case .readOnly: .EROFS
+            case .tooManyLinks: .EMLINK
+            case .noSpace: .ENOSPC
+            case .loop: .ELOOP
+            case .nameTooLong: .ENAMETOOLONG
+            case .platform(let error): error.code
+            }
+        }
+    }
+
+#endif
