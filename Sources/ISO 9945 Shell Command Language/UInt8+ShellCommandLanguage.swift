@@ -25,12 +25,16 @@
         static let exclamation = UInt8(ascii: "!")
 
         var isDigit: Swift::Bool {
-            (UInt8(ascii: "0")...UInt8(ascii: "9")).contains(self)
+            self >= UInt8(ascii: "0") && self <= UInt8(ascii: "9")
+        }
+
+        var isLetter: Swift::Bool {
+            let lowercased = self | 0x20
+            return lowercased >= UInt8(ascii: "a") && lowercased <= UInt8(ascii: "z")
         }
 
         var isName: Swift::Bool {
-            isDigit || (UInt8(ascii: "a")...UInt8(ascii: "z")).contains(self)
-                || (UInt8(ascii: "A")...UInt8(ascii: "Z")).contains(self) || self == UInt8(ascii: "_")
+            isDigit || isLetter || self == UInt8(ascii: "_")
         }
 
         var isSpecialParameter: Swift::Bool {

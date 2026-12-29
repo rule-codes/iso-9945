@@ -2,75 +2,67 @@
     extension ISO.`9945`.ShellCommandLanguage.Reader {
 
         mutating func substitution(
-            from start: Swift::Int,
+            from start: Cursor.Mark,
             quoting: ISO.`9945`.ShellCommandLanguage.Word.Quoting
         ) -> ISO.`9945`.ShellCommandLanguage.Word.Part {
             guard depth < Self.limit else {
                 skipBalanced()
-                return .substitution(source: decoded(from: start, to: position), quoting: quoting)
+                return .substitution(source: cursor.text(since: start), quoting: quoting)
             }
-            position += 1
+            cursor.next()
             let outer = takeSubstituted()
-            depth += 1
-            parentheses += 1
-            substitutions += 1
-            let body = list(until: .parenthesis)
-            substitutions -= 1
-            parentheses -= 1
-            depth -= 1
+            let wasInSubstitution = isInSubstitution
+            isInSubstitution = true
+            let body = parenthesized()
+            isInSubstitution = wasInSubstitution
             substituted = outer
             if !body.isEmpty { substituted.append(.isolated(body)) }
-            return .substitution(source: decoded(from: start, to: position), quoting: quoting)
+            return .substitution(source: cursor.text(since: start), quoting: quoting)
         }
 
         mutating func backquoted(
+            from start: Cursor.Mark,
             quoting: ISO.`9945`.ShellCommandLanguage.Word.Quoting
         ) -> ISO.`9945`.ShellCommandLanguage.Word.Part {
-            let start = position - 1
             var content: [UInt8] = []
-            while position < bytes.count {
-                let byte = bytes[position]
-                position += 1
+            while let byte = cursor.next() {
                 if byte == .backquote { break }
-                if byte == .backslash, position < bytes.count {
-                    let next = bytes[position]
-                    if next == .backquote || next == .backslash || next == .dollar || (quoting == .double && next == .quote) {
-                        content.append(next)
-                        position += 1
-                        continue
-                    }
+                if byte == .backslash, let next = cursor.current,
+                    next == .backquote || next == .backslash || next == .dollar || (quoting == .double && next == .quote)
+                {
+                    content.append(next)
+                    cursor.next()
+                    continue
                 }
                 content.append(byte)
             }
             if depth < Self.limit {
                 var inner = Self(bytes: content, options: options)
                 inner.depth = depth + 1
-                inner.substitutions = 1
+                inner.isInSubstitution = true
                 let body = inner.program()
                 if !body.isEmpty { substituted.append(.isolated(body)) }
             }
-            return .substitution(source: decoded(from: start, to: position), quoting: quoting)
+            return .substitution(source: cursor.text(since: start), quoting: quoting)
         }
 
         mutating func skipBalanced() {
-            var open = 0
-            while let byte = take() {
+            var nesting = Nesting()
+            while let byte = peek() {
+                cursor.next()
                 switch byte {
                 case .backslash:
-                    if position < bytes.count { position += 1 }
+                    cursor.next()
 
                 case .apostrophe, .quote, .backquote:
-                    while position < bytes.count, bytes[position] != byte {
-                        position += bytes[position] == .backslash && byte != .apostrophe ? 2 : 1
-                    }
-                    position = Swift::min(position + 1, bytes.count)
+                    cursor.skip(past: byte, escaping: byte != .apostrophe)
 
                 case .opening:
-                    open += 1
+                    nesting.open()
 
                 case .closing:
-                    open -= 1
-                    if open <= 0 { return }
+                    nesting.close()
+                    if nesting.depth <= 0 { return }
 
                 default:
                     break
@@ -79,31 +71,31 @@
         }
 
         mutating func skipArithmetic() -> [UInt8]? {
-            let start = position
+            let start = cursor.mark
             guard take(.opening), take(.opening) else {
-                position = start
+                cursor.reset(to: start)
                 return nil
             }
-            let first = position
-            var open = 2
-            while let byte = take() {
+            let first = cursor.mark
+            var nesting = Nesting()
+            while let byte = peek() {
+                cursor.next()
                 switch byte {
                 case .backslash:
-                    if position < bytes.count { position += 1 }
+                    cursor.next()
 
                 case .apostrophe, .quote:
-                    while position < bytes.count, bytes[position] != byte { position += 1 }
-                    position = Swift::min(position + 1, bytes.count)
+                    cursor.skip(past: byte, escaping: false)
 
                 case .opening:
-                    open += 1
+                    nesting.open()
 
                 case .closing:
-                    open -= 1
-                    if open == 1 {
-                        let end = position - 1
-                        if take(.closing) { return Swift::Array(bytes[first..<end]) }
-                        position = start
+                    nesting.close()
+                    if nesting.depth < 0 {
+                        let content = cursor.bytes(since: first).dropLast()
+                        if take(.closing) { return Swift::Array(content) }
+                        cursor.reset(to: start)
                         return nil
                     }
 
@@ -111,7 +103,7 @@
                     break
                 }
             }
-            position = start
+            cursor.reset(to: start)
             return nil
         }
 
@@ -120,14 +112,14 @@
         }
 
         func expansions(in content: [UInt8]) -> [Element] {
-            guard depth < Self.limit, content.contains(where: { $0 == .dollar || $0 == .backquote }) else { return [] }
+            guard content.contains(where: { $0 == .dollar || $0 == .backquote }) else { return [] }
             var inner = Self(bytes: content, options: options)
-            inner.depth = depth + 1
-            inner.substitutions = 1
+            inner.depth = depth
+            _ = inner.descend()
+            inner.isInSubstitution = true
             var parts = ISO.`9945`.ShellCommandLanguage.Word.Builder()
             inner.doubleQuoted(into: &parts, closing: nil)
-            let elements = inner.takeSubstituted()
-            return inner.documents.isEmpty ? elements : inner.resolve(elements)
+            return inner.finished(inner.takeSubstituted())
         }
     }
 #endif

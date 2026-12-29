@@ -294,7 +294,10 @@ let package = Package(
         ),
         .testTarget(
             name: "ISO 9945 Shell Command Language Tests",
-            dependencies: [.target(name: "ISO 9945 Shell Command Language")]
+            dependencies: [
+                .target(name: "ISO 9945 Shell Command Language"),
+                .product(name: "Path", package: "path", condition: .when(traits: ["ShellCommandLanguage"])),
+            ]
         ),
 
         .target(
@@ -329,7 +332,10 @@ let package = Package(
         ),
         .testTarget(
             name: "ISO 9945 Utility Syntax Tests",
-            dependencies: [.target(name: "ISO 9945 Utility Syntax Test Support")]
+            dependencies: [
+                .target(name: "ISO 9945 Utility Syntax"),
+                .target(name: "ISO 9945 Utility Syntax Test Support"),
+            ]
         ),
 
         .target(

@@ -54,6 +54,13 @@ extension `ISO.9945.Utility.Name Tests`.Test.`Edge Case` {
     }
 
     @Test
+    func `a letter outside ASCII is outside the portable utility name set`() {
+        #expect(throws: ISO.`9945`.Utility.Name.Error.invalidCharacter("é")) {
+            try ISO.`9945`.Utility.Name("caf\u{E9}")
+        }
+    }
+
+    @Test
     func `a hyphen is outside the portable utility name set`() {
         #expect(throws: ISO.`9945`.Utility.Name.Error.invalidCharacter("-")) {
             try ISO.`9945`.Utility.Name("my-tool")

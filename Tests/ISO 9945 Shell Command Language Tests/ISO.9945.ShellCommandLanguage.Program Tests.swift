@@ -102,6 +102,141 @@
                 #expect(read("x=(a b); function f { c; }", bash: true) == ["x:=(a b)", "c"])
             }
 
+            @Test func `the escapes of a dollar and an apostrophe`() {
+                #expect(
+                    read(#"a $'\t\r\a\b\f\v\e\E\u20ac\101\7\"\\\q' $'b\ud800c' $'\x4g'"#, bash: true) == [
+                        "a | \t\r\u{7}\u{8}\u{C}\u{B}\u{1B}\u{1B}€A\u{7}\"\\\\q | bc | \u{4}g"
+                    ]
+                )
+            }
+
+            @Test func `the forms of a parameter, its name and its operation`() throws {
+                let text = #"a $1 $?$# ${#b} ${!c} ${@} ${#} ${d:-\}} ${e%'}'} ${f#"}"} ${g:-`h`} $ $/ \$i"#
+                let command = try #require(program(text).commands.last)
+                var parameters: [ISO.`9945`.ShellCommandLanguage.Word.Parameter] = []
+                for part in command.words.flatMap(\.parts) {
+                    if case .parameter(let parameter) = part { parameters.append(parameter) }
+                }
+                #expect(read(text).first == "h")
+                #expect(command.words.map(\.text).joined(separator: " ") == text.replacing(#"\$i"#, with: "$i"))
+                #expect(parameters.map(\.name) == ["1", "?", "#", "b", "c", "@", "#", "d", "e", "f", "g"])
+                #expect(
+                    parameters.map(\.operation) == ["", "", "", "#", "!", "", "", #":-\}"#, "%'}'", ##"#"}""##, ":-`h`"]
+                )
+            }
+
+            @Test func `a backslash in backquotes escapes a dollar, a backslash and a backquote`() {
+                #expect(read(#"`a \$b \\c \d`"#) == ["a | $b | c | d", #"`a \$b \\c \d`"#])
+                #expect(read(#""`a \"b c\"`""#) == ["a | b c", #"`a \"b c\"`"#])
+                #expect(read(#"`a \"b c\"`"#) == [#"a | "b | c""#, #"`a \"b c\"`"#])
+            }
+
+            @Test func `quotes and escapes inside arithmetic do not end it`() {
+                #expect(read(#"a $(('))' + "))" + \) + (1))) b"#) == [#"a | $(('))' + "))" + \) + (1))) | b"#])
+                #expect(read("echo $((a); b)") == ["a", "b", "echo | $((a); b)"])
+            }
+
+            @Test func `a here-document joins lines, and strips tabs before its end in a substitution`() {
+                let bodies = { (text: String) in program(text).commands.flatMap(\.hereDocuments).map(\.body) }
+                #expect(bodies("a <<E\nx\\\ny\\\\\nz\\\\\\\nw\nE\nb") == ["xy\\\\\nz\\\\w\n"])
+                #expect(bodies("a <<'E'\nx\\\ny\nE\nb") == ["x\\\ny\n"])
+                #expect(bodies("a <<E\nx\nE\\\n\nb\n\\\n") == ["x\n"])
+                #expect(bodies("a <<E\nx\\\n") == ["x\\\n"])
+                #expect(bodies("$(a <<-E\n\ty\n\tE)") == ["y\n"])
+                #expect(bodies("$(a <<E\nEx\nE \t)") == ["Ex\n"])
+                #expect(bodies("$(a <<E\nx\\\nE)\nE\n)") == ["xE)\n"])
+                #expect(bodies("a <<E\nE)\nE\n") == ["E)\n"])
+                #expect(read("$(a <<E\nx\nE`b`)") == ["a | << E", "b", "`b`", "$(a <<E\nx\nE`b`)"])
+                #expect(read("$(a <<-E\n\tE); b") == ["a | <<- E", "$(a <<-E\n\tE)", "b"])
+                #expect(bodies("for x in y; do a <<E\nb\nE\ndone") == ["b\n"])
+            }
+
+            @Test func `an operator where a command should start is passed over`() {
+                #expect(read("| a") == ["a"])
+                #expect(read("& a") == ["a"])
+                #expect(read(") a") == ["a"])
+                #expect(read("(if a); b") == ["a", "b"])
+                #expect(read("a |\n\n b &&\n\n c") == ["a", "b", "c"])
+                #expect(read("a ||| b") == ["a", "b"])
+            }
+
+            @Test func `a background command stands apart from what follows it`() throws {
+                let commands = program("a & b", bash: true).elements
+                #expect(commands.count == 2)
+                guard case .isolated(let first)? = commands.first else {
+                    Issue.record("a runs in a subshell")
+                    return
+                }
+                #expect(first.count == 1)
+            }
+
+            @Test func `more constructs of bash under its option`() {
+                #expect(read("function f() { a; }; b", bash: true) == ["a", "b"])
+                #expect(read("[[ a || b ]]", bash: true) == ["[[ | a | || | b | ]]"])
+                #expect(read("[[ a | b & c ]]", bash: true) == ["[[ | a | | | b | & | c | ]]"])
+                #expect(read("a+=b c", bash: true) == ["a:=b | c"])
+                #expect(read("a+=b c") == ["a+=b | c"])
+                #expect(read("for (a); do b; done", bash: true) == ["a", "b"])
+                #expect(read("select x in y z; do a; done", bash: true) == ["a"])
+            }
+
+            @Test func `a word of digits is a descriptor only before a redirection`() {
+                #expect(read("12") == ["12"])
+                #expect(read("12 > a 34> b") == ["12 | > a | 34> b"])
+            }
+
+            @Test(arguments: [
+                ("a |\n \n b", "a | b"), ("a |& b", "a | b"), ("a &&\nb &", "a && b &"), ("! (a) | b", "(a) | b"),
+                ("a (b)", "a; (b)"), ("f( ) { a; }; b", "f() { a; }; b"), ("a | f()\n{ b; }", "a | f() { b; }"),
+                ("a | function f ( ) { b; }", "a | function f { b; }"), ("a | function f() { b; }", "a | function f { b; }"),
+                ("a | function f\n{ b; }", "a | function f { b; }"), ("for x in y\ndo a; done", "for x in y; do a; done"),
+                ("for ((;;)) ; do a; done", "for ((;;))\ndo a; done"),
+                ("a | ! (b)", "a | (b)"), ("for ((;;)); do a; done", "a"),
+            ])
+            func `two ways to write one program`(text: String, other: String) {
+                #expect(program(text, bash: true).elements == program(other, bash: true).elements)
+            }
+
+            @Test func `a redirection after a compound command is of the whole`() {
+                #expect(read("if a; then b; fi > c") == ["> c", "a", "b"])
+                #expect(read("while a; do b; done > c") == ["> c", "a", "b"])
+                #expect(read("case x in x) a ;; y) b; esac > c; d") == ["> c", "a", "b", "d"])
+                #expect(read("case x in x) a ;; esac > c") == ["> c", "a"])
+                #expect(read("for ((;;)); do a; done > c", bash: true) == ["> c", "a"])
+            }
+
+            @Test func `the patterns of a case are no commands`() {
+                #expect(read("case $x in\n (a) b ;; esac") == ["b"])
+                #expect(read("case $x\nin\n(a) b ;; esac") == ["b"])
+                #expect(read("case $x in a # c) d\n) b ;; esac") == ["b"])
+            }
+
+            @Test func `a substitution inside bash arithmetic and a loop's head is read`() {
+                #expect(read("(( $(a) )); b", bash: true) == ["a", "b"])
+                #expect(program("(( $(a) )) | b", bash: true).elements.first == .isolated(program("(a)").elements))
+                #expect(read("for ((i=$(a); i<3; i++)); do b; done", bash: true) == ["a", "b"])
+                #expect(read("x=(a # )\n b) c", bash: true) == ["x:=(a # )\n b) | c"])
+            }
+
+            @Test func `an ampersand where a command should start`() {
+                #expect(read("& a", bash: true) == ["a"])
+                #expect(read("&> a", bash: true) == ["&> a"])
+            }
+
+            @Test func `empty quotes are a word`() {
+                #expect(read(#"a "" '' b"#) == ["a |  |  | b"])
+                #expect(read("a $'' b", bash: true) == ["a |  | b"])
+            }
+
+            @Test func `a here-string is a here-document and an input without bash`() {
+                #expect(read("a <<< b") == ["a | <<  | < b"])
+            }
+
+            @Test func `brackets are a pattern only when they close`() throws {
+                let command = try #require(program("a[b] a[b a]b a?").commands.first)
+                #expect(command.words.map(\.isLiteral) == [false, true, true, false])
+            }
+
             @Test func `strict POSIX reads none of them`() {
                 #expect(read("a &> x") == ["a", "> x"])
                 #expect(read("[[ a && b ]]") == ["[[ | a", "b | ]]"])
@@ -124,6 +259,47 @@
             func `deep nesting ends`(opening: String) {
                 #expect(program(String(repeating: opening, count: 20_000)).commands.count <= 20_000 * opening.count)
                 #expect(program(String(repeating: opening, count: 20_000), bash: true).commands.count <= 20_000 * opening.count)
+            }
+
+            @Test(arguments: [
+                #"${x$(case a in \"#, #"${x$(a=(\"#, #"${x$([[ \"#, #"$(case \"#, #"x=(\"#, #"[[ \"#,
+            ])
+            func `a text that ends in a backslash inside a construct is read to its end`(text: String) {
+                #expect(program(text).commands.count <= text.utf8.count)
+                #expect(program(text, bash: true).commands.count <= text.utf8.count)
+            }
+
+            @Test func `a line continuation inside an operator does not split it`() {
+                #expect(read("a &\\\n> b; c", bash: true) == ["a | &> b", "c"])
+                #expect(read("a <\\\n(b)", bash: true) == ["b", "a | <\\\n(b)"])
+                #expect(read("a 2\\\n> b >\\\n> c") == ["a | 2> b | >> c"])
+            }
+
+            @Test func `a substitution past the deepest level is kept as written`() {
+                let inner = #"$(a \) ')' ")\")" (b) c)"#
+                let text = String(repeating: "$(", count: 64) + "x " + inner + " d" + String(repeating: ")", count: 64) + "; e"
+                #expect(program(text).commands.first?.words.map(\.text) == ["x", inner, "d"])
+                #expect(read(text).last == "e")
+            }
+
+            @Test func `a text that stops early keeps what was read`() {
+                #expect(read("[[ a", bash: true) == ["[[ | a"])
+                #expect(read("a $") == ["a | $"])
+                #expect(read("echo $((a") == ["a", "echo | $((a"])
+                #expect(program("a <<E").commands.flatMap(\.hereDocuments).map(\.delimiter) == ["E"])
+            }
+
+            @Test func `a substitution beside another does not raise the deepest level`() {
+                let text = String(repeating: "a $(b) $(", count: 70) + "c" + String(repeating: ")", count: 70)
+                #expect(!read(text).contains("c"))
+                #expect(read(text).contains("b"))
+            }
+
+            @Test func `a here-document at the deepest level keeps its body as written`() {
+                let text = String(repeating: "$(", count: 64) + "a <<E\n$(b) `c`\nE\n" + String(repeating: ")", count: 64)
+                #expect(program(text).commands.flatMap(\.hereDocuments).map(\.body) == ["$(b) `c`\n"])
+                #expect(!read(text).contains("b"))
+                #expect(!read(text).contains("c"))
             }
 
             @Test func `substitutions nested as deep as people write them are all read`() {

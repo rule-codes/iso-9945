@@ -34,6 +34,37 @@
                 #expect(expanded("F=x a $F; b $F").suffix(1) == ["/w: b | $F"])
             }
 
+            @Test func `a value is split into words except where it is declared`() {
+                #expect(expanded("F='a b'; export G=$F; c G=$F").suffix(2) == ["/w: export | G=a b", "/w: c | G=a | b"])
+                #expect(expanded("F='a b'; readonly G=$F =$F").suffix(1) == ["/w: readonly | G=a b | =a | b"])
+            }
+
+            @Test func `a default is used only where the variable has a value`() {
+                #expect(
+                    expanded("A=; B=x; c ${A:-d} ${B:-d} ${B:=d} ${A-d} ${B-d} ${B=d} ${B:+e} $A").suffix(1) == [
+                        "/w: c | ${A:-d} | x | x | x | x | ${B:+e}"
+                    ]
+                )
+            }
+
+            @Test func `a value that is not known leaves the variable as written`() {
+                #expect(expanded("F=$(a); b $F") == ["/w: a", "/w: F:=$(a)", "/w: b | $F"])
+                #expect(expanded("Y=1; export X Y=$(a); b $X $Y").suffix(1) == ["/w: b | $X | $Y"])
+                #expect(expanded("F=x; for F in a b; do c $F; done; $U cd d; e").suffix(1) == ["/w: e"])
+            }
+
+            @Test func `a folder that cannot be known or stated leaves the folder as it is`() {
+                #expect(expanded("cd -; a").suffix(1) == ["/w: a"])
+                #expect(expanded("cd ''; a").suffix(1) == ["/w: a"])
+                #expect(expanded("cd $U; a").suffix(1) == ["/w: a"])
+                #expect(expanded("cd 'b\0c'; a").suffix(1) == ["/w: a"])
+                #expect(expanded("cd -P b; a $PWD").suffix(1) == ["/w/b: a | /w/b"])
+                #expect(expanded("cd; a $PWD").suffix(1) == ["/h: a | /h"])
+                #expect(expanded("pushd b; a").suffix(1) == ["/w/b: a"])
+                let homeless = ISO.`9945`.ShellCommandLanguage.Program(reading: "cd; a").expansions(folder: "/w", home: "")
+                #expect(homeless.map(\.folder.description) == ["/w", "/w"])
+            }
+
             @Test func `a change of folder holds for what follows, and not outside a subshell`() {
                 #expect(
                     expanded("cd a; b; (cd c && d); e; cd /x/y/..; f; cd; g") == [
@@ -59,6 +90,13 @@
                         "\(folder): a | Sources/ISO 9945 Shims/include | Sources/ISO 9945 Shims/shim.c | * | none*"
                     ]
                 )
+                #expect(expanded("a '*'* ~user/x", in: folder) == ["\(folder): a | ** | ~user/x"])
+                #expect(expanded("a /us[r]") == ["/w: a | /usr"])
+                #expect(
+                    expanded("a > 'Sources/ISO 9945 Shims'/shim.* < 'Sources/ISO 9945 Shims'/*", in: folder) == [
+                        "\(folder): a | > Sources/ISO 9945 Shims/shim.c | < Sources/ISO 9945 Shims/*"
+                    ]
+                )
                 #expect(
                     expanded("cd 'Sources/ISO 9945 Shims'; for f in s*.c; do b > \"$f\"; done", in: folder).suffix(1) == [
                         "\(folder)/Sources/ISO 9945 Shims: b | > shim.c"
@@ -69,6 +107,13 @@
 
         @Suite
         struct `Edge Case` {
+            @Test func `a loop of a thousand words is run for each, a longer one once`() {
+                let words = { (count: Int) in String(repeating: " a", count: count) }
+                #expect(expanded("for x in\(words(1_000)); do b $x; done") == Array(repeating: "/w: b | a", count: 1_000))
+                #expect(expanded("for x in\(words(1_001)); do b $x; done") == ["/w: b | $x"])
+                #expect(expanded("x=a; for x; do b $x; done").suffix(1) == ["/w: b | $x"])
+            }
+
             @Test func `loops in loops stay bounded`() {
                 let words = String(repeating: " a", count: 100)
                 let text = "for x in\(words); do for y in\(words); do for z in\(words); do b; done; done; done"

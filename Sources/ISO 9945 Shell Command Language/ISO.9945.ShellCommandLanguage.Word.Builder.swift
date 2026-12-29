@@ -34,9 +34,7 @@
 
         mutating func quoted(upTo closing: UInt8, in reader: inout ISO.`9945`.ShellCommandLanguage.Reader) {
             open(.double)
-            while reader.position < reader.bytes.count {
-                let byte = reader.bytes[reader.position]
-                reader.position += 1
+            while let byte = reader.cursor.next() {
                 if byte == closing { return }
                 buffer.append(byte)
             }

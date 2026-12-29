@@ -12,6 +12,8 @@ extension ISO.`9945`.Glob {
         pattern: borrowing Path.Borrowed,
         options: Expand.Options = []
     ) throws(Expand.Error) -> [Swift::String] {
+        guard options.isSubset(of: .all) else { throw .unrecognized(code: Int32(options)) }
+
         var gt = unsafe glob_t()
 
         let result = unsafe glob(
@@ -22,30 +24,14 @@ extension ISO.`9945`.Glob {
         )
         defer { unsafe globfree(&gt) }
 
-        switch result {
-        case 0:
-            var paths: [Swift::String] = []
-            let count = unsafe Int(gt.gl_pathc)
-            paths.reserveCapacity(count)
+        guard result == 0 else { throw .init(result) }
+        let found = unsafe UnsafeBufferPointer(start: gt.gl_pathv, count: Int(clamping: gt.gl_pathc))
+        var paths: [Swift::String] = []
+        paths.reserveCapacity(found.count)
 
-            for i in (0..<count) {
-                if let cPath = unsafe gt.gl_pathv[i] {
-                    paths.append(unsafe Swift::String(cString: cPath))
-                }
-            }
-            return paths
-
-        case GLOB_NOMATCH:
-            throw .noMatch
-
-        case GLOB_NOSPACE:
-            throw .noSpace
-
-        case GLOB_ABORTED:
-            throw .aborted
-
-        default:
-            throw .unrecognized(code: result)
+        for unsafe path in unsafe found {
+            if let path = unsafe path { paths.append(unsafe Swift::String(cString: path)) }
         }
+        return paths
     }
 }

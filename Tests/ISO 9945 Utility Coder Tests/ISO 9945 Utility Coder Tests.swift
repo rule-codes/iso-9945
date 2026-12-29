@@ -202,6 +202,54 @@
             }
 
             @Test
+            func `an empty argument vector holds no option and no operand`() {
+                var arguments: ArraySlice<String> = []
+                #expect(throws: ISO.`9945`.Utility.Option.Coder.Error.absent) {
+                    try ISO.`9945`.Utility.Option.coder.parse(&arguments)
+                }
+                #expect(throws: ISO.`9945`.Utility.Operand.Coder.Error.absent) {
+                    try ISO.`9945`.Utility.Operand.coder.parse(&arguments)
+                }
+            }
+
+            @Test
+            func `a refused option leaves the arguments as they were`() {
+                var arguments: ArraySlice<String> = ["-a!", "b"]
+                #expect(throws: ISO.`9945`.Utility.Option.Coder.Error.invalid(.invalidCharacter("!"))) {
+                    try ISO.`9945`.Utility.Option.coder.parse(&arguments)
+                }
+                #expect(arguments == ["-a!", "b"])
+                arguments = ["-al"]
+                #expect(throws: ISO.`9945`.Utility.Option.Coder.Error.missingArgument("l")) {
+                    try ISO.`9945`.Utility.Option.Coder(arguments: ["l"]).parse(&arguments)
+                }
+                #expect(arguments == ["-al"])
+                arguments = ["a"]
+                #expect(throws: ISO.`9945`.Utility.Option.Coder.Error.absent) {
+                    try ISO.`9945`.Utility.Option.coder.parse(&arguments)
+                }
+                #expect(arguments == ["a"])
+            }
+
+            @Test
+            func `an invocation that breaks a guideline is not written`() throws(any Swift::Error) {
+                let coder = ISO.`9945`.Utility.Invocation.Coder(arguments: ["l"])
+                let refused: [(ISO.`9945`.Utility.Invocation, ISO.`9945`.Utility.Invocation.Coder.Error)] = [
+                    (.init(name: .init(unchecked: "A")), .name(.invalid(.invalidLength(1)))),
+                    (.init(name: try .init("up"), options: [.init(unchecked: "!")]), .option(.invalid(.invalidCharacter("!")))),
+                    (.init(name: try .init("up"), options: [.init(unchecked: "l")]), .option(.missingArgument("l"))),
+                    (
+                        .init(name: try .init("up"), options: [.init(unchecked: "a", argument: .init("1"))]),
+                        .option(.unexpectedArgument("a"))
+                    ),
+                ]
+                for (invocation, error) in refused {
+                    var written: [String] = []
+                    #expect(throws: error) { try coder.serialize(invocation, into: &written) }
+                }
+            }
+
+            @Test
             func `an operand is codable on its own`() throws(any Swift::Error) {
                 var arguments: ArraySlice<String> = ["Ada"]
 

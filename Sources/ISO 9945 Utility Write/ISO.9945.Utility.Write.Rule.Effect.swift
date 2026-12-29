@@ -7,7 +7,7 @@
 
             case operands(Operands)
 
-            case command(skipping: Swift::Int = 0, assignments: Swift::Bool = false, replacing: Swift::String? = nil)
+            case command(skipping: Swift::UInt = 0, assignments: Swift::Bool = false, replacing: Swift::String? = nil)
 
             case text(option: Swift::String, options: ISO.`9945`.ShellCommandLanguage.Options = [])
         }

@@ -1664,5 +1664,54 @@
     "claim": "unreachable",
     "reason": "Linux makes no symbolic link whose target has more than 4095 bytes, so the fifth pass of `for doublings in 0...8`, with room for 4096, always returns or throws. The compiler asks what follows the loop, and a system with longer targets gets this error.",
     "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Glob/ISO.9945.Glob.Expand.swift expand unseen",
+    "digest": "4f86d1aaad44bf40-38a75fa094cba398",
+    "claim": "safe",
+    "reason": "glob takes any pattern that ends in a zero, which `Path.Borrowed` holds, and a null error function. `options.isSubset(of: .all)` lets through only the five flags that `Expand.Options.all` names, so no flag asks for a field of the record that is not set. A failure comes back as a number, which `Error.init(_:)` turns into an error.",
+    "writer": 10150
+  },
+  {
+    "place": "Sources/ISO 9945 Glob/ISO.9945.Glob.Expand.swift expand unseen",
+    "digest": "9e71f21b48964a66-38a75fa094cba398",
+    "claim": "safe",
+    "reason": "`gt` is a whole record that `glob_t()` set to zero and only the call of glob above wrote. globfree frees what glob put there, once, in the only `defer`; on a record without paths it frees nothing.",
+    "writer": 10150
+  },
+  {
+    "place": "Sources/ISO 9945 Glob/ISO.9945.Glob.Fnmatch.Options.swift unseen",
+    "digest": "43b38d15c8677e81-db10b3d07d6c160b",
+    "claim": "safe",
+    "reason": "`iso9945_fnm_casefold` in shim.h has no parameter and one line, which returns a constant.",
+    "writer": 10150
+  },
+  {
+    "place": "Sources/ISO 9945 Glob/ISO.9945.Glob.Fnmatch.swift fnmatch unseen",
+    "digest": "6c76b832713bedd0-7f2325486ec5fccd",
+    "claim": "safe",
+    "reason": "`iso9945_fnmatch` in shim.h only hands its three arguments to fnmatch, which takes any flags and any two texts that end in a zero, as `Path.Borrowed` holds them. It writes no memory of ours; every other result than 0 and FNM_NOMATCH becomes an error in `isMatch(_:)`.",
+    "writer": 10150
+  },
+  {
+    "place": "Sources/ISO 9945 Utility Coder/ISO.9945.Utility.Invocation.Coder.swift ISO.`9945`.Utility.Invocation.Coder.parse unrun",
+    "digest": "14532cc29b4faa12",
+    "claim": "unreachable",
+    "reason": "`Operand.Coder.parse(_:)` throws only where the input is empty, and the loop around the call runs only while it is not. The coder's declaration states a failure, so the compiler asks for the catch.",
+    "writer": 10150
+  },
+  {
+    "place": "Sources/ISO 9945 Utility Coder/ISO.9945.Utility.Invocation.Coder.swift ISO.`9945`.Utility.Invocation.Coder.serialize unrun",
+    "digest": "29498f811f81af21",
+    "claim": "unreachable",
+    "reason": "`Operand.Coder.serialize(_:into:)` appends the text and never throws. The coder's declaration states a failure, so the compiler asks for the catch.",
+    "writer": 10150
+  },
+  {
+    "place": "Sources/ISO 9945 Shell Command Language/ISO.9945.ShellCommandLanguage.Reader+Substitution.swift ISO.`9945`.ShellCommandLanguage.Reader.expansions comparison",
+    "digest": "b198af66b4ae69c2",
+    "claim": "unnoticeable",
+    "reason": "The guard only saves reading a text without a dollar sign or a backquote. `doubleQuoted(into:closing:)` finds no substitution in such a text, so the answer is empty with or without the guard.",
+    "writer": 10150
   }
 ]

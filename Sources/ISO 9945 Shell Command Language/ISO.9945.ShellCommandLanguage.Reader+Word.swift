@@ -4,14 +4,14 @@
         mutating func word() -> ISO.`9945`.ShellCommandLanguage.Word? {
             var parts = ISO.`9945`.ShellCommandLanguage.Word.Builder()
             while let byte = peek() {
+                let start = cursor.mark
                 if isBash, byte == .less || byte == .greater, peekSecond() == .opening {
-                    let start = position
-                    position += 1
+                    cursor.next()
                     parts.append(substitution(from: start, quoting: .none))
                     continue
                 }
                 if byte.isDelimiter { break }
-                position += 1
+                cursor.next()
                 switch byte {
                 case .apostrophe:
                     parts.quoted(upTo: .apostrophe, in: &self)
@@ -20,16 +20,13 @@
                     doubleQuoted(into: &parts, closing: .quote)
 
                 case .backslash:
-                    if position < bytes.count {
-                        parts.quoted(bytes[position])
-                        position += 1
-                    }
+                    if let next = cursor.next() { parts.quoted(next) }
 
                 case .dollar:
-                    dollar(into: &parts, quoting: .none)
+                    dollar(from: start, into: &parts, quoting: .none)
 
                 case .backquote:
-                    parts.append(backquoted(quoting: .none))
+                    parts.append(backquoted(from: start, quoting: .none))
 
                 default:
                     parts.unquoted(byte)
@@ -43,23 +40,24 @@
             closing: UInt8?
         ) {
             parts.quoted()
-            while let byte = take() {
+            while let byte = peek() {
+                let start = cursor.mark
+                cursor.next()
                 if byte == closing { return }
                 switch byte {
                 case .backslash:
-                    let next = position < bytes.count ? bytes[position] : nil
-                    if let next, next == .dollar || next == .backquote || next == .backslash || next == closing {
+                    if let next = cursor.current, next == .dollar || next == .backquote || next == .backslash || next == closing {
                         parts.quoted(next)
-                        position += 1
+                        cursor.next()
                     } else {
                         parts.quoted(byte)
                     }
 
                 case .dollar:
-                    dollar(into: &parts, quoting: .double)
+                    dollar(from: start, into: &parts, quoting: .double)
 
                 case .backquote:
-                    parts.append(backquoted(quoting: .double))
+                    parts.append(backquoted(from: start, quoting: .double))
 
                 default:
                     parts.quoted(byte)
@@ -68,67 +66,72 @@
         }
 
         mutating func dollar(
+            from start: Cursor.Mark,
             into parts: inout ISO.`9945`.ShellCommandLanguage.Word.Builder,
             quoting: ISO.`9945`.ShellCommandLanguage.Word.Quoting
         ) {
-            let start = position - 1
             guard let byte = peek() else { return parts.literal(.dollar, quoting: quoting) }
             switch byte {
             case .opening:
                 if peekSecond() == .opening, depth < Self.limit, let content = skipArithmetic() {
                     collect(content)
-                    parts.append(.arithmetic(source: decoded(from: start, to: position), quoting: quoting))
+                    parts.append(.arithmetic(source: cursor.text(since: start), quoting: quoting))
                 } else {
                     parts.append(substitution(from: start, quoting: quoting))
                 }
 
             case .leftBrace:
-                position += 1
+                cursor.next()
                 parts.append(.parameter(braced(from: start, quoting: quoting)))
 
             case .apostrophe where isBash && quoting == .none:
-                position += 1
+                cursor.next()
                 ansiQuoted(into: &parts)
 
             default:
-                var name = ""
+                let first = cursor.mark
+                let name: Swift::String
                 if byte.isName && !byte.isDigit {
-                    let first = position
-                    while let next = peek(), next.isName { position += 1 }
-                    name = decoded(from: first, to: position)
+                    while let next = peek(), next.isName { cursor.next() }
+                    name = cursor.text(since: first)
                 } else if byte.isDigit || byte.isSpecialParameter {
-                    position += 1
-                    name = decoded(from: position - 1, to: position)
+                    cursor.next()
+                    name = cursor.text(since: first)
                 } else {
                     return parts.literal(.dollar, quoting: quoting)
                 }
-                let source = decoded(from: start, to: position)
+                let source = cursor.text(since: start)
                 parts.append(.parameter(.init(name: name, operation: "", source: source, quoting: quoting)))
             }
         }
 
         mutating func braced(
-            from start: Swift::Int,
+            from start: Cursor.Mark,
             quoting: ISO.`9945`.ShellCommandLanguage.Word.Quoting
         ) -> ISO.`9945`.ShellCommandLanguage.Word.Parameter {
-            let first = position
+            let first = cursor.mark
             if peek() == .hash || peek() == .exclamation, let second = peekSecond(), second != .rightBrace {
-                position += 1
+                cursor.next()
             }
-            let nameStart = position
-            while let next = peek(), next.isName { position += 1 }
-            if position == nameStart, let next = peek(), next.isSpecialParameter { position += 1 }
-            let name = decoded(from: nameStart, to: position)
-            let prefix = decoded(from: first, to: nameStart)
-            let operationStart = position
+            let prefix = cursor.text(since: first)
+            let nameStart = cursor.mark
+            while let next = peek(), next.isName { cursor.next() }
+            var name = cursor.text(since: nameStart)
+            if name.isEmpty, let next = peek(), next.isSpecialParameter {
+                cursor.next()
+                name = cursor.text(since: nameStart)
+            }
+            let operationStart = cursor.mark
             var ignored = ISO.`9945`.ShellCommandLanguage.Word.Builder()
-            depth += 1
-            defer { depth -= 1 }
-            while let byte = take() {
+            let outer = descend()
+            defer { depth = outer }
+            while let byte = peek() {
+                let start = cursor.mark
+                cursor.next()
                 if byte == .rightBrace { break }
                 switch byte {
                 case .backslash:
-                    if position < bytes.count { position += 1 }
+                    cursor.next()
 
                 case .apostrophe where quoting == .none:
                     ignored.quoted(upTo: .apostrophe, in: &self)
@@ -137,36 +140,34 @@
                     if depth < Self.limit { doubleQuoted(into: &ignored, closing: .quote) }
 
                 case .dollar:
-                    if depth < Self.limit { dollar(into: &ignored, quoting: quoting) }
+                    if depth < Self.limit { dollar(from: start, into: &ignored, quoting: quoting) }
 
                 case .backquote:
-                    ignored.append(backquoted(quoting: quoting))
+                    ignored.append(backquoted(from: start, quoting: quoting))
 
                 default:
                     break
                 }
             }
-            let end = position > operationStart && bytes[position - 1] == .rightBrace ? position - 1 : position
+            var operation = cursor.bytes(since: operationStart)
+            if operation.last == .rightBrace { operation = operation.dropLast() }
             return .init(
                 name: name,
-                operation: prefix + decoded(from: operationStart, to: end),
-                source: decoded(from: start, to: position),
+                operation: prefix + Swift::String(decoding: operation, as: UTF8.self),
+                source: cursor.text(since: start),
                 quoting: quoting
             )
         }
 
         mutating func ansiQuoted(into parts: inout ISO.`9945`.ShellCommandLanguage.Word.Builder) {
             parts.quoted()
-            while position < bytes.count {
-                let byte = bytes[position]
-                position += 1
+            while let byte = cursor.next() {
                 if byte == .apostrophe { return }
-                guard byte == .backslash, position < bytes.count else {
+                let start = cursor.mark
+                guard byte == .backslash, let escape = cursor.next() else {
                     parts.quoted(byte)
                     continue
                 }
-                let escape = bytes[position]
-                position += 1
                 switch escape {
                 case UInt8(ascii: "n"): parts.quoted(.newline)
                 case UInt8(ascii: "t"): parts.quoted(.tab)
@@ -176,12 +177,12 @@
                 case UInt8(ascii: "f"): parts.quoted(12)
                 case UInt8(ascii: "v"): parts.quoted(11)
                 case UInt8(ascii: "e"), UInt8(ascii: "E"): parts.quoted(27)
-                case UInt8(ascii: "x"): number(radix: 16, digits: 2, into: &parts)
-                case UInt8(ascii: "u"): number(radix: 16, digits: 4, into: &parts)
+                case UInt8(ascii: "x"): number(bits: 4, digits: 2, into: &parts)
+                case UInt8(ascii: "u"): number(bits: 4, digits: 4, into: &parts)
 
                 case UInt8(ascii: "0")...UInt8(ascii: "7"):
-                    position -= 1
-                    number(radix: 8, digits: 3, into: &parts)
+                    cursor.reset(to: start)
+                    number(bits: 3, digits: 3, into: &parts)
 
                 case .backslash, .apostrophe, .quote: parts.quoted(escape)
 
@@ -193,17 +194,17 @@
         }
 
         mutating func number(
-            radix: Swift::Int,
+            bits: UInt32,
             digits: Swift::Int,
             into parts: inout ISO.`9945`.ShellCommandLanguage.Word.Builder
         ) {
             var value: UInt32 = 0
             var count = 0
-            while count < digits, position < bytes.count,
-                let digit = Swift::Character(Unicode.Scalar(bytes[position])).hexDigitValue, digit < radix
+            while count < digits, let byte = cursor.current,
+                let digit = Swift::Character(Unicode.Scalar(byte)).hexDigitValue, digit < 1 << bits
             {
-                value = value * UInt32(radix) + UInt32(digit)
-                position += 1
+                value = value << bits | UInt32(digit)
+                cursor.next()
                 count += 1
             }
             guard let scalar = Unicode.Scalar(value) else { return }

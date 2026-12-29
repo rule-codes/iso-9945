@@ -36,12 +36,9 @@
                 throw .absent
             }
 
-            let characters = Array(word.dropFirst())
+            var characters = word.dropFirst()
             var options: [ISO.`9945`.Utility.Option] = []
-            var index = 0
-
-            while index < characters.count {
-                let name = characters[index]
+            while let name = characters.popFirst() {
                 do throws(ISO.`9945`.Utility.Option.Error) {
                     try ISO.`9945`.Utility.Option.validate(name)
                 } catch {
@@ -51,11 +48,10 @@
 
                 guard arguments.contains(name) else {
                     options.append(.init(unchecked: name))
-                    index += 1
                     continue
                 }
 
-                let attached = Swift::String(characters[(index + 1)...])
+                let attached = Swift::String(characters)
                 if attached.isEmpty {
                     guard let following = input.popFirst() else {
                         input.seek(to: mark)
@@ -65,7 +61,7 @@
                 } else {
                     options.append(.init(unchecked: name, argument: .init(attached)))
                 }
-                index = characters.count
+                break
             }
 
             return options

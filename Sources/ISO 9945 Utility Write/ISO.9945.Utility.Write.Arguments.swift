@@ -46,8 +46,11 @@
             }
             if text.hasPrefix("--") {
                 let name = text.prefix { $0 != "=" }
-                let value = name.endIndex == text.endIndex ? nil : Swift::String(text[name.endIndex...].dropFirst())
-                options.updateValue(value.map { .init(literal: $0) }, forKey: Swift::String(name))
+                let assigned = text.drop { $0 != "=" }
+                options.updateValue(
+                    assigned.isEmpty ? nil : .init(literal: Swift::String(assigned.dropFirst())),
+                    forKey: Swift::String(name)
+                )
                 return
             }
             var letters = text.dropFirst()

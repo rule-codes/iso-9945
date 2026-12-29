@@ -91,9 +91,7 @@
             let prefix = pattern.hasPrefix("/") ? "" : folder.description + "/"
             let matches = Self.matches(Self.escaped(prefix) + pattern)
             guard !matches.isEmpty else { return [settled(field.parts)] }
-            return matches.map { match in
-                .init(literal: match.hasPrefix(prefix) ? Swift::String(match.dropFirst(prefix.count)) : match)
-            }
+            return matches.map { .init(literal: Swift::String(Substring($0.utf8.dropFirst(prefix.utf8.count)))) }
         }
 
         static func escaped(_ text: Swift::String) -> Swift::String {

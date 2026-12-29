@@ -137,6 +137,37 @@
             #expect(found.map(\.isLiteral) == [false])
         }
 
+        @Test func `the number of operands to skip may pass the operands`() {
+            var table = ISO.`9945`.Utility.Write.Table.posix
+            table.rules["skip"] = .init(.command(skipping: .max))
+            #expect(writes("skip tee a", table: table) == [])
+        }
+
+        @Test func `a slash at the end of a name is no part of it`() {
+            #expect(writes("cp x/ d/") == ["created /w/d/x"])
+            #expect(writes("ln -s /x/c//; ln /") == ["created /w/c"])
+        }
+
+        @Test func `a target that is no file writes nothing`() {
+            #expect(writes("cp a /dev/null; a > ''; a > 'b\0c'; a > /dev/fd/3") == [])
+        }
+
+        @Test func `a value joined to its letter is taken with it`() {
+            #expect(writes("nice -n5 tee a; touch -ct 0101 b") == ["created /w/a", "created /w/b"])
+        }
+
+        @Test func `a value after an equals sign names what is replaced`() {
+            var table = ISO.`9945`.Utility.Write.Table.posix
+            table.rules["each"] = .init(.command(replacing: "--replace"))
+            #expect(writes("each --replace=@ tee a@b", table: table) == ["created a@b"])
+            #expect(writes("each --replace tee a@b", table: table) == ["created /w/a@b"])
+            #expect(writes("each --replace= tee a@b", table: table) == ["created /w/a@b"])
+        }
+
+        @Test func `a shell without a text still has its redirections`() {
+            #expect(writes("sh a > b") == ["created /w/b"])
+        }
+
         @Test func `the text of sh is read to a depth of three`() {
             #expect(writes(#"sh -c "sh -c \"sh -c 'tee a'\"""#) == ["created /w/a"])
             #expect(writes(#"sh -c "sh -c \"sh -c \\\"sh -c 'tee a'\\\"\"""#) == [])

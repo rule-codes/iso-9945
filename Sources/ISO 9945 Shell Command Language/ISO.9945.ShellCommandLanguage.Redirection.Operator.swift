@@ -31,7 +31,7 @@
 
     extension ISO.`9945`.ShellCommandLanguage.Redirection.Operator {
 
-        static let longestFirst = allCases.sorted { $0.symbol.utf8.count > $1.symbol.utf8.count }
+        static let longerFirst = allCases.filter { $0.symbol.utf8.count > 1 }.sorted { $0.symbol.utf8.count > $1.symbol.utf8.count }
 
         public var symbol: Swift::String {
             switch self {

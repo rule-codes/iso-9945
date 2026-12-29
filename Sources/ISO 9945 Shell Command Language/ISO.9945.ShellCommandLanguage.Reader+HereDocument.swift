@@ -4,12 +4,11 @@
         mutating func documentBodies() {
             let pending = awaiting
             awaiting = []
-            for index in pending {
-                let body = documentBody(of: documents[index])
-                documents[index].here.body = Swift::String(decoding: body, as: UTF8.self)
-                if documents[index].here.quoting == .none {
-                    documents[index].substituted = expansions(in: body)
-                }
+            for var document in pending {
+                let body = documentBody(of: document)
+                document.here.body = Swift::String(decoding: body, as: UTF8.self)
+                if document.here.quoting == .none { document.substituted = expansions(in: body) }
+                documents.append(document)
             }
         }
 
@@ -17,31 +16,22 @@
             let delimiter = Swift::Array(document.here.delimiter.utf8)
             let joins = document.here.quoting == .none
             var body: [UInt8] = []
-            while position < bytes.count {
-                var line: [UInt8] = []
-                let first = position
+            while cursor.current != nil {
+                let start = cursor.mark
+                var line = cursor.line()
                 var isJoined = false
-                while true {
-                    var end = position
-                    while end < bytes.count, bytes[end] != .newline { end += 1 }
-                    var backslashes = 0
-                    while end - backslashes > position, bytes[end - backslashes - 1] == .backslash { backslashes += 1 }
-                    line += bytes[position..<end]
-                    position = Swift::min(end + 1, bytes.count)
-                    guard joins, backslashes % 2 == 1, position < bytes.count else { break }
-                    line.removeLast()
+                while joins, line.reversed().prefix(while: { $0 == .backslash }).count % 2 == 1, cursor.current != nil {
+                    line = line.dropLast() + cursor.line()
                     isJoined = true
                 }
-                var tabs = 0
-                if document.stripsTabs {
-                    while tabs < line.count, line[tabs] == .tab { tabs += 1 }
-                }
-                let text = line[tabs...]
+                let text = document.stripsTabs ? line.drop { $0 == .tab } : line
                 if text.elementsEqual(delimiter) { return body }
-                if substitutions > 0, !isJoined, text.starts(with: delimiter) {
+                if isInSubstitution, !isJoined, text.starts(with: delimiter) {
                     let rest = text.dropFirst(delimiter.count).drop { $0 == .space || $0 == .tab }
                     if rest.first == .closing || rest.first == .backquote {
-                        position = first + tabs + delimiter.count
+                        cursor.reset(to: start)
+                        if document.stripsTabs { cursor.skip { $0 == .tab } }
+                        for _ in delimiter { cursor.next() }
                         return body
                     }
                 }
@@ -58,7 +48,7 @@
                 switch element {
                 case .command(var command):
                     for index in command.redirections.indices {
-                        guard let pending = command.redirections[index].pending else { continue }
+                        guard let pending = command.redirections[index].pending, documents.indices.contains(pending) else { continue }
                         command.redirections[index].pending = nil
                         command.redirections[index].hereDocument = documents[pending].here
                         let substituted = documents[pending].substituted

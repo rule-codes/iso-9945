@@ -23,6 +23,8 @@ extension ISO.`9945`.Glob.Expand.Options {
     public static let nocheck = Self(rawValue: GLOB_NOCHECK)
 
     public static let noescape = Self(rawValue: GLOB_NOESCAPE)
+
+    static let all: Self = [.err, .mark, .nosort, .nocheck, .noescape]
 }
 
 extension Int32 {

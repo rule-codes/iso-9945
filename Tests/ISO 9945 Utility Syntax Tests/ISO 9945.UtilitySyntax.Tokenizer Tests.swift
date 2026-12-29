@@ -1,7 +1,8 @@
 #if UtilitySyntax
     import Testing
 
-    @testable import ISO_9945_Utility_Syntax_Test_Support
+    @testable import ISO_9945_Utility_Syntax
+    import ISO_9945_Utility_Syntax_Test_Support
 
     enum `ISO.9945.UtilitySyntax.Tokenizer Tests` {}
 
@@ -121,15 +122,41 @@
                             #expect(argvIndex == 0)
                             #expect(byteOffset == 1)
 
-                        case .leadingDashWithoutFlag, .emptyArgvElement:
+                        case .leadingDashWithoutFlag, .emptyArgvElement, .offsetOverflow:
                             Issue.record("Wrong error case: \(error)")
                         }
+                    }
+                }
+
+                @Test
+                func `an offset past the largest position is an error`() throws {
+                    let last = try ISO.`9945`.UtilitySyntax.Tokenizer.range(from: .max - 2, count: 2, argvIndex: 3)
+                    #expect(last.count == 2)
+                    #expect(throws: ISO.`9945`.UtilitySyntax.Error.offsetOverflow(argvIndex: 3)) {
+                        try ISO.`9945`.UtilitySyntax.Tokenizer.range(from: .max - 1, count: 2, argvIndex: 3)
+                    }
+                }
+
+                @Test
+                func `an error names the element it stopped at`() {
+                    var argv: [String] = ["a", "-b", "-?"]
+                    #expect(
+                        throws: ISO.`9945`.UtilitySyntax.Error.invalidShortFlagCharacter(found: "?", argvIndex: 2, byteOffset: 1)
+                    ) {
+                        try ISO.`9945`.UtilitySyntax.Tokenizer().parse(&argv)
                     }
                 }
             }
 
             @Suite
             struct Integration {
+
+                @Test
+                func `a token covers the bytes of its part of the arguments`() throws {
+                    var argv: [String] = ["é", "-fvalue", "-v", "--", "-x"]
+                    let tokens = try ISO.`9945`.UtilitySyntax.Tokenizer().parse(&argv)
+                    #expect(tokens.map(\.range.description) == ["0..<2", "3..<4", "4..<9", "10..<11", "11..<13", "13..<15"])
+                }
 
                 @Test
                 func `token ranges are monotonic`() throws {

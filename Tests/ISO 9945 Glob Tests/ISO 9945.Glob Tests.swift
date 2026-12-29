@@ -1,8 +1,9 @@
-import ISO_9945_Glob
 import ISO_9945_Kernel_Test_Support
 import Path
 import Tagged
 import Testing
+
+@testable import ISO_9945_Glob
 
 enum `ISO.9945.Glob.Fnmatch Tests` {}
 
@@ -194,5 +195,54 @@ extension `ISO.9945.Glob.Expand Tests`.Test.Unit {
             try ISO.`9945`.Glob.expand(pattern: pattern, options: .mark)
         }
         #expect(marked == ["/usr/"])
+    }
+}
+
+extension `ISO.9945.Glob.Expand Tests`.Test.Unit {
+
+    @Testing.Test(arguments: [1 << 9, 1 << 14, -1] as [Int32])
+    func `a flag that the options do not name is refused`(flag: Int32) throws {
+        do throws(Path.String.Error<ISO.`9945`.Glob.Expand.Error>) {
+            _ = try Path.scope("/us[r]") { pattern throws(ISO.`9945`.Glob.Expand.Error) in
+                try ISO.`9945`.Glob.expand(pattern: pattern, options: .init(rawValue: flag))
+            }
+            Issue.record("Expected the flag to be refused")
+        } catch {
+            #expect(error.body == .unrecognized(code: flag))
+        }
+    }
+
+    @Testing.Test
+    func `every option can be asked at once`() throws {
+        let paths = try Path.scope("/us[r]") { pattern in
+            try ISO.`9945`.Glob.expand(pattern: pattern, options: [.err, .mark, .nosort, .nocheck, .noescape])
+        }
+        #expect(paths == ["/usr/"])
+    }
+}
+
+extension `ISO.9945.Glob.Expand Tests`.Test.Unit {
+
+    @Testing.Test
+    func `each result of glob has its error`() {
+        #if canImport(Darwin)
+            let known: [Int32] = [-1, -2, -3]
+        #else
+            let known: [Int32] = [1, 2, 3]
+        #endif
+        #expect(known.map { ISO.`9945`.Glob.Expand.Error($0) } == [.noSpace, .aborted, .noMatch])
+        #expect(ISO.`9945`.Glob.Expand.Error(77) == .unrecognized(code: 77))
+    }
+}
+
+extension `ISO.9945.Glob.Fnmatch Tests`.Test.Unit {
+
+    @Testing.Test
+    func `a result of fnmatch that is no answer is an error`() throws {
+        #expect(try ISO.`9945`.Glob.Fnmatch.isMatch(0))
+        #expect(try !ISO.`9945`.Glob.Fnmatch.isMatch(1))
+        #expect(throws: ISO.`9945`.Glob.Fnmatch.Error.failed(code: -1)) {
+            try ISO.`9945`.Glob.Fnmatch.isMatch(-1)
+        }
     }
 }

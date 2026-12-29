@@ -26,7 +26,7 @@
 
                 case .duplicateOutput:
                     let text = redirection.target.text
-                    let isDescriptor = text.utf8.allSatisfy { $0 == UInt8(ascii: "-") || (UInt8(ascii: "0")...UInt8(ascii: "9")).contains($0) }
+                    let isDescriptor = text.utf8.allSatisfy { $0 == UInt8(ascii: "-") || ($0 >= UInt8(ascii: "0") && $0 <= UInt8(ascii: "9")) }
                     guard redirection.descriptor == nil, redirection.target.isLiteral, !isDescriptor else { return nil }
                     manner = .created
 
@@ -111,9 +111,8 @@
         }
 
         static func name(of text: Swift::String) -> Swift::String {
-            var end = text.endIndex
-            while end > text.startIndex, text[text.index(before: end)] == "/" { end = text.index(before: end) }
-            let path = text[..<end]
+            var path = text[...]
+            while path.last == "/" { path = path.dropLast() }
             guard let separator = path.lastIndex(of: "/") else { return Swift::String(path) }
             return Swift::String(path[path.index(after: separator)...])
         }

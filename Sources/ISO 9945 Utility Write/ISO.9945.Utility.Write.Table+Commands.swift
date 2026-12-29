@@ -24,7 +24,7 @@
             case .command(let skipping, let assignments, let replacing):
                 let arguments = ISO.`9945`.Utility.Write.Arguments(words.dropFirst(), rule: rule, endingAtOperand: true)
                 guard !arguments.has(rule.inert) else { return [expansion] }
-                var rest = arguments.operands.dropFirst(skipping)
+                var rest = arguments.operands.dropFirst(Swift::Int(clamping: skipping))
                 if assignments {
                     rest = rest.drop { $0.text == "-" || $0.text.contains("=") }
                 }
