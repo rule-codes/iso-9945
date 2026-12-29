@@ -11,8 +11,7 @@
     extension ISO.`9945`.Kernel.IO.Vector {
 
         fileprivate static var iovMax: Int {
-            let value = sysconf(Int32(_SC_IOV_MAX))
-            return value > 0 ? Int(value) : 16
+            max(sysconf(Int32(truncatingIfNeeded: _SC_IOV_MAX)), 16)
         }
     }
 
@@ -24,15 +23,14 @@
             buffers: [Segment]
         ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Cardinal {
 
-            guard unsafe !buffers.isEmpty, unsafe buffers.count <= Self.iovMax else {
+            guard unsafe !buffers.isEmpty, unsafe buffers.count <= Self.iovMax,
+                let count = unsafe Int32(exactly: buffers.count)
+            else {
                 throw .platform(Error::Error(code: .posix(EINVAL)))
             }
             let iovecs = unsafe buffers.map { unsafe $0.cValue }
-            let result = iovecs.withUnsafeBufferPointer { buf in
-                guard let base = buf.baseAddress else {
-                    preconditionFailure("iovec array is non-empty")
-                }
-                return unsafe readv(fd, base, Int32(buf.count))
+            let result = iovecs.withUnsafeBufferPointer { vectors in
+                unsafe readv(fd, vectors.baseAddress, count)
             }
 
             return try ISO.`9945`.Kernel.Syscall.count(result, orThrow: ISO.`9945`.Kernel.IO.Read.Error.current())
@@ -47,15 +45,14 @@
             buffers: [Segment]
         ) throws(ISO.`9945`.Kernel.IO.Write.Error) -> Cardinal {
 
-            guard unsafe !buffers.isEmpty, unsafe buffers.count <= Self.iovMax else {
+            guard unsafe !buffers.isEmpty, unsafe buffers.count <= Self.iovMax,
+                let count = unsafe Int32(exactly: buffers.count)
+            else {
                 throw .platform(Error::Error(code: .posix(EINVAL)))
             }
             let iovecs = unsafe buffers.map { unsafe $0.cValue }
-            let result = iovecs.withUnsafeBufferPointer { buf in
-                guard let base = buf.baseAddress else {
-                    preconditionFailure("iovec array is non-empty")
-                }
-                return unsafe writev(fd, base, Int32(buf.count))
+            let result = iovecs.withUnsafeBufferPointer { vectors in
+                unsafe writev(fd, vectors.baseAddress, count)
             }
 
             return try ISO.`9945`.Kernel.Syscall.count(result, orThrow: ISO.`9945`.Kernel.IO.Write.Error.current())

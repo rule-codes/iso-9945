@@ -279,7 +279,7 @@
         @Test
         func `a file system reports the space available to its user`() throws {
             let stats = try Self.path("/tmp") { try File.System.Stats.get(path: $0) }
-            #expect(stats.available > 0)
+            #expect(try stats.available > 0)
         }
 
         @Test

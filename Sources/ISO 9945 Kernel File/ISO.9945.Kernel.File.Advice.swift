@@ -16,17 +16,17 @@
 
         extension ISO.`9945`.Kernel.File.Advice {
 
-            public static let normal = Self(rawValue: UInt32(POSIX_FADV_NORMAL))
+            public static let normal = Self(rawValue: UInt32(truncatingIfNeeded: POSIX_FADV_NORMAL))
 
-            public static let random = Self(rawValue: UInt32(POSIX_FADV_RANDOM))
+            public static let random = Self(rawValue: UInt32(truncatingIfNeeded: POSIX_FADV_RANDOM))
 
-            public static let sequential = Self(rawValue: UInt32(POSIX_FADV_SEQUENTIAL))
+            public static let sequential = Self(rawValue: UInt32(truncatingIfNeeded: POSIX_FADV_SEQUENTIAL))
 
-            public static let willNeed = Self(rawValue: UInt32(POSIX_FADV_WILLNEED))
+            public static let willNeed = Self(rawValue: UInt32(truncatingIfNeeded: POSIX_FADV_WILLNEED))
 
-            public static let dontNeed = Self(rawValue: UInt32(POSIX_FADV_DONTNEED))
+            public static let dontNeed = Self(rawValue: UInt32(truncatingIfNeeded: POSIX_FADV_DONTNEED))
 
-            public static let noReuse = Self(rawValue: UInt32(POSIX_FADV_NOREUSE))
+            public static let noReuse = Self(rawValue: UInt32(truncatingIfNeeded: POSIX_FADV_NOREUSE))
         }
 
     #endif

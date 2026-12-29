@@ -3,8 +3,8 @@
 
     extension ISO.`9945`.Kernel.File.System.Options {
 
-        public static let readOnly = Self(rawValue: UInt64(ST_RDONLY))
+        public static let readOnly = Self(rawValue: UInt64(truncatingIfNeeded: ST_RDONLY))
 
-        public static let noSetUserID = Self(rawValue: UInt64(ST_NOSUID))
+        public static let noSetUserID = Self(rawValue: UInt64(truncatingIfNeeded: ST_NOSUID))
     }
 #endif

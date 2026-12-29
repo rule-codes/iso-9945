@@ -1195,5 +1195,474 @@
     "claim": "safe",
     "reason": "`_handle` is what `swift_posix_spawn_file_actions_init` gave to `init()`, not null, and only `deinit` frees it. shim.h: it copies the path, which is null-terminated as this function, marked @unsafe, asks of its caller, and takes every descriptor, flag and mode. An error comes back as a number, which `Spawn.check` throws.",
     "writer": 10151
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.Descriptor.Duplicate.swift duplicate unseen",
+    "digest": "a14f2b27a129b51e-6e20178684094607",
+    "claim": "safe",
+    "reason": "dup takes every number and reads no memory. A number that is no open descriptor comes back as -1, which the `guard` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.Descriptor.Duplicate.swift duplicate unseen",
+    "digest": "56bee7d2f20d89ad-41607a393aab9952",
+    "claim": "safe",
+    "reason": "F_DUPFD_CLOEXEC takes one Int32, and `minimum` is one. A bad descriptor or a minimum out of range comes back as -1, which the `guard` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.File.Attributes.swift _set unseen",
+    "digest": "17f9cf7a7d933ad8-77e92241b98ae9b9",
+    "claim": "safe",
+    "reason": "`cPath` is the terminated text that `set(_:at:)` lends for the time of the call. A path or a mode the system does not take comes back as -1, which the `guard` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.File.Chown.swift _chown unseen",
+    "digest": "c6f6a868db0cae19-15c393e09308280a",
+    "claim": "safe",
+    "reason": "`cPath` is the terminated text that `chown(path:uid:gid:)` lends for the time of the call. An owner the system does not take comes back as -1, which the `guard` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.File.Chown.swift _lchown unseen",
+    "digest": "c904afee9e268e0d-90d97175b5436964",
+    "claim": "safe",
+    "reason": "`cPath` is the terminated text that `lchown(path:uid:gid:)` lends for the time of the call. An owner the system does not take comes back as -1, which the `guard` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.File.Delete.swift _delete unseen",
+    "digest": "3be1e71d71fee08e-47ebd3a5acff0d41",
+    "claim": "safe",
+    "reason": "`cPath` is the terminated text that `delete(_:)` lends for the time of the call. What the system refuses comes back as -1, which `Syscall.require(result, .equals(0))` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.File.Delete.swift delete unseen",
+    "digest": "493649810cf69836-faac090164d27ac0",
+    "claim": "safe",
+    "reason": "The caller lends `path` as a terminated text, as its pointer type asks. A descriptor or a flag that unlinkat does not take comes back as -1, which `Syscall.require(result, .equals(0))` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.File.Open.swift _open unseen",
+    "digest": "99ad11232ecdfb71-e4be8ceaba589d82",
+    "claim": "safe",
+    "reason": "`cPath` is the terminated text that `open(path:mode:permissions:options:)` lends, `flags` one of three access modes with the options, and the mode is always handed over, which O_CREAT asks for. A refusal comes back as -1, which `guard fd >= 0` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.File.Stats.Get.swift get unseen",
+    "digest": "6b2290feb53ac114-c977869186c06664",
+    "claim": "safe",
+    "reason": "It writes only the local `sb`, a whole stat record made on the line before. A bad descriptor comes back as -1, which the `guard` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.File.Stats.Get.swift get unseen",
+    "digest": "60bf1882ea081674-1b7e9b6cd476ae2e",
+    "claim": "safe",
+    "reason": "It writes only the local `sb`, a whole stat record made on the line before, and `path` is a terminated text its callers in this file lend. A refusal comes back as -1, which the `guard` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.File.Stats.Get.swift lget unseen",
+    "digest": "1f920a662d8e9d85-15d5af837a217b42",
+    "claim": "safe",
+    "reason": "It writes only the local `sb`, a whole stat record made on the line before, and `path` is a terminated text that both `lget` functions lend. A refusal comes back as -1, which the `guard` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.File.System.Stats.get.swift get unseen",
+    "digest": "789457ca8939d27c-9a0ab62906f5e342",
+    "claim": "safe",
+    "reason": "It writes only the local `sb`, a whole statvfs record made on the line before, and `path` is the terminated text that `get(path:)` lends. A refusal comes back as -1, which the `guard` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.File.Times.swift _set unseen",
+    "digest": "619d27c53d066eaa-09ff003d94c7cf1b",
+    "claim": "safe",
+    "reason": "`times` holds the two records utimensat reads, each made by `timespec(_:)` in this file, and `cPath` is the terminated text that `set` lends. A refusal comes back as -1, which the `guard` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.IO.Read.swift read unseen",
+    "digest": "a50a6cd7ee943b1f-1e39588bcac0d66c",
+    "claim": "safe",
+    "reason": "The address and the count come from one buffer, `baseAddress` and `buffer.count`, so at most the buffer is written. A refusal comes back as -1, which `Syscall.count` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.IO.Read.swift pread unseen",
+    "digest": "f3f3cc2c1975f3fa-1da780fcc6cd359f",
+    "claim": "safe",
+    "reason": "The address and the count come from one buffer, `baseAddress` and `buffer.count`, so at most the buffer is written. An offset below 0 comes back as -1, which `Syscall.count` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.IO.Read.swift read index",
+    "digest": "5d9cd6897f0f8e90-49ea6bf8e3ff52ca",
+    "claim": "safe",
+    "reason": "`initializedCount` is the number of elements `output` holds in this same `buffer`, handed over by withUnsafeMutableBufferPointer and not yet changed here, so it lies between 0 and the count of the buffer; a Byte is one byte, so the raw buffer has the same count.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.IO.Read.swift read arithmetic",
+    "digest": "754557a92338544a-49ea6bf8e3ff52ca",
+    "claim": "safe",
+    "reason": "`count` is what `read` put in the part of the buffer after `initializedCount`: `read(fd:into:)` hands the system that part's own count as the most to write, so the sum is at most the count of the buffer.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.IO.Read.swift read precondition",
+    "digest": "e3540459f1a0b154-49ea6bf8e3ff52ca",
+    "claim": "safe",
+    "reason": "`count` is what `read` put in the part of the buffer after `initializedCount`: `read(fd:into:)` hands the system that part's own count as the most to write, so the sum is at most the count of the buffer.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.IO.Vector.Lent.swift read unseen",
+    "digest": "3d8ed435e00b4485-63b5afdbf99c796f",
+    "claim": "safe",
+    "reason": "`Segment` stores an optional pointer and a Cardinal, one word each in that order, which is the size, stride and alignment of C's iovec; an empty buffer is rebound without memory.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.IO.Vector.Lent.swift read unseen",
+    "digest": "50bd78b0a09ba321-63b5afdbf99c796f",
+    "claim": "safe",
+    "reason": "The address and the count come from one buffer, `segments`. With a count of 0 no memory is read. One above the system's limit, which `Int32(clamping:)` keeps above it, or a segment it does not take comes back as -1, which `Syscall.count` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.IO.Vector.Lent.swift write unseen",
+    "digest": "35c112f3e384e03f-f533767640396cc3",
+    "claim": "safe",
+    "reason": "`Segment` stores an optional pointer and a Cardinal, one word each in that order, which is the size, stride and alignment of C's iovec; an empty buffer is rebound without memory.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.IO.Vector.Lent.swift write unseen",
+    "digest": "b64f3cda8b5f8167-f533767640396cc3",
+    "claim": "safe",
+    "reason": "The address and the count come from one buffer, `segments`. With a count of 0 no memory is read. One above the system's limit, which `Int32(clamping:)` keeps above it, or a segment it does not take comes back as -1, which `Syscall.count` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.IO.Write.swift write unseen",
+    "digest": "d0dfcac70daec58a-11af4be0bb62e852",
+    "claim": "safe",
+    "reason": "The address and the count come from one buffer, `baseAddress` and `buffer.count`, so only the buffer is read. A refusal comes back as -1, which `Syscall.count` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.IO.Write.swift pwrite unseen",
+    "digest": "28d67762e7727951-bdf59f2730f41777",
+    "claim": "safe",
+    "reason": "The address and the count come from one buffer, `baseAddress` and `buffer.count`, so only the buffer is read. An offset below 0 comes back as -1, which `Syscall.count` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.Link.Symbolic.swift _create unseen",
+    "digest": "9c15ac8a468071b5-e69ab26fae57dcef",
+    "claim": "safe",
+    "reason": "Both paths are terminated texts that `create(target:at:)` lends for the time of the call. A refusal comes back as -1, which the `guard` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.Link.Symbolic.swift withTarget precondition",
+    "digest": "8279f0f1c7f1b0bf-7f084e0d1f6ec6b0",
+    "claim": "safe",
+    "reason": "`bufferSize` is `256 << doublings`, and `for doublings in 0...8` keeps it between 256 and 65536.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.Link.Symbolic.swift withTarget arithmetic",
+    "digest": "649d30817ced891a-7f084e0d1f6ec6b0",
+    "claim": "safe",
+    "reason": "`bufferSize` is `256 << doublings`, and `for doublings in 0...8` keeps it between 256 and 65536, so one more fits.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.Link.Symbolic.swift withTarget unseen",
+    "digest": "4815e9f3091c6503-7f084e0d1f6ec6b0",
+    "claim": "safe",
+    "reason": "`buffer` was allocated with `bufferSize + 1` units on the lines before, one more than readlink may write, and `cPath` is a terminated text. A refusal comes back as -1, which `guard count >= 0` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.Link.swift _create unseen",
+    "digest": "0901b199ce61649f-06d9744b826642ff",
+    "claim": "safe",
+    "reason": "Both paths are terminated texts that `create(at:to:)` lends for the time of the call. A refusal comes back as -1, which the `guard` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.Pipe.swift pipe unseen",
+    "digest": "a8c46439f345a942-c694e1d83c0ee46d",
+    "claim": "safe",
+    "reason": "`ends` is the span of `fds`, two Int32, which is what `iso9945_pipe_close_on_exec` in shim.c hands to pipe2 with O_CLOEXEC. A refusal comes back as -1, which the `guard` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/Path.Canonical.swift withCanonical unseen",
+    "digest": "b32204bf0aa979c7-59bdd51cff4ecb43",
+    "claim": "safe",
+    "reason": "`unsafePath` is the terminated text of the borrowed path, and with a null second argument realpath allocates its result itself. A refusal comes back as null, which the `guard` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/Path.Canonical.swift withCanonical unseen",
+    "digest": "b05cf28270da2129-59bdd51cff4ecb43",
+    "claim": "safe",
+    "reason": "`result` is what realpath allocated on the lines before, tested by `guard let result`, and this one `defer` frees it once, after `body` ended.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Components.swift subscript precondition",
+    "digest": "27acd45a426fee6d-4db59f1336f50ed2",
+    "claim": "precondition",
+    "reason": "Swift's Collection fixes the signature of the subscript, which can neither fail nor return nothing for a position the collection does not have. The exit test 'a component stands at a position of the path' holds a position below 0.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Components.swift subscript precondition",
+    "digest": "4e6c6cd0a411a06a-4db59f1336f50ed2",
+    "claim": "precondition",
+    "reason": "Swift's Collection fixes the signature of the subscript, which can neither fail nor return nothing for a position the collection does not have. The exit test 'a component stands at a position of the path' holds a separator's position and the end of the path.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Components.swift index precondition",
+    "digest": "bced988e6a131002-7249406b69648074",
+    "claim": "precondition",
+    "reason": "Swift's Collection fixes the signature of index(after:), which can neither fail nor return nothing. The exit test 'the next component is asked from a position of the path' holds a position below 0.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Components.swift index precondition",
+    "digest": "db4e985172313c0f-7249406b69648074",
+    "claim": "precondition",
+    "reason": "Swift's Collection fixes the signature of index(after:), which can neither fail nor return nothing. The exit test 'the next component is asked from a position of the path' holds a separator's position and the end of the path.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Components.swift index precondition",
+    "digest": "181881b6923e7fad-ca7689735a1768ac",
+    "claim": "precondition",
+    "reason": "Swift's BidirectionalCollection fixes the signature of index(before:), which can neither fail nor return nothing. The exit test 'the previous component is asked from past the start of the path' holds the first positions that stop on both sides.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.Descriptor.Duplicate.swift duplicate unseen",
+    "digest": "0223050d64f106df-bb5ac420f122936e",
+    "claim": "safe",
+    "reason": "dup2 takes every two numbers and reads no memory. A number it does not take comes back as -1, which the `guard` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.Device.swift major unseen",
+    "digest": "9bcb3edfa961220a-24a593546c848ee7",
+    "claim": "safe",
+    "reason": "`iso9945_device_major` in shim.h only shifts and masks the bits of the number it is given (`major` of sys/sysmacros.h), so it takes every UInt64.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.Device.swift minor unseen",
+    "digest": "87ec065bd8286b1d-6abbd225b02889ff",
+    "claim": "safe",
+    "reason": "`iso9945_device_minor` in shim.h only shifts and masks the bits of the number it is given (`minor` of sys/sysmacros.h), so it takes every UInt64.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.Device.swift init unseen",
+    "digest": "dc4707c9fef8a92f-68f9e9bf4f176f06",
+    "claim": "safe",
+    "reason": "`iso9945_device_make` in shim.h only shifts and masks the bits of the two numbers it is given (`makedev` of sys/sysmacros.h), so it takes every two UInt32.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.File.Attributes.swift set unseen",
+    "digest": "cae0ace1d3ddc94e-5c70d56f3c171f79",
+    "claim": "safe",
+    "reason": "fchmod takes two numbers and reads no memory. What it refuses comes back as -1, which the `guard` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.File.Chown.swift fchown unseen",
+    "digest": "f40c54241af2174c-aee58ad04935c30d",
+    "claim": "safe",
+    "reason": "fchown takes three numbers and reads no memory. What it refuses comes back as -1, which the `guard` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.File.Control.swift setNonBlocking unseen",
+    "digest": "9ef691fe5fa9944d-8b1dde4bacd8ede7",
+    "claim": "safe",
+    "reason": "F_GETFL takes no third argument. A bad descriptor comes back as -1, which `guard flags >= 0` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.File.Control.swift setNonBlocking unseen",
+    "digest": "39a5f285a6465495-8b1dde4bacd8ede7",
+    "claim": "safe",
+    "reason": "F_SETFL takes one Int32: the flags that F_GETFL gave, tested by `guard flags >= 0`, with O_NONBLOCK added. A refusal comes back as -1, which the next `guard` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.File.Control.swift setBlocking unseen",
+    "digest": "02dd733b9430c40a-8b1dde4bacd8ede7",
+    "claim": "safe",
+    "reason": "F_GETFL takes no third argument. A bad descriptor comes back as -1, which `guard flags >= 0` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.File.Control.swift setBlocking unseen",
+    "digest": "91f9d74c2042da06-8b1dde4bacd8ede7",
+    "claim": "safe",
+    "reason": "F_SETFL takes one Int32: the flags that F_GETFL gave, tested by `guard flags >= 0`, with O_NONBLOCK taken out. A refusal comes back as -1, which the next `guard` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.File.Flush.swift fsync unseen",
+    "digest": "68478a844141dad3-4f78ed4a2ba6a60d",
+    "claim": "safe",
+    "reason": "fsync takes every number and reads no memory. A refusal comes back as -1, which is thrown after `if result == 0`.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.File.Flush.swift fdatasync unseen",
+    "digest": "38d252d76ae5194f-4f78ed4a2ba6a60d",
+    "claim": "safe",
+    "reason": "fdatasync takes every number and reads no memory. A refusal comes back as -1, which is thrown after `if result == 0`.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.File.Move.swift move unseen",
+    "digest": "324c92914a2c1d53-88e6aa747308c7c1",
+    "claim": "safe",
+    "reason": "Both paths are terminated texts, which `move(from:to:)` on borrowed paths lends and which the declaration, marked @unsafe, asks of any other caller. A refusal comes back as -1, which the `guard` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.File.Move.swift move unseen",
+    "digest": "06b734de3e68ef8c-88e6aa747308c7c1",
+    "claim": "safe",
+    "reason": "The caller lends both paths as terminated texts, as their pointer type asks. A descriptor or a path that renameat does not take comes back as -1, which the `guard` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.File.Seek.swift seek unseen",
+    "digest": "88e6c104ed182091-8eb2be8a15612d18",
+    "claim": "safe",
+    "reason": "lseek takes every three numbers and reads no memory. An unknown whence or a position below 0 comes back as -1, which `guard result >= 0` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.File.Times.swift set unseen",
+    "digest": "bd1549943d387cee-34cd6437dd290222",
+    "claim": "safe",
+    "reason": "`times` holds the two records futimens reads, each made by `timespec(_:)` in this file. A bad descriptor comes back as -1, which the `guard` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.File.Truncate.swift truncate unseen",
+    "digest": "2ca072ce8909b1e9",
+    "claim": "safe",
+    "reason": "ftruncate takes every two numbers and reads no memory. A length below 0 comes back as -1, which `guard rc == 0` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.File.Truncate.swift platformTruncate unseen",
+    "digest": "c9997aea1537bcc3-61fc1590f205e549",
+    "claim": "safe",
+    "reason": "The declaration that calls it, `truncate(path:to:)`, is marked @unsafe and asks for a terminated text. A length below 0 comes back as -1, which its `guard rc == 0` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.IO.Vector.swift iovMax unseen",
+    "digest": "dd7ba64bfc03ad5f-c5e301028cecdaf2",
+    "claim": "safe",
+    "reason": "sysconf takes every number, and _SC_IOV_MAX is a constant of the C library. Where it knows no limit it gives -1, for which `max(…, 16)` gives the 16 that POSIX promises.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.IO.Vector.swift read unseen",
+    "digest": "c1af68d0bc579bfe-ec17c681c2d3f3b8",
+    "claim": "safe",
+    "reason": "The address and `count` belong to one array: `iovecs` has as many elements as `buffers`, whose count the `guard` took as an Int32 between 1 and `iovMax`. A segment the system does not take comes back as -1, which `Syscall.count` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.IO.Vector.swift write unseen",
+    "digest": "fe96e4bccea98547-541807c0635e41d4",
+    "claim": "safe",
+    "reason": "The address and `count` belong to one array: `iovecs` has as many elements as `buffers`, whose count the `guard` took as an Int32 between 1 and `iovMax`. A segment the system does not take comes back as -1, which `Syscall.count` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.Link.Symbolic.swift create unseen",
+    "digest": "0aa66f220baef905-c034907453fe8bfe",
+    "claim": "safe",
+    "reason": "The caller lends both paths as terminated texts, as their pointer type asks. A descriptor or a path that symlinkat does not take comes back as -1, which the `guard` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.Link.swift create unseen",
+    "digest": "e30dfc91685ec333-96b3884c95a05cb9",
+    "claim": "safe",
+    "reason": "The caller lends both paths as terminated texts, as their pointer type asks. A descriptor, a path or a flag that linkat does not take comes back as -1, which the `guard` turns into an error.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/Path.Protocol.swift lastComponent precondition",
+    "digest": "7848302ca2365a5a-bdd4de64028b6768",
+    "claim": "safe",
+    "reason": "`guard end > 0` holds, and `_componentStart(before: end)` starts at `end` and falls only while `index > 0`, so it gives 0 or more.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/Path.Protocol.swift relative precondition",
+    "digest": "fc54098ff93fc896-17041e233aa56c66",
+    "claim": "safe",
+    "reason": "`end` is what `_lastNonSeparator(before: view.count)` gives, which starts at a count and falls only while `index > 0`, so it is 0 or more.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/Path.Protocol.swift relative precondition",
+    "digest": "deb4bc24a30d7d50-17041e233aa56c66",
+    "claim": "safe",
+    "reason": "`start` is the `mine` that `_index(after:)` returns, which starts at what `_firstNonSeparator(from: 0)` gives and only rises, so it is 0 or more.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/Path.Protocol.swift _index index",
+    "digest": "5efdf3b461ede065-b7d5b1e02e7c17aa",
+    "claim": "safe",
+    "reason": "`theirs < others.count` is tested just before on this line, and `theirs` starts at what `_firstNonSeparator(from: 0)` gives, which is 0 or more, and only rises.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/Path.Protocol.swift _index index",
+    "digest": "5b812e089a1be2d5-b7d5b1e02e7c17aa",
+    "claim": "safe",
+    "reason": "`mine < units.count` is tested just before on this line, and `mine` starts at what `_firstNonSeparator(from: 0)` gives, which is 0 or more, and only rises.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.File.Times.swift timespec.init unrun",
+    "digest": "5be5c30e074c2dff",
+    "claim": "unreachable",
+    "reason": "On this platform time_t has 64 bits, so `time_t(exactly: instant.seconds)` gives every Int64. The branch stays for a system whose time_t has 32 bits, such as watchOS, where the conversion can fail and the compiler asks what then.",
+    "writer": 10148
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel File/ISO.9945.Kernel.Link.Symbolic.swift ISO.`9945`.Kernel.Link.Symbolic.withTarget unrun",
+    "digest": "5171ff0c1646490f",
+    "claim": "unreachable",
+    "reason": "Linux makes no symbolic link whose target has more than 4095 bytes, so the fifth pass of `for doublings in 0...8`, with room for 4096, always returns or throws. The compiler asks what follows the loop, and a system with longer targets gets this error.",
+    "writer": 10148
   }
 ]

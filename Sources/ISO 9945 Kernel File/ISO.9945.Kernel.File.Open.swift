@@ -31,15 +31,12 @@
         ) throws(ISO.`9945`.Kernel.File.Open.Error) -> ISO.`9945`.Kernel.Descriptor {
             let cPath = unsafe UnsafePointer<CChar>(unsafePath)
 
-            guard mode.read || mode.write else {
-                throw .platform(Error::Error(code: .posix(EINVAL)))
-            }
             let accessMode: Int32 =
                 switch (mode.read, mode.write) {
                 case (true, false): O_RDONLY
                 case (false, true): O_WRONLY
                 case (true, true): O_RDWR
-                case (false, false): O_RDONLY
+                case (false, false): throw .platform(Error::Error(code: .EINVAL))
                 }
 
             let flags = accessMode | Int32(options)

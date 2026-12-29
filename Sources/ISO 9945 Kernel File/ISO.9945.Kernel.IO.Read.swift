@@ -156,14 +156,7 @@
     extension ISO.`9945`.Kernel.IO.Read.Error {
 
         internal static func current() -> Self {
-            let code = Error::Error.Code.captureErrno()
-            if let handleError = ISO.`9945`.Kernel.Descriptor.Validity.Error(code: code) {
-                return .handle(handleError)
-            }
-            if let blockingError = ISO.`9945`.Kernel.IO.Blocking.Error(code: code) {
-                return .blocking(blockingError)
-            }
-            return .platform(Error::Error(code: code))
+            Self(code: .captureErrno())
         }
     }
 #endif

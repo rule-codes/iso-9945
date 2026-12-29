@@ -19,6 +19,7 @@
 
     extension ISO.`9945`.Filename {
 
+        @inlinable
         public static var separator: Path.Char { 0x2F }
 
     }
@@ -46,11 +47,7 @@
                 if byte == UInt8(ascii: "/") { throw .containsPathSeparator }
                 if byte < 0x20 || byte == 0x7F { throw .containsControlCharacters }
             }
-            do throws(Path.Error) {
-                self.init(_units: try Path.Small<256>(validating: string))
-            } catch {
-                preconditionFailure("text already checked: \(error)")
-            }
+            self.init(unchecked: string)
         }
 
         @inlinable
@@ -71,11 +68,7 @@
 
         @inlinable
         public init(unchecked string: Swift::String) {
-            do throws(Path.Error) {
-                self.init(_units: try Path.Small<256>(validating: string))
-            } catch {
-                preconditionFailure("not a filename: \(string) (\(error))")
-            }
+            self.init(unchecked: string.utf8.span)
         }
     }
 
@@ -127,9 +120,9 @@
             _ filename: borrowing Self,
             into buffer: inout Buffer
         ) where Buffer.Element == Byte {
-            let view = filename.view
-            let units = unsafe UnsafeBufferPointer(start: view.pointer, count: filename.count)
-            unsafe buffer.append(contentsOf: units.lazy.map(Byte.init(bitPattern:)))
+            filename._units.content.withUnsafeBufferPointer { units in
+                unsafe buffer.append(contentsOf: units.lazy.map(Byte.init(bitPattern:)))
+            }
         }
     }
 #endif

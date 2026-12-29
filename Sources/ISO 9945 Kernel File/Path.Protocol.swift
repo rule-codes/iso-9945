@@ -45,9 +45,9 @@
         public var lastComponent: ISO.`9945`.Filename? {
             let end = _lastNonSeparator(before: view.count)
             guard end > 0 else { return nil }
-            let start = _lastSeparator(before: end).map { $0 + 1 } ?? 0
-            let span = unsafe Swift::Span<Path.Char>(_unsafeStart: view.pointer + start, count: end - start)
-            return ISO.`9945`.Filename(unchecked: span)
+            return ISO.`9945`.Filename(
+                unchecked: content.extracting(first: end).extracting(droppingFirst: _componentStart(before: end))
+            )
         }
 
         @inlinable
@@ -97,13 +97,8 @@
                 let dot: [Path.Char] = [0x2E]
                 return Self(dot.span)
             }
-            let count = _lastNonSeparator(before: view.count) - start
-            return unsafe Self(
-                count: Cardinal(UInt(count)),
-                initializingWith: { destination in
-                    unsafe destination.initialize(from: view.pointer + start, count: count)
-                }
-            )
+            let end = _lastNonSeparator(before: view.count)
+            return Self(content.extracting(first: end).extracting(droppingFirst: start))
         }
     }
 
@@ -125,20 +120,19 @@
 
         @inlinable
         package borrowing func _index<Other: Path.`Protocol` & ~Copyable>(after prefix: borrowing Other) -> Int? {
+            let units = content
+            let others = prefix.content
             var mine = _firstNonSeparator(from: 0)
             var theirs = prefix._firstNonSeparator(from: 0)
-            while theirs < prefix.view.count {
-                guard mine < view.count else { return nil }
-                let end = _firstSeparator(from: mine) ?? view.count
-                let theirEnd = prefix._firstSeparator(from: theirs) ?? prefix.view.count
-                guard end - mine == theirEnd - theirs else { return nil }
-                for offset in 0..<(end - mine) {
-                    guard unsafe view.pointer[mine + offset] == prefix.view.pointer[theirs + offset] else {
-                        return nil
-                    }
+            while theirs < others.count {
+                while theirs < others.count, others[theirs] != ISO.`9945`.Filename.separator {
+                    guard mine < units.count, units[mine] == others[theirs] else { return nil }
+                    mine += 1
+                    theirs += 1
                 }
-                mine = _firstNonSeparator(from: end)
-                theirs = prefix._firstNonSeparator(from: theirEnd)
+                guard mine == units.count || _isSeparator(at: mine) else { return nil }
+                mine = _firstNonSeparator(from: mine)
+                theirs = prefix._firstNonSeparator(from: theirs)
             }
             return mine
         }
@@ -170,22 +164,26 @@
 
         @inlinable
         package borrowing func _lastSeparator(before end: Int) -> Int? {
-            var index = end - 1
-            while index >= 0 {
-                if _isSeparator(at: index) { return index }
+            var index = end
+            while index > 0 {
                 index -= 1
+                if _isSeparator(at: index) { return index }
             }
             return nil
         }
 
         @inlinable
         package borrowing func _lastNonSeparator(before end: Int) -> Int {
-            var index = end - 1
-            while index >= 0 {
-                if !_isSeparator(at: index) { return index + 1 }
-                index -= 1
-            }
-            return 0
+            var index = end
+            while index > 0, _isSeparator(at: index - 1) { index -= 1 }
+            return index
+        }
+
+        @inlinable
+        package borrowing func _componentStart(before end: Int) -> Int {
+            var index = end
+            while index > 0, !_isSeparator(at: index - 1) { index -= 1 }
+            return index
         }
     }
 #endif

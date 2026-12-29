@@ -40,16 +40,15 @@
     extension ISO.`9945`.Kernel.Pipe {
 
         public static func pipe() throws(Error) -> Descriptors {
-            var fds: (Int32, Int32) = (0, 0)
+            var fds: [2 of Int32] = [0, 0]
+            var ends = fds.mutableSpan
 
-            let result = withUnsafeMutablePointer(to: &fds) { ptr in
-                unsafe ptr.withMemoryRebound(to: Int32.self, capacity: 2) { fdPtr in
-                    #if canImport(Darwin)
-                        unsafe Darwin.pipe(fdPtr)
-                    #elseif os(Linux)
-                        unsafe iso9945_pipe_close_on_exec(fdPtr)
-                    #endif
-                }
+            let result = ends.withUnsafeMutableBufferPointer { ends in
+                #if canImport(Darwin)
+                    unsafe Darwin.pipe(ends.baseAddress)
+                #elseif os(Linux)
+                    unsafe iso9945_pipe_close_on_exec(ends.baseAddress)
+                #endif
             }
 
             guard result == 0 else {
@@ -57,17 +56,17 @@
             }
 
             #if canImport(Darwin)
-                guard fcntl(fds.0, F_SETFD, FD_CLOEXEC) == 0, fcntl(fds.1, F_SETFD, FD_CLOEXEC) == 0 else {
+                guard fcntl(fds[0], F_SETFD, FD_CLOEXEC) == 0, fcntl(fds[1], F_SETFD, FD_CLOEXEC) == 0 else {
                     let error = Error.current()
-                    _ = Darwin.close(fds.0)
-                    _ = Darwin.close(fds.1)
+                    _ = Darwin.close(fds[0])
+                    _ = Darwin.close(fds[1])
                     throw error
                 }
             #endif
 
             return Descriptors(
-                read: ISO.`9945`.Kernel.Descriptor(_rawValue: fds.0),
-                write: ISO.`9945`.Kernel.Descriptor(_rawValue: fds.1)
+                read: ISO.`9945`.Kernel.Descriptor(_rawValue: fds[0]),
+                write: ISO.`9945`.Kernel.Descriptor(_rawValue: fds[1])
             )
         }
 

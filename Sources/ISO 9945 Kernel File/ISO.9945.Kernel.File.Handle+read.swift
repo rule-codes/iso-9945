@@ -11,10 +11,7 @@
             do throws(ISO.`9945`.Kernel.IO.Read.Error) {
                 return try unsafe ISO.`9945`.Kernel.IO.Read.read(descriptor, into: buffer)
             } catch {
-                if error.code.isInterrupted {
-                    throw .right(.occurred)
-                }
-                throw .left(ISO.`9945`.Kernel.File.Handle.Error(from: error, operation: .read))
+                throw Either(error)
             }
         }
 
@@ -26,10 +23,7 @@
             do throws(ISO.`9945`.Kernel.IO.Read.Error) {
                 return try unsafe ISO.`9945`.Kernel.IO.Read.pread(descriptor, into: buffer, at: offset)
             } catch {
-                if error.code.isInterrupted {
-                    throw .right(.occurred)
-                }
-                throw .left(ISO.`9945`.Kernel.File.Handle.Error(from: error, operation: .read))
+                throw Either(error)
             }
         }
     }
@@ -42,10 +36,7 @@
             do throws(ISO.`9945`.Kernel.IO.Read.Error) {
                 return try ISO.`9945`.Kernel.IO.Read.read(descriptor, into: &span)
             } catch {
-                if error.code.isInterrupted {
-                    throw .right(.occurred)
-                }
-                throw .left(ISO.`9945`.Kernel.File.Handle.Error(from: error, operation: .read))
+                throw Either(error)
             }
         }
 
@@ -56,10 +47,7 @@
             do throws(ISO.`9945`.Kernel.IO.Read.Error) {
                 return try ISO.`9945`.Kernel.IO.Read.pread(descriptor, into: &span, at: offset)
             } catch {
-                if error.code.isInterrupted {
-                    throw .right(.occurred)
-                }
-                throw .left(ISO.`9945`.Kernel.File.Handle.Error(from: error, operation: .read))
+                throw Either(error)
             }
         }
     }

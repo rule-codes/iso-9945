@@ -8,26 +8,7 @@
             _ path: borrowing Path.Borrowed,
             _ body: (Swift::Span<Path.Char>) -> R
         ) throws(Path.Canonical.Error) -> R {
-            try unsafe path.withUnsafePointer { cString throws(Path.Canonical.Error) in
-                let unsafePath = unsafe UnsafePointer<CChar>(cString)
-
-                let result = unsafe ISO_9945_C_Library::realpath(unsafePath, nil)
-
-                guard let result = unsafe result else {
-                    throw .current()
-                }
-
-                defer { unsafe free(result) }
-
-                var length = 0
-                while (unsafe result[length]) != 0 {
-                    length += 1
-                }
-
-                let u8Ptr = unsafe UnsafePointer<UInt8>(result)
-                let span = unsafe Span(_unsafeStart: u8Ptr, count: length)
-                return body(span)
-            }
+            try withCanonical(path) { body($0.span) }
         }
 
         public static func withCanonical<R: ~Copyable>(
@@ -46,8 +27,7 @@
                 defer { unsafe free(result) }
 
                 let u8Ptr = unsafe UnsafePointer<UInt8>(result)
-                let view = unsafe String.Borrowed(u8Ptr, count: String.count(of: u8Ptr))
-                return body(view)
+                return body(unsafe String.Borrowed(u8Ptr))
             }
         }
 

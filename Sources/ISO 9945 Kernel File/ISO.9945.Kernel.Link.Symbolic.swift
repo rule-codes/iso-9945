@@ -62,30 +62,7 @@
             at path: borrowing Path.Borrowed,
             _ body: (Swift::Span<Path.Char>) -> R
         ) throws(Error) -> R {
-            try unsafe path.withUnsafePointer { cPath throws(Error) in
-                var bufferSize = 256
-
-                while bufferSize <= 65536 {
-                    let buffer = UnsafeMutablePointer<CChar>.allocate(capacity: bufferSize)
-                    defer { unsafe buffer.deallocate() }
-
-                    let count = unsafe ISO_9945_C_Library::readlink(cPath, buffer, bufferSize)
-
-                    guard count >= 0 else {
-                        throw Error.currentRead()
-                    }
-
-                    if count < bufferSize {
-                        let u8Ptr = unsafe UnsafePointer<UInt8>(buffer)
-                        let span = unsafe Span(_unsafeStart: u8Ptr, count: count)
-                        return body(span)
-                    }
-
-                    bufferSize *= 2
-                }
-
-                throw .bufferTooSmall
-            }
+            try withTarget(at: path) { body($0.span) }
         }
 
         public static func withTarget<R: ~Copyable>(
@@ -93,10 +70,8 @@
             _ body: (borrowing String.Borrowed) -> R
         ) throws(Error) -> R {
             try unsafe path.withUnsafePointer { cPath throws(Error) in
-                var bufferSize = 256
-
-                while bufferSize <= 65536 {
-
+                for doublings in 0...8 {
+                    let bufferSize = 256 << doublings
                     let buffer = UnsafeMutablePointer<CChar>.allocate(capacity: bufferSize + 1)
                     defer { unsafe buffer.deallocate() }
 
@@ -109,11 +84,8 @@
                     if count < bufferSize {
                         unsafe buffer[count] = 0
                         let u8Ptr = unsafe UnsafePointer<UInt8>(buffer)
-                        let view = unsafe String.Borrowed(u8Ptr, count: Cardinal(UInt(count)))
-                        return body(view)
+                        return body(unsafe String.Borrowed(u8Ptr))
                     }
-
-                    bufferSize *= 2
                 }
 
                 throw .bufferTooSmall

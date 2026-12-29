@@ -1,4 +1,6 @@
 #if File
+    internal import Either
+
     extension ISO.`9945`.Kernel.File.Handle.Error {
         public init(
             from error: ISO.`9945`.Kernel.IO.Read.Error,
@@ -40,6 +42,18 @@
 
                 self = .platform(code: platformError.code, operation: operation)
             }
+        }
+    }
+
+    extension Either
+    where Left == ISO.`9945`.Kernel.File.Handle.Error, Right == ISO.`9945`.Kernel.Interrupt {
+
+        internal init(_ error: ISO.`9945`.Kernel.IO.Read.Error) {
+            self = error.code.isInterrupted ? .right(.occurred) : .left(Left(from: error, operation: .read))
+        }
+
+        internal init(_ error: ISO.`9945`.Kernel.IO.Write.Error) {
+            self = error.code.isInterrupted ? .right(.occurred) : .left(Left(from: error, operation: .write))
         }
     }
 #endif

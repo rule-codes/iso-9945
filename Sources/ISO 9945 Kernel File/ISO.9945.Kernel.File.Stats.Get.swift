@@ -13,7 +13,7 @@
             guard unsafe (ISO_9945_C_Library::fstat(fd, &sb) == 0) else {
                 throw Error(posixErrno: errno)
             }
-            return ISO.`9945`.Kernel.File.Stats(from: sb)
+            return try ISO.`9945`.Kernel.File.Stats(from: sb)
         }
     }
 
@@ -43,23 +43,11 @@
         internal static func get(
             unsafePath path: UnsafePointer<CChar>
         ) throws(Error) -> ISO.`9945`.Kernel.File.Stats {
-            #if canImport(Darwin)
-                var sb = Darwin.stat()
-                guard unsafe (stat(path, &sb) == 0) else {
-                    throw Error(posixErrno: errno)
-                }
-            #elseif canImport(Musl)
-                var sb = Musl.stat()
-                guard unsafe stat(path, &sb) == 0 else {
-                    throw Error(posixErrno: errno)
-                }
-            #elseif canImport(Glibc)
-                var sb = Glibc.stat()
-                guard unsafe stat(path, &sb) == 0 else {
-                    throw Error(posixErrno: errno)
-                }
-            #endif
-            return ISO.`9945`.Kernel.File.Stats(from: sb)
+            var sb = ISO_9945_C_Library::stat()
+            guard unsafe (ISO_9945_C_Library::stat(path, &sb) == 0) else {
+                throw Error(posixErrno: errno)
+            }
+            return try ISO.`9945`.Kernel.File.Stats(from: sb)
         }
 
         public static func lget(
@@ -80,23 +68,11 @@
         internal static func lget(
             unsafePath path: UnsafePointer<CChar>
         ) throws(Error) -> ISO.`9945`.Kernel.File.Stats {
-            #if canImport(Darwin)
-                var sb = Darwin.stat()
-                guard unsafe (Darwin.lstat(path, &sb) == 0) else {
-                    throw Error(posixErrno: errno)
-                }
-            #elseif canImport(Musl)
-                var sb = Musl.stat()
-                guard unsafe Musl.lstat(path, &sb) == 0 else {
-                    throw Error(posixErrno: errno)
-                }
-            #elseif canImport(Glibc)
-                var sb = Glibc.stat()
-                guard unsafe Glibc.lstat(path, &sb) == 0 else {
-                    throw Error(posixErrno: errno)
-                }
-            #endif
-            return ISO.`9945`.Kernel.File.Stats(from: sb)
+            var sb = ISO_9945_C_Library::stat()
+            guard unsafe (ISO_9945_C_Library::lstat(path, &sb) == 0) else {
+                throw Error(posixErrno: errno)
+            }
+            return try ISO.`9945`.Kernel.File.Stats(from: sb)
         }
     }
 
@@ -112,26 +88,28 @@
         }
     }
 
+    extension Time::Time.Instant {
+
+        internal init(status time: timespec) throws(ISO.`9945`.Kernel.File.Stats.Error) {
+            do throws(Time::Time.Instant.Error) {
+                try self.init(
+                    secondsSinceUnixEpoch: Int64(time.tv_sec),
+                    nanosecondFraction: Int32(clamping: time.tv_nsec)
+                )
+            } catch {
+                throw .platform(Error::Error(code: .EOVERFLOW))
+            }
+        }
+    }
+
     #if canImport(Darwin)
         extension ISO.`9945`.Kernel.File.Stats {
 
             // SOURCE: POSIX.1-2024, sys/stat.h, st_atim, st_mtim, st_ctim; Darwin spells them st_*timespec.
-            internal init(from sb: Darwin.stat) {
-                let atime = Time::Time.Instant(
-                    _unchecked: (),
-                    secondsSinceUnixEpoch: Int64(sb.st_atimespec.tv_sec),
-                    nanosecondFraction: Int32(sb.st_atimespec.tv_nsec)
-                )
-                let mtime = Time::Time.Instant(
-                    _unchecked: (),
-                    secondsSinceUnixEpoch: Int64(sb.st_mtimespec.tv_sec),
-                    nanosecondFraction: Int32(sb.st_mtimespec.tv_nsec)
-                )
-                let ctime = Time::Time.Instant(
-                    _unchecked: (),
-                    secondsSinceUnixEpoch: Int64(sb.st_ctimespec.tv_sec),
-                    nanosecondFraction: Int32(sb.st_ctimespec.tv_nsec)
-                )
+            internal init(from sb: Darwin.stat) throws(Error) {
+                let atime = try Time::Time.Instant(status: sb.st_atimespec)
+                let mtime = try Time::Time.Instant(status: sb.st_mtimespec)
+                let ctime = try Time::Time.Instant(status: sb.st_ctimespec)
 
                 self.init(
                     size: ISO.`9945`.Kernel.File.Size(Int64(sb.st_size)),
@@ -153,22 +131,10 @@
     #elseif canImport(Glibc)
         extension ISO.`9945`.Kernel.File.Stats {
 
-            internal init(from sb: Glibc.stat) {
-                let atime = Time::Time.Instant(
-                    _unchecked: (),
-                    secondsSinceUnixEpoch: Int64(sb.st_atim.tv_sec),
-                    nanosecondFraction: Int32(sb.st_atim.tv_nsec)
-                )
-                let mtime = Time::Time.Instant(
-                    _unchecked: (),
-                    secondsSinceUnixEpoch: Int64(sb.st_mtim.tv_sec),
-                    nanosecondFraction: Int32(sb.st_mtim.tv_nsec)
-                )
-                let ctime = Time::Time.Instant(
-                    _unchecked: (),
-                    secondsSinceUnixEpoch: Int64(sb.st_ctim.tv_sec),
-                    nanosecondFraction: Int32(sb.st_ctim.tv_nsec)
-                )
+            internal init(from sb: Glibc.stat) throws(Error) {
+                let atime = try Time::Time.Instant(status: sb.st_atim)
+                let mtime = try Time::Time.Instant(status: sb.st_mtim)
+                let ctime = try Time::Time.Instant(status: sb.st_ctim)
 
                 self.init(
                     size: ISO.`9945`.Kernel.File.Size(Int64(sb.st_size)),
@@ -190,22 +156,10 @@
     #elseif canImport(Musl)
         extension ISO.`9945`.Kernel.File.Stats {
 
-            internal init(from sb: Musl.stat) {
-                let atime = Time::Time.Instant(
-                    _unchecked: (),
-                    secondsSinceUnixEpoch: Int64(sb.st_atim.tv_sec),
-                    nanosecondFraction: Int32(sb.st_atim.tv_nsec)
-                )
-                let mtime = Time::Time.Instant(
-                    _unchecked: (),
-                    secondsSinceUnixEpoch: Int64(sb.st_mtim.tv_sec),
-                    nanosecondFraction: Int32(sb.st_mtim.tv_nsec)
-                )
-                let ctime = Time::Time.Instant(
-                    _unchecked: (),
-                    secondsSinceUnixEpoch: Int64(sb.st_ctim.tv_sec),
-                    nanosecondFraction: Int32(sb.st_ctim.tv_nsec)
-                )
+            internal init(from sb: Musl.stat) throws(Error) {
+                let atime = try Time::Time.Instant(status: sb.st_atim)
+                let mtime = try Time::Time.Instant(status: sb.st_mtim)
+                let ctime = try Time::Time.Instant(status: sb.st_ctim)
 
                 self.init(
                     size: ISO.`9945`.Kernel.File.Size(Int64(sb.st_size)),

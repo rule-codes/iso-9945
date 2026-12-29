@@ -33,7 +33,12 @@
     extension ISO.`9945`.Kernel.File.System.Stats {
 
         public var available: UInt64 {
-            UInt64(UInt(Int(bitPattern: availableBlocks.underlying))).multipliedReportingOverflow(by: blockSize.underlying).partialValue
+            get throws(Error) {
+                let blocks = UInt64(UInt(bitPattern: Int(bitPattern: availableBlocks.underlying)))
+                let bytes = blocks.multipliedReportingOverflow(by: blockSize.underlying)
+                guard !bytes.overflow else { throw .platform(Error::Error(code: .EOVERFLOW)) }
+                return bytes.partialValue
+            }
         }
     }
 #endif
