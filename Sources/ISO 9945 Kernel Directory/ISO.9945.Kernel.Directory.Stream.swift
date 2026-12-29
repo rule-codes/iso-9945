@@ -8,13 +8,13 @@
         @safe
         public final class Stream {
             #if canImport(Darwin)
-                private var dir: UnsafeMutablePointer<DIR>?
+                var dir: UnsafeMutablePointer<DIR>?
 
                 init(dir: UnsafeMutablePointer<DIR>) {
                     unsafe self.dir = dir
                 }
             #else
-                private var dir: OpaquePointer?
+                var dir: OpaquePointer?
 
                 init(dir: OpaquePointer) {
                     unsafe self.dir = dir
