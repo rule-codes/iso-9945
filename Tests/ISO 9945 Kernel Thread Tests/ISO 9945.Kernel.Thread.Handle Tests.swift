@@ -15,4 +15,17 @@ extension `ISO.9945.Kernel.Thread.Handle Tests` {
 }
 
 extension `ISO.9945.Kernel.Thread.Handle Tests`.Test.Unit {
+    @Test
+    func `a relinquished thread is another than the caller and is joined by its identity`() throws {
+        let handle = try ISO.`9945`.Kernel.Thread.create {}
+        let identity = handle.relinquish()
+        #expect(identity != .current)
+        #expect(identity == ISO.`9945`.Kernel.Thread.Handle.Identity(bitPattern: identity.bitPattern))
+        try identity.join()
+    }
+
+    @Test
+    func `the current identity equals itself`() {
+        #expect(ISO.`9945`.Kernel.Thread.Handle.Identity.current == .current)
+    }
 }
