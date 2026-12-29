@@ -37,30 +37,25 @@
             var offset = 0
             var message = iso9945_control()
             while unsafe iso9945_control_decode(buffer.baseAddress, buffer.count, &offset, &message) == 1 {
-                if let decoded = Self(message) {
-                    messages.append(decoded)
-                }
+                messages.append(Self(message))
             }
         }
 
-        private init?(_ message: iso9945_control) {
+        private init(_ message: iso9945_control) {
             let family = ISO.`9945`.Kernel.Socket.Address.Family(rawValue: message.family)
             let interface = ISO.`9945`.Kernel.Socket.Interface.Index(rawValue: message.iso9945_index)
             switch message.kind {
             case 1:
                 self = .trafficClass(TrafficClass(rawValue: message.octet), family)
 
-            case 2 where family == .inet6:
+            case _ where family == .inet6:
                 self = .packet(.ipv6(local: ISO.`9945`.Kernel.Socket.Address.IPv6(address: message.address), interface: interface))
 
-            case 2:
+            default:
                 let octets = Swift::withUnsafeBytes(of: message.address) { bytes in
                     unsafe bytes.loadUnaligned(as: UInt32.self)
                 }
                 self = .packet(.ipv4(local: IETF.RFC.`791`.IPv4.Address(bigEndian: octets), interface: interface))
-
-            default:
-                return nil
             }
         }
     }

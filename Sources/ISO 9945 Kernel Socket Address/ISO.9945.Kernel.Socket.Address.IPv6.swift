@@ -7,7 +7,7 @@ extension ISO.`9945`.Kernel.Socket.Address {
 
         public init(port: IETF.RFC.`768`.Port = 0) {
             self.cValue = sockaddr_in6()
-            self.cValue.sin6_family = sa_family_t(AF_INET6)
+            self.cValue.sin6_family = sa_family_t(truncatingIfNeeded: AF_INET6)
             self.cValue.sin6_port = port.bigEndian
         }
 
@@ -21,7 +21,7 @@ extension ISO.`9945`.Kernel.Socket.Address {
             scopeId: UInt32 = 0
         ) {
             self.cValue = sockaddr_in6()
-            self.cValue.sin6_family = sa_family_t(AF_INET6)
+            self.cValue.sin6_family = sa_family_t(truncatingIfNeeded: AF_INET6)
             self.cValue.sin6_port = port.bigEndian
             self.cValue.sin6_flowinfo = flowInfo
             self.cValue.sin6_scope_id = scopeId
@@ -96,17 +96,16 @@ extension ISO.`9945`.Kernel.Socket.Address.IPv6 {
             UInt16, UInt16, UInt16, UInt16
         )
     {
-        withUnsafeBytes(of: cValue.sin6_addr) { bytes in
-            func segment(_ offset: Int) -> UInt16 {
-                let high = unsafe UInt16(bytes[offset])
-                let low = unsafe UInt16(bytes[offset + 1])
-                return high << 8 | low
-            }
-            return (
-                segment(0), segment(2), segment(4), segment(6),
-                segment(8), segment(10), segment(12), segment(14)
-            )
+        func segment(_ high: UInt8, _ low: UInt8) -> UInt16 {
+            UInt16(high) << 8 | UInt16(low)
         }
+        let octets = octets
+        return (
+            segment(octets.0, octets.1), segment(octets.2, octets.3),
+            segment(octets.4, octets.5), segment(octets.6, octets.7),
+            segment(octets.8, octets.9), segment(octets.10, octets.11),
+            segment(octets.12, octets.13), segment(octets.14, octets.15)
+        )
     }
 
     public var octets:
@@ -146,13 +145,6 @@ extension ISO.`9945`.Kernel.Socket.Address.IPv6 {
 extension ISO.`9945`.Kernel.Socket.Address.IPv6 {
 
     public var storage: ISO.`9945`.Kernel.Socket.Address.Storage {
-        var result = ISO.`9945`.Kernel.Socket.Address.Storage()
-        withUnsafePointer(to: cValue) { src in
-            withUnsafeMutablePointer(to: &result.cValue) { dst in
-                unsafe UnsafeMutableRawPointer(dst)
-                    .copyMemory(from: src, byteCount: MemoryLayout<sockaddr_in6>.size)
-            }
-        }
-        return result
+        ISO.`9945`.Kernel.Socket.Address.Storage(copying: cValue)
     }
 }

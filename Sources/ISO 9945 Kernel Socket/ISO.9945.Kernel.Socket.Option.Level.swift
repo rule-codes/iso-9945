@@ -16,11 +16,11 @@
 
         public static let socket = Self(rawValue: SOL_SOCKET)
 
-        public static let tcp = Self(rawValue: Int32(IPPROTO_TCP))
+        public static let tcp = Self(rawValue: Int32(truncatingIfNeeded: IPPROTO_TCP))
 
-        public static let ip = Self(rawValue: Int32(IPPROTO_IP))
+        public static let ip = Self(rawValue: Int32(truncatingIfNeeded: IPPROTO_IP))
 
-        public static let ipv6 = Self(rawValue: Int32(IPPROTO_IPV6))
+        public static let ipv6 = Self(rawValue: Int32(truncatingIfNeeded: IPPROTO_IPV6))
     }
 
     extension Int32 {

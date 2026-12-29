@@ -37,14 +37,14 @@
                     pointer: UnsafeMutableRawPointer(cValue.msg_iov)?.assumingMemoryBound(
                         to: ISO.`9945`.Kernel.IO.Vector.Segment.self
                     ),
-                    count: Cardinal(UInt(cValue.msg_iovlen))
+                    count: Cardinal(UInt(clamping: cValue.msg_iovlen))
                 )
             }
             set {
                 unsafe cValue.msg_iov = UnsafeMutableRawPointer(newValue.pointer)?.assumingMemoryBound(
                     to: iovec.self
                 )
-                unsafe cValue.msg_iovlen = numericCast(Int(bitPattern: newValue.count))
+                unsafe cValue.msg_iovlen = .init(clamping: UInt(newValue.count))
             }
         }
 
@@ -54,14 +54,14 @@
                     pointer: cValue.msg_control.map { start in
                         unsafe UnsafeMutableRawBufferPointer(
                             start: start,
-                            count: Int(cValue.msg_controllen)
+                            count: Int(clamping: UInt(clamping: cValue.msg_controllen))
                         )
                     }
                 )
             }
             set {
                 unsafe cValue.msg_control = newValue.pointer?.baseAddress
-                unsafe cValue.msg_controllen = unsafe numericCast(newValue.pointer?.count ?? 0)
+                unsafe cValue.msg_controllen = .init(clamping: newValue.pointer?.count ?? 0)
             }
         }
 

@@ -4,6 +4,8 @@
     import ISO_9945_Kernel_Socket_Address
     import Testing
 
+    import ISO_9945_C_Library
+
     @Suite struct `ISO.9945.Kernel.Socket.Option.Linger.Value Tests` {
         typealias Socket = ISO.`9945`.Kernel.Socket
 
@@ -31,6 +33,19 @@
             let socket = try Socket.Create.create(domain: .inet, kind: .stream)
             #expect(throws: Socket.Error.self) {
                 try Socket.Option.set(socket, level: .socket, name: .linger, value: .enabled(.seconds(-1)))
+            }
+        }
+
+        @Test
+        func `a linger interval past the largest number of seconds is refused`() throws {
+            let socket = try Socket.Create.create(domain: .inet, kind: .stream)
+            let largest = Duration.seconds(Int32.max)
+            try Socket.Option.set(socket, level: .socket, name: .linger, value: .enabled(largest - .nanoseconds(1)))
+            let longest = Duration.seconds(Int64.max)
+            for tooLong in [largest + .nanoseconds(1), longest, longest + longest] {
+                #expect(throws: Socket.Error(code: .posix(EINVAL))) {
+                    try Socket.Option.set(socket, level: .socket, name: .linger, value: .enabled(tooLong))
+                }
             }
         }
     }

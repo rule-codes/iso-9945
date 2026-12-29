@@ -41,13 +41,7 @@ extension ISO.`9945`.Kernel.Socket.Address.Info.List {
             }
         }
 
-        guard code == 0 else {
-            let failure = ISO.`9945`.Kernel.Socket.Address.Info.Error(code: code)
-            if let head = unsafe head {
-                unsafe freeaddrinfo(head)
-            }
-            throw failure
-        }
+        guard code == 0 else { throw ISO.`9945`.Kernel.Socket.Address.Info.Error(code: code) }
         return unsafe Self(head: head)
     }
 
@@ -84,10 +78,11 @@ extension ISO.`9945`.Kernel.Socket.Address.Info.List {
 
     private static func address(of value: addrinfo) -> ISO.`9945`.Kernel.Socket.Address.Storage {
         var storage = ISO.`9945`.Kernel.Socket.Address.Storage()
-        guard let source = unsafe value.ai_addr else { return storage }
-        unsafe storage.withUnsafeMutableBytes { destination, capacity in
-            let count = unsafe min(Int(value.ai_addrlen), Int(capacity))
-            unsafe destination.copyMemory(from: UnsafeRawPointer(source), byteCount: count)
+        if let source = unsafe value.ai_addr {
+            unsafe storage.withUnsafeMutableBytes { destination, capacity in
+                let count = unsafe min(Int(value.ai_addrlen), Int(capacity))
+                unsafe destination.copyMemory(from: UnsafeRawPointer(source), byteCount: count)
+            }
         }
         return storage
     }

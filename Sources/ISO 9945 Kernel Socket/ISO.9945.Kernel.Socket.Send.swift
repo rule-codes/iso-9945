@@ -58,7 +58,7 @@
                         fd,
                         buffer.baseAddress ?? UnsafeRawPointer(fallback),
                         buffer.count,
-                        Int32(options)
+                        flags(options)
                     )
                 }
                 return try ISO.`9945`.Kernel.Syscall.count(result, orThrow: ISO.`9945`.Kernel.Socket.Error.current())
@@ -82,7 +82,7 @@
                             fd,
                             buffer.baseAddress ?? UnsafeRawPointer(fallback),
                             buffer.count,
-                            Int32(options),
+                            flags(options),
                             sockaddrPtr,
                             socklen_t(clamping: UInt(addressLength))
                         )
@@ -100,10 +100,21 @@
             let result = unsafe sendmsg(
                 fd,
                 &header.cValue,
-                Int32(options)
+                flags(options)
             )
 
             return try ISO.`9945`.Kernel.Syscall.count(result, orThrow: ISO.`9945`.Kernel.Socket.Error.current())
+        }
+    }
+
+    extension ISO.`9945`.Kernel.Socket.Send {
+
+        internal static func flags(_ options: ISO.`9945`.Kernel.Socket.Message.Options) -> Int32 {
+            #if canImport(Darwin)
+                Int32(options)
+            #else
+                Int32(options.union(.noSignal))
+            #endif
         }
     }
 

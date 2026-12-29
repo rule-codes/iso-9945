@@ -29,7 +29,7 @@ extension ISO.`9945`.Kernel.Socket.Address.Storage {
         _ body: (UnsafeRawPointer, UInt32) throws(E) -> R
     ) throws(E) -> R {
         try Swift::withUnsafePointer(to: cValue) { (pointer: UnsafePointer<sockaddr_storage>) throws(E) -> R in
-            try unsafe body(UnsafeRawPointer(pointer), UInt32(MemoryLayout<sockaddr_storage>.size))
+            try unsafe body(UnsafeRawPointer(pointer), UInt32(clamping: MemoryLayout<sockaddr_storage>.size))
         }
     }
 
@@ -39,7 +39,7 @@ extension ISO.`9945`.Kernel.Socket.Address.Storage {
     ) throws(E) -> R {
         try Swift::withUnsafeMutablePointer(to: &cValue) {
             (pointer: UnsafeMutablePointer<sockaddr_storage>) throws(E) -> R in
-            try unsafe body(UnsafeMutableRawPointer(pointer), UInt32(MemoryLayout<sockaddr_storage>.size))
+            try unsafe body(UnsafeMutableRawPointer(pointer), UInt32(clamping: MemoryLayout<sockaddr_storage>.size))
         }
     }
 }
@@ -49,14 +49,7 @@ extension ISO.`9945`.Kernel.Socket.Address.Storage {
     public var ipv4: ISO.`9945`.Kernel.Socket.Address.IPv4? {
         guard family == .inet else { return nil }
         var result = ISO.`9945`.Kernel.Socket.Address.IPv4()
-        unsafe withUnsafeBytes { source, capacity in
-            Swift::withUnsafeMutableBytes(of: &result.cValue) { destination in
-                let count = min(MemoryLayout<sockaddr_in>.size, Int(capacity))
-                unsafe destination.copyMemory(
-                    from: UnsafeRawBufferPointer(start: source, count: count)
-                )
-            }
-        }
+        copy(into: &result.cValue)
         return result
     }
 }
@@ -66,14 +59,7 @@ extension ISO.`9945`.Kernel.Socket.Address.Storage {
     public var ipv6: ISO.`9945`.Kernel.Socket.Address.IPv6? {
         guard family == .inet6 else { return nil }
         var result = ISO.`9945`.Kernel.Socket.Address.IPv6()
-        unsafe withUnsafeBytes { source, capacity in
-            Swift::withUnsafeMutableBytes(of: &result.cValue) { destination in
-                let count = min(MemoryLayout<sockaddr_in6>.size, Int(capacity))
-                unsafe destination.copyMemory(
-                    from: UnsafeRawBufferPointer(start: source, count: count)
-                )
-            }
-        }
+        copy(into: &result.cValue)
         return result
     }
 }
@@ -83,14 +69,33 @@ extension ISO.`9945`.Kernel.Socket.Address.Storage {
     public var unix: ISO.`9945`.Kernel.Socket.Address.Unix? {
         guard family == .unix else { return nil }
         var result = ISO.`9945`.Kernel.Socket.Address.Unix()
-        unsafe withUnsafeBytes { source, capacity in
-            Swift::withUnsafeMutableBytes(of: &result.cValue) { destination in
-                let count = min(MemoryLayout<sockaddr_un>.size, Int(capacity))
-                unsafe destination.copyMemory(
-                    from: UnsafeRawBufferPointer(start: source, count: count)
-                )
+        copy(into: &result.cValue)
+        return result
+    }
+}
+
+extension ISO.`9945`.Kernel.Socket.Address.Storage {
+
+    internal init<Address>(copying address: Address) {
+        self.init()
+        withUnsafePointer(to: address) { source in
+            withUnsafeMutablePointer(to: &cValue) { destination in
+                unsafe UnsafeMutableRawPointer(destination)
+                    .copyMemory(from: source, byteCount: Self.count(of: Address.self))
             }
         }
-        return result
+    }
+
+    private func copy<Address>(into address: inout Address) {
+        withUnsafePointer(to: cValue) { source in
+            withUnsafeMutablePointer(to: &address) { destination in
+                unsafe UnsafeMutableRawPointer(destination)
+                    .copyMemory(from: source, byteCount: Self.count(of: Address.self))
+            }
+        }
+    }
+
+    private static func count<Address>(of address: Address.Type) -> Int {
+        min(MemoryLayout<Address>.size, MemoryLayout<sockaddr_storage>.size)
     }
 }

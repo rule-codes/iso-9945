@@ -28,33 +28,33 @@
         }
 
         private func change(fd: Int32, joining: Int32) throws(ISO.`9945`.Kernel.Socket.Error) {
-            let result: Int32
-            switch self {
-            case .ipv4(let group, let interface):
-                var octets = group.bigEndian
-                result = withUnsafeBytes(of: &octets) { bytes in
-                    unsafe iso9945_membership(
-                        fd,
-                        Int32(ISO.`9945`.Kernel.Socket.Address.Family.inet),
-                        bytes.baseAddress?.assumingMemoryBound(to: UInt8.self),
-                        UInt32(interface),
-                        joining
-                    )
-                }
+            let result =
+                switch self {
+                case .ipv4(let group, let interface):
+                    Self.change(fd: fd, family: .inet, group: group.bigEndian, interface: interface, joining: joining)
 
-            case .ipv6(let group, let interface):
-                var octets = group.octets
-                result = withUnsafeBytes(of: &octets) { bytes in
-                    unsafe iso9945_membership(
-                        fd,
-                        Int32(ISO.`9945`.Kernel.Socket.Address.Family.inet6),
-                        bytes.baseAddress?.assumingMemoryBound(to: UInt8.self),
-                        UInt32(interface),
-                        joining
-                    )
+                case .ipv6(let group, let interface):
+                    Self.change(fd: fd, family: .inet6, group: group.octets, interface: interface, joining: joining)
                 }
-            }
             guard result == 0 else { throw ISO.`9945`.Kernel.Socket.Error.current() }
+        }
+
+        private static func change<Group: BitwiseCopyable>(
+            fd: Int32,
+            family: ISO.`9945`.Kernel.Socket.Address.Family,
+            group: Group,
+            interface: ISO.`9945`.Kernel.Socket.Interface.Index,
+            joining: Int32
+        ) -> Int32 {
+            withUnsafeBytes(of: group) { bytes in
+                unsafe iso9945_membership(
+                    fd,
+                    Int32(family),
+                    bytes.baseAddress?.assumingMemoryBound(to: UInt8.self),
+                    UInt32(interface),
+                    joining
+                )
+            }
         }
     }
 #endif

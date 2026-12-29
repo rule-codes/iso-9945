@@ -22,21 +22,21 @@
             _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
             address: ISO.`9945`.Kernel.Socket.Address.IPv4
         ) throws(ISO.`9945`.Kernel.Socket.Error) {
-            try connect(fd: descriptor._rawValue, address: address)
+            try connect(fd: descriptor._rawValue, address: address.storage, length: ISO.`9945`.Kernel.Socket.Address.IPv4.size)
         }
 
         public static func connect(
             _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
             address: ISO.`9945`.Kernel.Socket.Address.IPv6
         ) throws(ISO.`9945`.Kernel.Socket.Error) {
-            try connect(fd: descriptor._rawValue, address: address)
+            try connect(fd: descriptor._rawValue, address: address.storage, length: ISO.`9945`.Kernel.Socket.Address.IPv6.size)
         }
 
         public static func connect(
             _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
             address: ISO.`9945`.Kernel.Socket.Address.Unix
         ) throws(ISO.`9945`.Kernel.Socket.Error) {
-            try connect(fd: descriptor._rawValue, address: address)
+            try connect(fd: descriptor._rawValue, address: address.storage, length: address.length)
         }
     }
 
@@ -62,36 +62,6 @@
                 }
                 throw ISO.`9945`.Kernel.Socket.Error.current()
             }
-        }
-
-        internal static func connect(
-            fd: Int32,
-            address: ISO.`9945`.Kernel.Socket.Address.IPv4
-        ) throws(ISO.`9945`.Kernel.Socket.Error) {
-            try connect(
-                fd: fd,
-                address: address.storage,
-                length: ISO.`9945`.Kernel.Socket.Address.IPv4.size
-            )
-        }
-
-        internal static func connect(
-            fd: Int32,
-            address: ISO.`9945`.Kernel.Socket.Address.IPv6
-        ) throws(ISO.`9945`.Kernel.Socket.Error) {
-            try connect(
-                fd: fd,
-                address: address.storage,
-                length: ISO.`9945`.Kernel.Socket.Address.IPv6.size
-            )
-        }
-
-        internal static func connect(
-            fd: Int32,
-            address: ISO.`9945`.Kernel.Socket.Address.Unix
-        ) throws(ISO.`9945`.Kernel.Socket.Error) {
-
-            try connect(fd: fd, address: address.storage, length: address.length)
         }
     }
 

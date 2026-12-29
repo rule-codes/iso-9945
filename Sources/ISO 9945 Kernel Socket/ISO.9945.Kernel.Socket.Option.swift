@@ -53,20 +53,7 @@
             name: Int32
         ) throws(ISO.`9945`.Kernel.Socket.Error) -> Int32 {
             var value: Int32 = 0
-            var len = socklen_t(MemoryLayout<Int32>.size)
-
-            let rc = unsafe getsockopt(
-                fd,
-                Int32(level),
-                name,
-                &value,
-                &len
-            )
-
-            guard rc == 0 else {
-                throw ISO.`9945`.Kernel.Socket.Error.current()
-            }
-
+            try read(fd: fd, level: level, name: name, into: &value)
             return value
         }
 
@@ -76,18 +63,7 @@
             name: Int32,
             value: Int32
         ) throws(ISO.`9945`.Kernel.Socket.Error) {
-            var val = value
-            let rc = unsafe setsockopt(
-                fd,
-                Int32(level),
-                name,
-                &val,
-                socklen_t(MemoryLayout<Int32>.size)
-            )
-
-            guard rc == 0 else {
-                throw ISO.`9945`.Kernel.Socket.Error.current()
-            }
+            try write(fd: fd, level: level, name: name, value: value)
         }
     }
 
@@ -109,6 +85,31 @@
             enabled: Bool
         ) throws(ISO.`9945`.Kernel.Socket.Error) {
             try set(fd: fd, level: level, name: name, value: enabled ? 1 : 0)
+        }
+    }
+
+    extension ISO.`9945`.Kernel.Socket.Option {
+
+        internal static func read<Value: BitwiseCopyable>(
+            fd: Int32,
+            level: Level,
+            name: Int32,
+            into value: inout Value
+        ) throws(ISO.`9945`.Kernel.Socket.Error) {
+            var length = socklen_t(clamping: MemoryLayout<Value>.size)
+            let result = unsafe getsockopt(fd, Int32(level), name, &value, &length)
+            guard result == 0 else { throw ISO.`9945`.Kernel.Socket.Error.current() }
+        }
+
+        internal static func write<Value: BitwiseCopyable>(
+            fd: Int32,
+            level: Level,
+            name: Int32,
+            value: Value
+        ) throws(ISO.`9945`.Kernel.Socket.Error) {
+            var value = value
+            let result = unsafe setsockopt(fd, Int32(level), name, &value, socklen_t(clamping: MemoryLayout<Value>.size))
+            guard result == 0 else { throw ISO.`9945`.Kernel.Socket.Error.current() }
         }
     }
 #endif

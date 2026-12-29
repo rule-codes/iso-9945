@@ -14,25 +14,25 @@ extension ISO.`9945`.Kernel.Socket {
 extension ISO.`9945`.Kernel.Socket.Kind {
 
     #if canImport(Glibc)
-        public static let stream = Self(rawValue: Int32(SOCK_STREAM.rawValue))
+        public static let stream = Self(rawValue: Int32(truncatingIfNeeded: SOCK_STREAM.rawValue))
     #else
         public static let stream = Self(rawValue: Int32(SOCK_STREAM))
     #endif
 
     #if canImport(Glibc)
-        public static let datagram = Self(rawValue: Int32(SOCK_DGRAM.rawValue))
+        public static let datagram = Self(rawValue: Int32(truncatingIfNeeded: SOCK_DGRAM.rawValue))
     #else
         public static let datagram = Self(rawValue: Int32(SOCK_DGRAM))
     #endif
 
     #if canImport(Glibc)
-        public static let raw = Self(rawValue: Int32(SOCK_RAW.rawValue))
+        public static let raw = Self(rawValue: Int32(truncatingIfNeeded: SOCK_RAW.rawValue))
     #else
         public static let raw = Self(rawValue: Int32(SOCK_RAW))
     #endif
 
     #if canImport(Glibc)
-        public static let sequencedPacket = Self(rawValue: Int32(SOCK_SEQPACKET.rawValue))
+        public static let sequencedPacket = Self(rawValue: Int32(truncatingIfNeeded: SOCK_SEQPACKET.rawValue))
     #else
         public static let sequencedPacket = Self(rawValue: Int32(SOCK_SEQPACKET))
     #endif

@@ -38,5 +38,13 @@
             let names = try Socket.Interface.all().map(\.name)
             #expect(Set(names).count == names.count)
         }
+
+        #if os(Linux)
+            @Test
+            func `the loopback interface of Linux takes no multicast`() throws {
+                let loopback = try #require(try Socket.Interface.all().first { $0.name == "lo" })
+                #expect(!loopback.isMulticast)
+            }
+        #endif
     }
 #endif

@@ -39,8 +39,8 @@
                         }
                     }
                 }
-                guard found == 1 else { return interfaces }
-                let name = unsafe Swift::String(cString: entry.name)
+                guard found == 1, let start = unsafe entry.name else { return interfaces }
+                let name = unsafe Swift::String(cString: start)
                 let position: Int
                 if let known = positions[name] {
                     position = known
@@ -52,14 +52,13 @@
                     interfaces.append(Self(name: name, index: index, isMulticast: isMulticast, assignments: []))
                 }
                 guard unsafe entry.family != 0 else { continue }
-                let masked = unsafe entry.iso9945_masked != 0
-                let kind = unsafe entry.iso9945_peer
                 interfaces[position].assignments.append(
                     Assignment(
                         address: address,
-                        netmask: masked ? netmask : nil,
-                        broadcast: kind == 1 ? peer : nil,
-                        destination: kind == 2 ? peer : nil
+                        netmask: netmask,
+                        peer: peer,
+                        isMasked: unsafe entry.iso9945_masked != 0,
+                        kind: unsafe entry.iso9945_peer
                     )
                 )
             }

@@ -15,7 +15,7 @@
                 (room: UnsafeMutableRawBufferPointer) throws(ISO.`9945`.Kernel.Socket.Error) -> Datagram in
                 let received = try unsafe datagram(fd: fd, into: &output, room: room)
                 unsafe ISO.`9945`.Kernel.Socket.Message.Control.decode(
-                    UnsafeRawBufferPointer(rebasing: room[..<received.used]),
+                    UnsafeRawBufferPointer(rebasing: room.prefix(Int(clamping: received.used))),
                     into: &control
                 )
                 return received.datagram

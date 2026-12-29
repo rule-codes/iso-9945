@@ -7,7 +7,7 @@ extension ISO.`9945`.Kernel.Socket.Address {
 
         public init() {
             self.cValue = sockaddr_un()
-            self.cValue.sun_family = sa_family_t(AF_UNIX)
+            self.cValue.sun_family = sa_family_t(truncatingIfNeeded: AF_UNIX)
         }
     }
 }
@@ -24,26 +24,16 @@ extension ISO.`9945`.Kernel.Socket.Address.Unix {
 
     public var length: ISO.`9945`.Kernel.Socket.Address.Length {
         let pathLength = withUnsafeBytes(of: cValue.sun_path) { bytes in
-            var length = 0
-            while length < bytes.count && (unsafe bytes[length]) != 0 {
-                length += 1
-            }
-            return length
+            unsafe bytes.prefix { $0 != 0 }.count
         }
-        return ISO.`9945`.Kernel.Socket.Address.Length(UInt(Self.pathOffset + pathLength + 1))
+        let terminated = Self.pathOffset &+ pathLength &+ 1
+        return ISO.`9945`.Kernel.Socket.Address.Length(UInt(clamping: min(terminated, MemoryLayout<sockaddr_un>.size)))
     }
 }
 
 extension ISO.`9945`.Kernel.Socket.Address.Unix {
 
     public var storage: ISO.`9945`.Kernel.Socket.Address.Storage {
-        var result = ISO.`9945`.Kernel.Socket.Address.Storage()
-        withUnsafePointer(to: cValue) { src in
-            withUnsafeMutablePointer(to: &result.cValue) { dst in
-                unsafe UnsafeMutableRawPointer(dst)
-                    .copyMemory(from: src, byteCount: MemoryLayout<sockaddr_un>.size)
-            }
-        }
-        return result
+        ISO.`9945`.Kernel.Socket.Address.Storage(copying: cValue)
     }
 }

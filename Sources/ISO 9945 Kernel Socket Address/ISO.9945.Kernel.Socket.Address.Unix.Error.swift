@@ -8,34 +8,27 @@ extension ISO.`9945`.Kernel.Socket.Address.Unix {
     }
 
     internal static var pathOffset: Int {
-        MemoryLayout<sockaddr_un>.size - MemoryLayout.size(ofValue: sockaddr_un().sun_path)
+        MemoryLayout<sockaddr_un>.size &- pathCapacity
     }
 
     public static var pathCapacity: Int {
-        MemoryLayout<sockaddr_un>.size - pathOffset
+        withUnsafeBytes(of: sockaddr_un().sun_path) { $0.count }
     }
 
     public init(path: Path) throws(Error) {
-        let bytes = Array(path.utf8)
-        guard bytes.count + 1 <= Self.pathCapacity else {
-            throw .pathTooLong(length: bytes.count, capacity: Self.pathCapacity)
+        let length = path.utf8.count
+        guard length < Self.pathCapacity else {
+            throw .pathTooLong(length: length, capacity: Self.pathCapacity)
         }
         self.init()
-        withUnsafeMutableBytes(of: &cValue.sun_path) { dst in
-            for (index, byte) in bytes.enumerated() {
-                unsafe dst[index] = byte
-            }
-            unsafe dst[bytes.count] = 0
+        withUnsafeMutableBytes(of: &cValue.sun_path) { room in
+            unsafe room.copyBytes(from: path.utf8)
         }
     }
 
     public var path: Path {
         withUnsafeBytes(of: cValue.sun_path) { bytes in
-            var length = 0
-            while length < bytes.count && (unsafe bytes[length]) != 0 {
-                length += 1
-            }
-            return Path(unsafe Swift::String(decoding: bytes[..<length], as: UTF8.self))
+            Path(unsafe Swift::String(decoding: bytes.prefix { $0 != 0 }, as: UTF8.self))
         }
     }
 }

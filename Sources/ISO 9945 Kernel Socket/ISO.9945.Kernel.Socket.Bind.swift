@@ -22,21 +22,21 @@
             _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
             address: ISO.`9945`.Kernel.Socket.Address.IPv4
         ) throws(ISO.`9945`.Kernel.Socket.Error) {
-            try bind(fd: descriptor._rawValue, address: address)
+            try bind(fd: descriptor._rawValue, address: address.storage, length: ISO.`9945`.Kernel.Socket.Address.IPv4.size)
         }
 
         public static func bind(
             _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
             address: ISO.`9945`.Kernel.Socket.Address.IPv6
         ) throws(ISO.`9945`.Kernel.Socket.Error) {
-            try bind(fd: descriptor._rawValue, address: address)
+            try bind(fd: descriptor._rawValue, address: address.storage, length: ISO.`9945`.Kernel.Socket.Address.IPv6.size)
         }
 
         public static func bind(
             _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
             address: ISO.`9945`.Kernel.Socket.Address.Unix
         ) throws(ISO.`9945`.Kernel.Socket.Error) {
-            try bind(fd: descriptor._rawValue, address: address)
+            try bind(fd: descriptor._rawValue, address: address.storage, length: address.length)
         }
     }
 
@@ -59,28 +59,6 @@
             guard rc == 0 else {
                 throw ISO.`9945`.Kernel.Socket.Error.current()
             }
-        }
-
-        internal static func bind(
-            fd: Int32,
-            address: ISO.`9945`.Kernel.Socket.Address.IPv4
-        ) throws(ISO.`9945`.Kernel.Socket.Error) {
-            try bind(fd: fd, address: address.storage, length: ISO.`9945`.Kernel.Socket.Address.IPv4.size)
-        }
-
-        internal static func bind(
-            fd: Int32,
-            address: ISO.`9945`.Kernel.Socket.Address.IPv6
-        ) throws(ISO.`9945`.Kernel.Socket.Error) {
-            try bind(fd: fd, address: address.storage, length: ISO.`9945`.Kernel.Socket.Address.IPv6.size)
-        }
-
-        internal static func bind(
-            fd: Int32,
-            address: ISO.`9945`.Kernel.Socket.Address.Unix
-        ) throws(ISO.`9945`.Kernel.Socket.Error) {
-
-            try bind(fd: fd, address: address.storage, length: address.length)
         }
     }
 

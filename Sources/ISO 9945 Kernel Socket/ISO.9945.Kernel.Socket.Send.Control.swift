@@ -65,9 +65,9 @@
                             unsafe header.msg_iovlen = 1
                             if used > 0 {
                                 unsafe header.msg_control = room.baseAddress
-                                unsafe header.msg_controllen = numericCast(used)
+                                unsafe header.msg_controllen = .init(clamping: used)
                             }
-                            return unsafe sendmsg(fd, &header, Int32(options))
+                            return unsafe sendmsg(fd, &header, flags(options))
                         }
                     }
                 }

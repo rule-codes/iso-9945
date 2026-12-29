@@ -35,12 +35,12 @@
             fd: Int32,
             into output: inout OutputSpan<Byte>,
             room: UnsafeMutableRawBufferPointer
-        ) throws(ISO.`9945`.Kernel.Socket.Error) -> (datagram: Datagram, used: Int) {
+        ) throws(ISO.`9945`.Kernel.Socket.Error) -> (datagram: Datagram, used: UInt) {
             try unsafe output.withUnsafeMutableBufferPointer {
                 (
                     buffer: UnsafeMutableBufferPointer<Byte>,
                     count: inout Int
-                ) throws(ISO.`9945`.Kernel.Socket.Error) -> (datagram: Datagram, used: Int) in
+                ) throws(ISO.`9945`.Kernel.Socket.Error) -> (datagram: Datagram, used: UInt) in
                 let free = unsafe UnsafeMutableRawBufferPointer(UnsafeMutableBufferPointer(rebasing: buffer[count...]))
                 var storage = ISO.`9945`.Kernel.Socket.Address.Storage()
                 var vector = unsafe iovec(iov_base: free.baseAddress, iov_len: free.count)
@@ -52,7 +52,7 @@
                         unsafe header.msg_iov = vector
                         unsafe header.msg_iovlen = 1
                         unsafe header.msg_control = room.baseAddress
-                        unsafe header.msg_controllen = numericCast(room.count)
+                        unsafe header.msg_controllen = .init(clamping: room.count)
                         return unsafe recvmsg(fd, &header, 0)
                     }
                 }
@@ -62,10 +62,10 @@
                     datagram: Datagram(
                         address: storage,
                         length: ISO.`9945`.Kernel.Socket.Address.Length(UInt(header.msg_namelen)),
-                        isTruncated: header.msg_flags & Int32(MSG_TRUNC) != 0,
-                        isControlTruncated: header.msg_flags & Int32(MSG_CTRUNC) != 0
+                        isTruncated: header.msg_flags & Int32(truncatingIfNeeded: MSG_TRUNC) != 0,
+                        isControlTruncated: header.msg_flags & Int32(truncatingIfNeeded: MSG_CTRUNC) != 0
                     ),
-                    used: Int(header.msg_controllen)
+                    used: UInt(clamping: header.msg_controllen)
                 )
             }
         }

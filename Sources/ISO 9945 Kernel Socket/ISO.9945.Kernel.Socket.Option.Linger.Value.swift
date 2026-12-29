@@ -11,9 +11,7 @@
             name: Name
         ) throws(ISO.`9945`.Kernel.Socket.Error) -> Linger {
             var value = linger()
-            var length = socklen_t(MemoryLayout<linger>.size)
-            let result = unsafe getsockopt(descriptor._rawValue, Int32(level), Int32(name), &value, &length)
-            guard result == 0 else { throw ISO.`9945`.Kernel.Socket.Error.current() }
+            try read(fd: descriptor._rawValue, level: level, name: Int32(name), into: &value)
             guard value.l_onoff != 0 else { return .disabled }
             return .enabled(.seconds(Int64(value.l_linger)))
         }
@@ -26,21 +24,14 @@
         ) throws(ISO.`9945`.Kernel.Socket.Error) {
             var request = linger()
             if case .enabled(let interval) = value {
-                let (seconds, attoseconds) = interval.components
-                guard interval >= .zero, let whole = Int32(exactly: seconds), whole < .max else {
+                let (whole, rest) = interval.attoseconds.quotientAndRemainder(dividingBy: 1_000_000_000_000_000_000)
+                guard interval >= .zero, let seconds = Int32(exactly: rest > 0 ? whole &+ 1 : whole) else {
                     throw ISO.`9945`.Kernel.Socket.Error(code: .posix(EINVAL))
                 }
                 request.l_onoff = 1
-                request.l_linger = numericCast(attoseconds > 0 ? whole + 1 : whole)
+                request.l_linger = seconds
             }
-            let result = unsafe setsockopt(
-                descriptor._rawValue,
-                Int32(level),
-                Int32(name),
-                &request,
-                socklen_t(MemoryLayout<linger>.size)
-            )
-            guard result == 0 else { throw ISO.`9945`.Kernel.Socket.Error.current() }
+            try write(fd: descriptor._rawValue, level: level, name: Int32(name), value: request)
         }
     }
 #endif
