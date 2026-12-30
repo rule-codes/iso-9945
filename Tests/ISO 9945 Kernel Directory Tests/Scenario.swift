@@ -63,6 +63,16 @@
             return names
         }
 
+        static func entry(_ name: Swift::String, at root: Swift::String) throws -> Directory.Entry {
+            try Path.scope(root) { (path: borrowing Path.Borrowed) throws -> Directory.Entry in
+                let stream = try Directory.Stream.unfollowed(at: path)
+                while let entry = try stream.next() {
+                    if entry.rawName == Scenario.name(name) { return entry }
+                }
+                throw Directory.Error.notFound
+            }
+        }
+
         static func name(_ text: Swift::String) -> [UInt8] {
             Swift::Array(text.utf8) + [0]
         }

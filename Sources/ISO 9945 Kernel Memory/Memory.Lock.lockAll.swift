@@ -8,6 +8,6 @@ extension Memory.Lock {
     }
 
     public static func unlockAll() throws(Error) {
-        try check(munlockall(), Error.unlockAll)
+        guard munlockall() == 0 else { throw .unlockAll(.captureErrno()) }
     }
 }

@@ -30,6 +30,7 @@
             errno = number
 
             #expect(ISO.`9945`.Kernel.Directory.Create.Error.current() == meaning)
+            #expect(meaning.code == .posix(number))
         }
 
         @Test
