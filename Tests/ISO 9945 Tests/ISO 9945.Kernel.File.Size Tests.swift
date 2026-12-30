@@ -30,7 +30,7 @@ extension `ISO 9945.Kernel.File.Size Tests` {
 
         @Test
         func `Size from UInt64`() {
-            let size = ISO.`9945`.Kernel.File.Size(UInt64(8192))
+            let size = ISO.`9945`.Kernel.File.Size(exactly: UInt64(8192))
             #expect(size == 8192)
         }
 
@@ -39,7 +39,7 @@ extension `ISO 9945.Kernel.File.Size Tests` {
             let pageSizeBytes = Memory.Page.size.underlying.rawValue
             let size = ISO.`9945`.Kernel.File.Size(pages: 2, pageSize: pageSizeBytes)
             let expectedBytes = 2 * Int(Memory.Page.size)
-            #expect(size.underlying == Int64(expectedBytes))
+            #expect(size?.underlying == Int64(expectedBytes))
         }
 
         @Test
@@ -66,7 +66,7 @@ extension `ISO 9945.Kernel.File.Size Tests` {
         func `page constant`() throws {
             let pageSizeBytes = Memory.Page.size.underlying.rawValue
             let pageSize = ISO.`9945`.Kernel.File.Size.page(size: pageSizeBytes)
-            #expect(pageSize.underlying == Int64(pageSizeBytes))
+            #expect(pageSize?.underlying == Int64(pageSizeBytes))
         }
 
         @Test
@@ -164,8 +164,39 @@ extension `ISO 9945.Kernel.File.Size Tests` {
         @Test
         func `a size from pages and from an unsigned count`() {
             #expect(ISO.`9945`.Kernel.File.Size(pages: Cardinal(3), pageSize: 4096) == ISO.`9945`.Kernel.File.Size(12288))
-            #expect(ISO.`9945`.Kernel.File.Size(UInt64(7)) == ISO.`9945`.Kernel.File.Size(7))
+            #expect(ISO.`9945`.Kernel.File.Size(exactly: UInt64(7)) == ISO.`9945`.Kernel.File.Size(7))
             #expect(ISO.`9945`.Kernel.File.Size.page(size: 4096) == ISO.`9945`.Kernel.File.Size(4096))
+        }
+    }
+}
+
+extension `ISO 9945.Kernel.File.Size Tests` {
+    @Suite
+    struct Bounds {
+        private typealias Size = ISO.`9945`.Kernel.File.Size
+
+        @Test
+        func `a size that does not fit in 64 signed bits is no size`() {
+            #expect(Size(exactly: UInt64(Int64.max)) == Size(Int64.max))
+            #expect(Size(exactly: UInt64(Int64.max) + 1) == nil)
+            #expect(Size.page(size: UInt(Int64.max)) == Size(Int64.max))
+            #expect(Size.page(size: UInt(Int64.max) + 1) == nil)
+            #expect(Size(pages: 1, pageSize: UInt(Int64.max)) == Size(Int64.max))
+            #expect(Size(pages: 2, pageSize: UInt(Int64.max)) == nil)
+            #expect(Size(pages: 4, pageSize: UInt.max) == nil)
+        }
+
+        @Test
+        func `a negative delta is no size`() {
+            #expect(Size(ISO.`9945`.Kernel.File.Delta(Int64(0))) == .zero)
+            #expect(Size(ISO.`9945`.Kernel.File.Delta(Int64(-1))) == nil)
+        }
+
+        @Test
+        func `an aligned size stays, and one that cannot be rounded up is no size`() {
+            #expect(Size(Int64(1024)).alignedUp(to: .`512`) == Size(Int64(1024)))
+            #expect(Size(Int64.max - 511).alignedUp(to: .`512`) == Size(Int64.max - 511))
+            #expect(Size(Int64.max - 510).alignedUp(to: .`512`) == nil)
         }
     }
 }

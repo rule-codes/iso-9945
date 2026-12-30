@@ -141,15 +141,15 @@ struct `ISO 9945.Kernel.Error.Value Tests` {
 
     @Test
     func `file sizes convert from integers`() {
-        #expect(Int(Kernel.File.Size(Int32(5))) == 5)
-        #expect(Int(Kernel.File.Size(UInt64(6))) == 6)
-        #expect(Int(Kernel.File.Size(pages: 2, pageSize: 4096)) == 8192)
+        #expect(Kernel.File.Size(exactly: Int32(5)) == 5)
+        #expect(Kernel.File.Size(exactly: UInt64(6)) == 6)
+        #expect(Kernel.File.Size(pages: 2, pageSize: 4096) == 8192)
         var bytes: [UInt8] = [1, 2, 3, 4]
         bytes.withUnsafeMutableBytes { buffer in
             let base = buffer.baseAddress!
-            let moved = unsafe base.advanced(by: Kernel.File.Size(Int32(2)))
+            let moved = unsafe base.advanced(by: Kernel.File.Size(2))
             #expect(unsafe moved.load(as: UInt8.self) == 3)
-            let constant = unsafe UnsafeRawPointer(base).advanced(by: Kernel.File.Size(Int32(3)))
+            let constant = unsafe UnsafeRawPointer(base).advanced(by: Kernel.File.Size(3))
             #expect(unsafe constant.load(as: UInt8.self) == 4)
         }
     }
@@ -166,6 +166,31 @@ struct `ISO 9945.Kernel.Error.Value Tests` {
     }
 
     @Test
+    func `a directory entry closes a name that lacks its null`() {
+        #expect(Kernel.Directory.Entry(rawName: [0x61]).rawName == [0x61, 0])
+        #expect(Kernel.Directory.Entry(rawName: [0x61, 0]).rawName == [0x61, 0])
+        #expect(Kernel.Directory.Entry(rawName: []).rawName == [0])
+        #expect(Kernel.Directory.Entry(rawName: [0x61, 0x62]).withName { $0.count } == 2)
+        #expect(Kernel.Directory.Entry(rawName: []).withName { $0.count } == 0)
+    }
+
+    @Test
+    func `a count that is negative or past the largest number is refused`() throws {
+        #expect(try Kernel.Syscall.count(0, orThrow: Error::Error(code: .EIO)) == 0)
+        #expect(try Kernel.Syscall.count(UInt64.max, orThrow: Error::Error(code: .EIO)) == Cardinal(UInt.max))
+        #expect(throws: Error::Error.self) { try Kernel.Syscall.count(-1, orThrow: Error::Error(code: .EIO)) }
+        #expect(throws: Error::Error.self) {
+            try Kernel.Syscall.count(UInt128(UInt64.max) + 1, orThrow: Error::Error(code: .EIO))
+        }
+    }
+
+    @Test
+    func `an unknown error number still has a message or none`() {
+        #expect(Code.posix(.max).posixMessage?.isEmpty != true)
+        #expect(Code.posix(.min).posixMessage?.isEmpty != true)
+    }
+
+    @Test
     func `descriptors compare and hash by their number`() {
         let first = Kernel.Descriptor(_rawValue: -1)
         let second = Kernel.Descriptor(_rawValue: -1)
@@ -179,6 +204,6 @@ struct `ISO 9945.Kernel.Error.Value Tests` {
     func `access modes and deltas convert to numbers`() {
         #expect(Kernel.File.Open.Access.readOnly.rawValue != Kernel.File.Open.Access.writeOnly.rawValue)
         let delta = Kernel.File.Delta(Int64(9))
-        #expect(Int(Kernel.File.Size(delta)) == 9)
+        #expect(Kernel.File.Size(delta) == 9)
     }
 }

@@ -12,15 +12,8 @@ extension ISO.`9945`.Kernel.Thread.Handle {
     }
 }
 
-extension ISO.`9945`.Kernel.Thread.Handle.Identity: Equatable {
-    public static func == (lhs: Self, rhs: Self) -> Bool {
-        #if canImport(Darwin) || canImport(Musl)
-            unsafe (pthread_equal(lhs.thread, rhs.thread) != 0)
-        #else
-            pthread_equal(lhs.thread, rhs.thread) != 0
-        #endif
-    }
-}
+// On Darwin, glibc and Musl pthread_equal compares the two numbers, as the synthesized == does.
+extension ISO.`9945`.Kernel.Thread.Handle.Identity: Equatable {}
 
 extension ISO.`9945`.Kernel.Thread.Handle.Identity {
 
@@ -32,29 +25,18 @@ extension ISO.`9945`.Kernel.Thread.Handle.Identity {
         #endif
     }
 
+    @unsafe
     public func join() throws(ISO.`9945`.Kernel.Thread.Error) {
         #if canImport(Darwin) || canImport(Musl)
+            guard let thread = unsafe pthread_t(bitPattern: bitPattern) else { throw .join(.ESRCH) }
             let result = unsafe pthread_join(thread, nil)
         #else
-            let result = pthread_join(thread, nil)
+            guard bitPattern != 0 else { throw .join(.ESRCH) }
+            let result = pthread_join(bitPattern, nil)
         #endif
         guard result == 0 else {
             throw .join(.posix(result))
         }
-    }
-}
-
-extension ISO.`9945`.Kernel.Thread.Handle.Identity {
-
-    internal var thread: pthread_t {
-        #if canImport(Darwin) || canImport(Musl)
-            guard let thread = unsafe pthread_t(bitPattern: bitPattern) else {
-                preconditionFailure("no thread has the identity zero")
-            }
-            return unsafe thread
-        #else
-            bitPattern
-        #endif
     }
 }
 

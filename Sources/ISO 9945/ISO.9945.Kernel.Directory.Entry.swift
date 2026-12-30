@@ -21,11 +21,7 @@
                 inode: ISO.`9945`.Kernel.Inode? = nil,
                 type: ISO.`9945`.Kernel.File.Stats.Kind? = nil
             ) {
-                precondition(
-                    rawName.last == 0,
-                    "Directory.Entry rawName must be a non-empty, null-terminated sequence"
-                )
-                self.rawName = rawName
+                self.rawName = rawName.last == 0 ? rawName : rawName + [0]
                 self.inode = inode
                 self.type = type
             }
@@ -42,18 +38,14 @@
         public func withName<R, E: Swift::Error>(
             _ body: (borrowing Path.Borrowed) throws(E) -> R
         ) throws(E) -> R {
-            let result: Swift::Result<R, E> = rawName.withUnsafeBufferPointer { buffer in
-                guard let base = buffer.baseAddress else {
-                    preconditionFailure("A non-empty name buffer has a base address")
-                }
-                let view = unsafe Path.Borrowed(base, count: Cardinal(UInt(buffer.endIndex - 1)))
-                do throws(E) {
-                    return .success(try body(view))
-                } catch {
-                    return .failure(error)
-                }
-            }
-            return try result.get()
+            try unsafe withName(at: rawName, body)
+        }
+
+        private func withName<R, E: Swift::Error>(
+            at name: UnsafePointer<UInt8>,
+            _ body: (borrowing Path.Borrowed) throws(E) -> R
+        ) throws(E) -> R {
+            try body(unsafe Path.Borrowed(name, count: Cardinal(UInt(rawName.dropLast().count))))
         }
     }
 

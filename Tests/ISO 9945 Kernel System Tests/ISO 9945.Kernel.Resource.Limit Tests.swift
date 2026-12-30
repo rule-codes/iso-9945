@@ -51,4 +51,15 @@ extension `ISO.9945.Kernel.Resource.Limit Tests`.Test.`Edge Case` {
             _ = try ISO.`9945`.Kernel.Resource.Limit.get(resource)
         }
     }
+
+    @Test(arguments: [-1, .min, .max] as [Int32])
+    func `a number that names no resource is invalid`(_ number: Int32) {
+        let resource = ISO.`9945`.Kernel.Resource(rawValue: number)
+        #expect(throws: ISO.`9945`.Kernel.Resource.Limit.Error.invalid) {
+            try ISO.`9945`.Kernel.Resource.Limit.get(resource)
+        }
+        #expect(throws: ISO.`9945`.Kernel.Resource.Limit.Error.invalid) {
+            try ISO.`9945`.Kernel.Resource.Limit.set(.init(current: 0, maximum: 0), for: resource)
+        }
+    }
 }

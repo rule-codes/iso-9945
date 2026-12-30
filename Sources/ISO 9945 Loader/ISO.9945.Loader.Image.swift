@@ -14,7 +14,7 @@
                 return nil
             }
             let bytes = unsafe UnsafePointer<UInt8>(name)
-            let view = unsafe String::String.Borrowed(bytes, count: String::String.count(of: bytes))
+            let view = unsafe String::String.Borrowed(bytes)
             return String::String(copying: view)
         }
     }

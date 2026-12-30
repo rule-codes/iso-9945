@@ -14,35 +14,30 @@ extension ISO.`9945`.Kernel.File.Size {
     public static let gigabyte: Self = Self(1024 * 1024 * 1024)
 
     @inlinable
-    public static func page(size pageSize: UInt) -> Self {
-        Self(Int64(pageSize))
+    public static func page(size pageSize: UInt) -> Self? {
+        Self(exactly: pageSize)
     }
 }
 
 extension ISO.`9945`.Kernel.File.Size {
 
     @inlinable
-    public init(pages: Cardinal, pageSize: UInt) {
-        self.init(Int64(Int(clamping: pages)) * Int64(pageSize))
+    public init?(pages: Cardinal, pageSize: UInt) {
+        let count = pages.rawValue
+        let (bytes, overflow) = count.multipliedReportingOverflow(by: pageSize)
+        guard !overflow else { return nil }
+        self.init(exactly: bytes)
     }
 
     @inlinable
-    public init(_ value: some BinaryInteger) {
-        self.init(Int64(value))
+    public init?(exactly value: some BinaryInteger) {
+        guard let value = Int64(exactly: value) else { return nil }
+        self.init(value)
     }
 
     @inlinable
-    public init(_ value: UInt64) {
-        precondition(
-            value <= UInt64(Int64.max),
-            "File.Size cannot represent \(value); it exceeds Int64.max"
-        )
-        self.init(Int64(value))
-    }
-
-    @inlinable
-    public init(_ delta: ISO.`9945`.Kernel.File.Delta) {
-        precondition(delta.underlying >= 0, "Delta must be non-negative to convert to Size")
+    public init?(_ delta: ISO.`9945`.Kernel.File.Delta) {
+        guard delta.underlying >= 0 else { return nil }
         self.init(delta.underlying)
     }
 }
@@ -72,9 +67,9 @@ extension ISO.`9945`.Kernel.File.Size {
         return Self(underlying & ~mask)
     }
 
-    public func alignedUp(to alignment: Memory.Alignment) -> Self {
-        let mask: Int64 = alignment.mask()
-        return Self((underlying &+ mask) & ~mask)
+    public func alignedUp(to alignment: Memory.Alignment) -> Self? {
+        let (aligned, overflow) = alignment.align(upReportingOverflow: underlying)
+        return overflow ? nil : Self(aligned)
     }
 }
 

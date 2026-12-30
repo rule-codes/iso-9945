@@ -16,12 +16,11 @@
         private func write(
             _ raw: UnsafeRawBufferPointer
         ) throws(ISO.`9945`.Kernel.IO.Write.Error) -> Cardinal {
-            var written = 0
-            while written < raw.count {
-                let remaining = unsafe UnsafeRawBufferPointer(rebasing: raw[written..<raw.count])
+            var remaining = unsafe raw
+            while unsafe !remaining.isEmpty {
                 do throws(ISO.`9945`.Kernel.IO.Write.Error) {
                     let n = try unsafe ISO.`9945`.Kernel.IO.Write.write(stream, from: remaining)
-                    written += Int(bitPattern: n)
+                    unsafe remaining = UnsafeRawBufferPointer(rebasing: remaining.dropFirst(Int(clamping: n)))
                 } catch let error {
                     if error.code.isInterrupted {
                         continue
@@ -29,7 +28,7 @@
                     throw error
                 }
             }
-            return Cardinal(UInt(written))
+            return Cardinal(UInt(raw.count))
         }
     }
 #endif

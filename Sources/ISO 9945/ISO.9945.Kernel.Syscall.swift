@@ -27,7 +27,7 @@ extension ISO.`9945`.Kernel.Syscall {
         _ value: some BinaryInteger,
         orThrow makeError: @autoclosure () -> E
     ) throws(E) -> Cardinal {
-        guard value >= 0 else { throw makeError() }
-        return Cardinal(UInt(value))
+        guard let count = UInt(exactly: value) else { throw makeError() }
+        return Cardinal(count)
     }
 }

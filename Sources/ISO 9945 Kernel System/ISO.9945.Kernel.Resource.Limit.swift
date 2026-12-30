@@ -32,7 +32,7 @@ extension ISO.`9945`.Kernel.Resource.Limit {
         _ resource: ISO.`9945`.Kernel.Resource
     ) throws(Error) -> Self {
         var limit = rlimit()
-        guard unsafe Self.getrlimit(resource, &limit) == 0 else {
+        guard unsafe ISO_9945_C_Library::getrlimit(Int32(resource), &limit) == 0 else {
             throw Error(code: .posix(errno))
         }
         return Self(current: UInt64(limit.rlim_cur), maximum: UInt64(limit.rlim_max))
@@ -43,37 +43,8 @@ extension ISO.`9945`.Kernel.Resource.Limit {
         for resource: ISO.`9945`.Kernel.Resource
     ) throws(Error) {
         var value = rlimit(rlim_cur: rlim_t(limit.current), rlim_max: rlim_t(limit.maximum))
-        guard unsafe Self.setrlimit(resource, &value) == 0 else {
+        guard unsafe ISO_9945_C_Library::setrlimit(Int32(resource), &value) == 0 else {
             throw Error(code: .posix(errno))
         }
-    }
-}
-
-extension ISO.`9945`.Kernel.Resource.Limit {
-
-    private static func getrlimit(
-        _ resource: ISO.`9945`.Kernel.Resource,
-        _ limit: UnsafeMutablePointer<rlimit>
-    ) -> Int32 {
-        #if canImport(Glibc)
-            unsafe Glibc.getrlimit(__rlimit_resource_t(UInt32(Int32(resource))), limit)
-        #elseif canImport(Musl)
-            unsafe Musl.getrlimit(Int32(resource), limit)
-        #else
-            unsafe Darwin.getrlimit(Int32(resource), limit)
-        #endif
-    }
-
-    private static func setrlimit(
-        _ resource: ISO.`9945`.Kernel.Resource,
-        _ limit: UnsafeMutablePointer<rlimit>
-    ) -> Int32 {
-        #if canImport(Glibc)
-            unsafe Glibc.setrlimit(__rlimit_resource_t(UInt32(Int32(resource))), limit)
-        #elseif canImport(Musl)
-            unsafe Musl.setrlimit(Int32(resource), limit)
-        #else
-            unsafe Darwin.setrlimit(Int32(resource), limit)
-        #endif
     }
 }

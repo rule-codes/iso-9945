@@ -115,12 +115,9 @@ internal import ISO_9945_C_Library
             switch self {
             case .posix(let rawValue):
                 return Swift::withUnsafeTemporaryAllocation(of: CChar.self, capacity: 256) { buffer -> Swift::String? in
-                    guard let base = buffer.baseAddress else {
-                        preconditionFailure("A non-empty buffer has a base address")
+                    guard let base = buffer.baseAddress, unsafe strerror_r(rawValue, base, buffer.count) == 0 else {
+                        return nil
                     }
-                    unsafe base.initialize(repeating: 0, count: buffer.count)
-                    let result = unsafe strerror_r(rawValue, base, buffer.count)
-                    guard result == 0 else { return nil }
                     return unsafe Swift::String(cString: base)
                 }
 

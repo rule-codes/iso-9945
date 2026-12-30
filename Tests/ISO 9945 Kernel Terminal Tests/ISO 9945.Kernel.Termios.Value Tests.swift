@@ -34,6 +34,40 @@
             #expect(size == TTY.Size(rows: size.rows, columns: size.columns))
         }
 
+        @Test
+        func `raw mode changes only the flags POSIX names and reads one byte at a time`() throws {
+            var primary: Int32 = -1
+            var secondary: Int32 = -1
+            try #require(unsafe openpty(&primary, &secondary, nil, nil, nil) == 0)
+            defer {
+                _ = close(primary)
+                _ = close(secondary)
+            }
+            var expected = termios()
+            try #require(unsafe tcgetattr(secondary, &expected) == 0)
+            let original = try Termios.Attributes.get(fd: secondary)
+            #expect(Self.bytes(of: Self.native(original)) == Self.bytes(of: expected))
+
+            expected.c_iflag &= ~tcflag_t(BRKINT | ICRNL | INPCK | ISTRIP | IXON)
+            expected.c_oflag &= ~tcflag_t(OPOST)
+            expected.c_cflag &= ~tcflag_t(CSIZE | PARENB)
+            expected.c_cflag |= tcflag_t(CS8)
+            expected.c_lflag &= ~tcflag_t(ECHO | ECHONL | ICANON | ISIG | IEXTEN)
+            withUnsafeMutableBytes(of: &expected.c_cc) { characters in
+                unsafe characters[Int(VMIN)] = 1
+                unsafe characters[Int(VTIME)] = 0
+            }
+            #expect(Self.bytes(of: Self.native(original.withRaw())) == Self.bytes(of: expected))
+        }
+
+        private static func native(_ attributes: Termios.Attributes) -> termios {
+            unsafe attributes.withUnsafeStorageBytes { unsafe $0.loadUnaligned(as: termios.self) }
+        }
+
+        private static func bytes(of value: termios) -> [UInt8] {
+            withUnsafeBytes(of: value) { unsafe [UInt8]($0) }
+        }
+
         @Test(.timeLimit(.minutes(1)))
         func `a pipe is not a terminal`() throws {
             var fds: [Int32] = [-1, -1]

@@ -125,3 +125,13 @@ extension `ISO 9945.Kernel.File.Offset Tests` {
         }
     }
 }
+
+extension `ISO 9945.Kernel.File.Offset Tests` {
+    @Test
+    static func `an offset that does not fit in 64 signed bits is no offset`() {
+        typealias Offset = ISO.`9945`.Kernel.File.Offset
+        #expect(Offset(exactly: UInt8(7)) == Offset(Int64(7)))
+        #expect(Offset(exactly: UInt64(Int64.max)) == .max)
+        #expect(Offset(exactly: UInt64(Int64.max) + 1) == nil)
+    }
+}

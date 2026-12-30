@@ -32,27 +32,20 @@ extension ISO.`9945`.Kernel.Name {
         var buf = utsname()
         guard unsafe uname(&buf) == 0 else { return nil }
 
-        let capacity = MemoryLayout.size(ofValue: buf.sysname)
-        let system = withUnsafePointer(to: &buf.sysname) {
-            unsafe $0.withMemoryRebound(to: CChar.self, capacity: capacity) {
-                unsafe Swift::String(cString: $0)
-            }
+        return Self(
+            system: Swift::String(field: buf.sysname),
+            node: Swift::String(field: buf.nodename),
+            release: Swift::String(field: buf.release),
+            machine: Swift::String(field: buf.machine)
+        )
+    }
+}
+
+extension Swift::String {
+
+    fileprivate init(field: some Any) {
+        self = withUnsafeBytes(of: field) { bytes in
+            unsafe Swift::String(decoding: bytes.prefix { $0 != 0 }, as: UTF8.self)
         }
-        let node = withUnsafePointer(to: &buf.nodename) {
-            unsafe $0.withMemoryRebound(to: CChar.self, capacity: capacity) {
-                unsafe Swift::String(cString: $0)
-            }
-        }
-        let release = withUnsafePointer(to: &buf.release) {
-            unsafe $0.withMemoryRebound(to: CChar.self, capacity: capacity) {
-                unsafe Swift::String(cString: $0)
-            }
-        }
-        let machine = withUnsafePointer(to: &buf.machine) {
-            unsafe $0.withMemoryRebound(to: CChar.self, capacity: capacity) {
-                unsafe Swift::String(cString: $0)
-            }
-        }
-        return Self(system: system, node: node, release: release, machine: machine)
     }
 }

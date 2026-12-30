@@ -30,3 +30,10 @@ extension ISO.`9945`.Kernel.Resource.Usage.Scope {
 
     public static let children = Self(RUSAGE_CHILDREN)
 }
+
+extension Int32 {
+
+    internal init(_ scope: ISO.`9945`.Kernel.Resource.Usage.Scope) {
+        self = scope.rawValue
+    }
+}

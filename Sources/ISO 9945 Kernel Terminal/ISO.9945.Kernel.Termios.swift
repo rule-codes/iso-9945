@@ -13,13 +13,7 @@
                 throw Error::Error.current(operation: "tcgetattr")
             }
 
-            var attrs = ISO.`9945`.Kernel.Termios.Attributes(_storage: .init())
-            unsafe attrs.withUnsafeMutableStorageBytes { buffer in
-                withUnsafeBytes(of: t) { src in
-                    unsafe buffer.copyMemory(from: src)
-                }
-            }
-            return attrs
+            return Self(t)
         }
     }
 
@@ -30,14 +24,7 @@
             fd: Int32,
             action: Action = .now
         ) throws(Error::Error) {
-            var t = termios()
-            unsafe attributes.withUnsafeStorageBytes { buffer in
-                withUnsafeMutableBytes(of: &t) { dest in
-
-                    let source = unsafe UnsafeRawBufferPointer(rebasing: buffer[0..<dest.count])
-                    unsafe dest.copyMemory(from: source)
-                }
-            }
+            var t = termios(attributes)
             let result = unsafe tcsetattr(fd, Int32(action), &t)
             guard result == 0 else {
                 throw Error::Error.current(operation: "tcsetattr")
@@ -74,38 +61,52 @@
     extension ISO.`9945`.Kernel.Termios.Attributes {
 
         public func withRaw() -> Self {
-            var t = termios()
-            unsafe self.withUnsafeStorageBytes { buffer in
-                withUnsafeMutableBytes(of: &t) { dest in
+            var t = termios(self)
 
-                    let source = unsafe UnsafeRawBufferPointer(rebasing: buffer[0..<dest.count])
-                    unsafe dest.copyMemory(from: source)
+            t.c_iflag &= ~tcflag_t(truncatingIfNeeded: BRKINT | ICRNL | INPCK | ISTRIP | IXON)
+
+            t.c_oflag &= ~tcflag_t(truncatingIfNeeded: OPOST)
+
+            t.c_cflag &= ~tcflag_t(truncatingIfNeeded: CSIZE | PARENB)
+            t.c_cflag |= tcflag_t(truncatingIfNeeded: CS8)
+
+            t.c_lflag &= ~tcflag_t(truncatingIfNeeded: ECHO | ECHONL | ICANON | ISIG | IEXTEN)
+
+            withUnsafeMutableBytes(of: &t.c_cc) { characters in
+                for index in characters.indices {
+                    switch index {
+                    case Int(VMIN): unsafe characters[index] = 1
+                    case Int(VTIME): unsafe characters[index] = 0
+                    default: break
+                    }
                 }
             }
 
-            t.c_iflag &= ~tcflag_t(BRKINT | ICRNL | INPCK | ISTRIP | IXON)
+            return Self(t)
+        }
+    }
 
-            t.c_oflag &= ~tcflag_t(OPOST)
+    extension ISO.`9945`.Kernel.Termios.Attributes {
 
-            t.c_cflag &= ~tcflag_t(CSIZE | PARENB)
-            t.c_cflag |= tcflag_t(CS8)
-
-            t.c_lflag &= ~tcflag_t(ECHO | ECHONL | ICANON | ISIG | IEXTEN)
-
-            withUnsafeMutablePointer(to: &t.c_cc) { ptr in
-                unsafe ptr.withMemoryRebound(to: cc_t.self, capacity: Int(NCCS)) { cc in
-                    unsafe cc[Int(VMIN)] = 1
-                    unsafe cc[Int(VTIME)] = 0
+        private init(_ native: termios) {
+            self.init()
+            unsafe withUnsafeMutableStorageBytes { storage in
+                withUnsafeBytes(of: native) { source in
+                    unsafe storage.copyBytes(from: source.prefix(storage.count))
                 }
             }
+        }
+    }
 
-            var result = ISO.`9945`.Kernel.Termios.Attributes(_storage: .init())
-            unsafe result.withUnsafeMutableStorageBytes { buffer in
-                withUnsafeBytes(of: t) { src in
-                    unsafe buffer.copyMemory(from: src)
+    extension termios {
+
+        fileprivate init(_ attributes: ISO.`9945`.Kernel.Termios.Attributes) {
+            self.init()
+            withUnsafeMutableBytes(of: &self) { native in
+                unsafe attributes.withUnsafeStorageBytes { storage in
+                    unsafe native.copyBytes(from: storage.prefix(native.count))
                 }
             }
-            return result
         }
     }
 

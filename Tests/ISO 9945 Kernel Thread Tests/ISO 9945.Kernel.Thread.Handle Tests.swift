@@ -21,7 +21,13 @@ extension `ISO.9945.Kernel.Thread.Handle Tests`.Test.Unit {
         let identity = handle.relinquish()
         #expect(identity != .current)
         #expect(identity == ISO.`9945`.Kernel.Thread.Handle.Identity(bitPattern: identity.bitPattern))
-        try identity.join()
+        try unsafe identity.join()
+    }
+
+    @Test
+    func `the identity zero names no thread to join`() {
+        let none = ISO.`9945`.Kernel.Thread.Handle.Identity(bitPattern: 0)
+        #expect(throws: ISO.`9945`.Kernel.Thread.Error.join(.ESRCH)) { try unsafe none.join() }
     }
 
     @Test

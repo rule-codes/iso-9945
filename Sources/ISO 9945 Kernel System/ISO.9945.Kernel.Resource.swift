@@ -15,7 +15,7 @@ extension ISO.`9945`.Kernel.Resource {
 
     #if canImport(Glibc)
         private init(_ resource: __rlimit_resource) {
-            self.init(rawValue: Int32(resource.rawValue))
+            self.init(rawValue: Int32(truncatingIfNeeded: resource.rawValue))
         }
     #else
         private init(_ resource: Int32) {
