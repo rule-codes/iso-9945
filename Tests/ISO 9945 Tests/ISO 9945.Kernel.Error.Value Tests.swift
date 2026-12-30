@@ -111,6 +111,16 @@ struct `ISO 9945.Kernel.Error.Value Tests` {
     }
 
     @Test
+    func `a refused rename keeps its error number`() {
+        typealias Failure = Kernel.File.Rename.Error
+        #expect(Failure.exists.code == .EEXIST)
+        #expect(Failure.notSupported(.ENOSYS).code == .ENOSYS)
+        #expect(Failure.notSupported(.EINVAL).code == .EINVAL)
+        #expect(Failure.permission(.EACCES).code == .EACCES)
+        #expect(Failure.platform(.ENOENT).code == .ENOENT)
+    }
+
+    @Test
     func `syscall rules judge their value`() {
         #expect(Kernel.Syscall.Rule<Int>.nonNegative.check(0))
         #expect(!Kernel.Syscall.Rule<Int>.nonNegative.check(-1))

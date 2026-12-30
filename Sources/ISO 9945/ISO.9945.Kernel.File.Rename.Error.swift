@@ -5,11 +5,22 @@
 
             case exists
 
-            case notSupported
+            case notSupported(Error::Error.Code)
 
             case permission(Error::Error.Code)
 
             case platform(Error::Error.Code)
+        }
+    }
+
+    extension ISO.`9945`.Kernel.File.Rename.Error {
+
+        @inlinable
+        public var code: Error::Error.Code {
+            switch self {
+            case .exists: .EEXIST
+            case .notSupported(let code), .permission(let code), .platform(let code): code
+            }
         }
     }
 
@@ -19,8 +30,8 @@
             case .exists:
                 return "rename failed: destination exists"
 
-            case .notSupported:
-                return "rename operation not supported"
+            case .notSupported(let code):
+                return "rename operation not supported (\(code))"
 
             case .permission(let code):
                 return "rename permission denied (\(code))"
