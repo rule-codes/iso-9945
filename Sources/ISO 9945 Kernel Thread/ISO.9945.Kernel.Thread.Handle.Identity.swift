@@ -12,7 +12,6 @@ extension ISO.`9945`.Kernel.Thread.Handle {
     }
 }
 
-// On Darwin, glibc and Musl pthread_equal compares the two numbers, as the synthesized == does.
 extension ISO.`9945`.Kernel.Thread.Handle.Identity: Equatable {}
 
 extension ISO.`9945`.Kernel.Thread.Handle.Identity {

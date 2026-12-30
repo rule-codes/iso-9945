@@ -41,6 +41,13 @@
             }
         }
 
+        @Test
+        func `close throws for a number that is not open`() {
+            #expect(throws: ISO.`9945`.Kernel.Close.Error.platform(.init(code: .EBADF))) {
+                try ISO.`9945`.Kernel.Close.close(ISO.`9945`.Kernel.Descriptor(_raw: .max))
+            }
+        }
+
         @Test(arguments: [Error::Error.Code.EBADF, .EINTR, .EIO])
         func `an error keeps the number it was made from`(code: Error::Error.Code) {
             #expect(ISO.`9945`.Kernel.Close.Error(code: code).code == code)

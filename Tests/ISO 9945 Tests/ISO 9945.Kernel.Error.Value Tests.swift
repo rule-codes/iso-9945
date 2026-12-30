@@ -34,7 +34,8 @@ struct `ISO 9945.Kernel.Error.Value Tests` {
         #expect(Kernel.File.Control.Error(code: .EBADF) == .handle(invalid))
         #expect(Kernel.File.Control.Error(code: .EIO) != .handle(invalid))
         #expect(Kernel.IO.Write.Error(code: .EBADF) == .handle(invalid))
-        #expect(Kernel.IO.Write.Error(code: .EIO) != .handle(invalid))
+        #expect(Kernel.IO.Write.Error(code: .EIO) == .platform(Error::Error(code: .EIO)))
+        #expect(Kernel.IO.Write.Error(code: .EAGAIN) == .blocking(.wouldBlock))
     }
 
     @Test
@@ -202,7 +203,9 @@ struct `ISO 9945.Kernel.Error.Value Tests` {
 
     @Test
     func `access modes and deltas convert to numbers`() {
-        #expect(Kernel.File.Open.Access.readOnly.rawValue != Kernel.File.Open.Access.writeOnly.rawValue)
+        #expect(Kernel.File.Open.Access.readOnly.rawValue == 0)
+        #expect(Kernel.File.Open.Access.writeOnly.rawValue == 1)
+        #expect(Kernel.File.Open.Access.readWrite.rawValue == 2)
         let delta = Kernel.File.Delta(Int64(9))
         #expect(Kernel.File.Size(delta) == 9)
     }

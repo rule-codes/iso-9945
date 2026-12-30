@@ -31,6 +31,16 @@ extension `ISO.9945.Kernel.Thread.Handle Tests`.Test.Unit {
     }
 
     @Test
+    func `a thread that joins itself is refused`() throws {
+        let handle = try ISO.`9945`.Kernel.Thread.create {
+            #expect(throws: ISO.`9945`.Kernel.Thread.Error.join(.EDEADLK)) {
+                try unsafe ISO.`9945`.Kernel.Thread.Handle.Identity.current.join()
+            }
+        }
+        try handle.join()
+    }
+
+    @Test
     func `the current identity equals itself`() {
         #expect(ISO.`9945`.Kernel.Thread.Handle.Identity.current == .current)
     }

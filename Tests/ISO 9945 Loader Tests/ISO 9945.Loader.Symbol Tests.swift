@@ -33,5 +33,19 @@
             }
             try unsafe ISO.`9945`.Loader.Library.close(library)
         }
+
+        #if canImport(Glibc)
+            @Test
+            func `a symbol whose value is null is a symbol error`() throws {
+                let library = try unsafe ISO.`9945`.Loader.Library.open(path: "libc.so.6")
+                #expect {
+                    _ = try unsafe Loader.Symbol.lookup(name: "GLIBC_2.17", handle: library.rawValue)
+                } throws: {
+                    guard case .symbol = $0 as? Loader.Error else { return false }
+                    return "\($0)".contains("symbol resolved to NULL")
+                }
+                try unsafe ISO.`9945`.Loader.Library.close(library)
+            }
+        #endif
     }
 #endif

@@ -37,5 +37,19 @@
                 }
             }
         }
+
+        #if os(Linux)
+            @Test(.timeLimit(.minutes(1)))
+            func `closing a library that nothing holds open is an error`() async {
+                await #expect(processExitsWith: .success) {
+                    let handle = try unsafe ISO.`9945`.Loader.Library.open(path: "libc.so.6")
+                    try unsafe ISO.`9945`.Loader.Library.close(handle)
+                    #expect { try unsafe ISO.`9945`.Loader.Library.close(handle) } throws: {
+                        guard case .close = $0 as? Loader.Error else { return false }
+                        return true
+                    }
+                }
+            }
+        #endif
     }
 #endif
