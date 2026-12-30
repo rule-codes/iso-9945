@@ -31,10 +31,13 @@
     extension `ISO.9945.Loader.Library Tests`.Test.`Edge Case` {
         @Test
         func `POSIX.1-2024 dlopen of a nonexistent file fails`() {
-            #expect(throws: ISO.`9945`.Loader.Error.self) {
+            #expect {
                 try "/nonexistent/iso-9945-loader-test.so".withCString { path in
                     _ = try unsafe ISO.`9945`.Loader.Library.open(path: path)
                 }
+            } throws: {
+                guard case .open(let message) = $0 as? ISO.`9945`.Loader.Error else { return false }
+                return `ISO.9945.Loader.Image Tests`.text(message.text).contains("/nonexistent/iso-9945-loader-test.so")
             }
         }
 

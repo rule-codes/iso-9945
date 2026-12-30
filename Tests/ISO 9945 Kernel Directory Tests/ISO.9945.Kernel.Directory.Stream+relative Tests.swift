@@ -33,6 +33,7 @@
                     try parent.removeDirectory(sub)
 
                     #expect(throws: Scenario.Directory.Remove.Error.notFound) { try parent.remove(file) }
+                    #expect(throws: Scenario.Directory.Remove.Error.notFound) { try parent.removeDirectory(sub) }
                     #expect(throws: Scenario.Directory.Remove.Error.notFound) { _ = try parent.isDirectory(file) }
 
                     parent.close()

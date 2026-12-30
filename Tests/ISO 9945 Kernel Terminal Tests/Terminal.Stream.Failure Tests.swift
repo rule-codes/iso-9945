@@ -109,6 +109,9 @@
                 var action = sigaction()
                 unsafe action.__sigaction_handler.sa_handler = { _ in }
                 precondition(unsafe sigaction(SIGUSR1, &action, nil) == 0)
+                var unblocked = sigset_t()
+                precondition(unsafe sigemptyset(&unblocked) == 0 && sigaddset(&unblocked, SIGUSR1) == 0)
+                precondition(unsafe pthread_sigmask(SIG_UNBLOCK, &unblocked, nil) == 0)
 
                 let writer = pthread_self()
                 let other = try Kernel.Thread.create {

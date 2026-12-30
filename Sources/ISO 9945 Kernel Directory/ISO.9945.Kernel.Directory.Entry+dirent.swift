@@ -13,8 +13,7 @@
                 start: record,
                 count: Int(record.pointee.d_reclen)
             )
-            var rawName = unsafe Swift::Array(bytes.dropFirst(offset).prefix { $0 != 0 })
-            rawName.append(0)
+            let rawName = unsafe Swift::Array(bytes.dropFirst(offset).prefix { $0 != 0 })
 
             let type: ISO.`9945`.Kernel.File.Stats.Kind? =
                 switch Int(unsafe record.pointee.d_type) {

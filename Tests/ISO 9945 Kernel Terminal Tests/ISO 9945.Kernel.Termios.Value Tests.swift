@@ -45,6 +45,12 @@
             }
             var expected = termios()
             try #require(unsafe tcgetattr(secondary, &expected) == 0)
+            withUnsafeMutableBytes(of: &expected.c_cc) { characters in
+                unsafe characters[Int(VMIN)] = 3
+                unsafe characters[Int(VTIME)] = 5
+            }
+            try #require(unsafe tcsetattr(secondary, TCSANOW, &expected) == 0)
+            try #require(unsafe tcgetattr(secondary, &expected) == 0)
             let original = try Termios.Attributes.get(fd: secondary)
             #expect(Self.bytes(of: Self.native(original)) == Self.bytes(of: expected))
 

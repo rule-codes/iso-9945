@@ -17,11 +17,12 @@
 
             @_spi(Syscall)
             public init(
-                rawName: [UInt8],
+                rawName: consuming [UInt8],
                 inode: ISO.`9945`.Kernel.Inode? = nil,
                 type: ISO.`9945`.Kernel.File.Stats.Kind? = nil
             ) {
-                self.rawName = rawName.last == 0 ? rawName : rawName + [0]
+                if rawName.last != 0 { rawName.append(0) }
+                self.rawName = rawName
                 self.inode = inode
                 self.type = type
             }

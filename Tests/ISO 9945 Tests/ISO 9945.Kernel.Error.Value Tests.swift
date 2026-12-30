@@ -202,6 +202,11 @@ struct `ISO 9945.Kernel.Error.Value Tests` {
     }
 
     @Test
+    func `a descriptor that is taken gives its number and is not closed`() {
+        #expect(Kernel.Descriptor(_rawValue: .max).take() == .max)
+    }
+
+    @Test
     func `access modes and deltas convert to numbers`() {
         #expect(Kernel.File.Open.Access.readOnly.rawValue == 0)
         #expect(Kernel.File.Open.Access.writeOnly.rawValue == 1)

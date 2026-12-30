@@ -1,5 +1,6 @@
 #if Loader
     import ISO_9945
+    import ISO_9945_C_Library
     import ISO_9945_Loader
     import Loader
     import Testing
@@ -25,6 +26,14 @@
     }
 
     extension `ISO.9945.Loader.Symbol Tests`.Test.`Edge Case` {
+        @Test
+        func `an error of an earlier call is not taken for one of the lookup`() throws {
+            let library = try unsafe ISO.`9945`.Loader.Library.open(path: nil, options: .now)
+            #expect(unsafe dlopen("/nonexistent/iso-9945-loader-test.so", RTLD_NOW) == nil)
+            _ = try unsafe Loader.Symbol.lookup(name: "getpid", handle: library.rawValue)
+            try unsafe ISO.`9945`.Loader.Library.close(library)
+        }
+
         @Test
         func `a name no image defines is a symbol error`() throws {
             let library = try unsafe ISO.`9945`.Loader.Library.open(path: nil, options: .now)

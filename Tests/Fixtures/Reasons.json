@@ -973,115 +973,10 @@
     "writer": 10159
   },
   {
-    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Entry+dirent.swift init precondition",
-    "digest": "70fcc9cf3f6f1b9d-e1099dd3bd464162",
-    "claim": "safe",
-    "reason": "The offset is nil only for a key path to a computed property, and `\\.d_name` names a stored field of the C record on every platform.",
-    "writer": 10159
-  },
-  {
-    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Entry+dirent.swift init precondition",
-    "digest": "91548244a20580af-e1099dd3bd464162",
-    "claim": "safe",
-    "reason": "`offset` is the offset of a stored field of `dirent`, never below zero, and `dropFirst` takes any count from zero up, also one past the end.",
-    "writer": 10159
-  },
-  {
-    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Entry+dirent.swift init unseen",
-    "digest": "3923f1009c2a624d-e1099dd3bd464162",
-    "claim": "safe",
-    "reason": "`d_name` is a stored field of `dirent`, and the call only asks the layout for its offset; it reads no record.",
-    "writer": 10159
-  },
-  {
     "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Remove.swift _remove unseen",
     "digest": "f99fd3f281bac2b5-af02d03a65ac8100",
     "claim": "safe",
     "reason": "`cPath` is the null-terminated path that `path.withUnsafePointer` lends. What the system refuses comes back as -1, which `guard result == 0` turns into an error.",
-    "writer": 10159
-  },
-  {
-    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream+relative.swift adopt unseen",
-    "digest": "415a608110ea6cb4-2877a8cb0af2c53d",
-    "claim": "safe",
-    "reason": "`adopt` tested `descriptor >= 0` before, and its callers hand over what `open` or `openat` just gave. A refusal comes back as null, which the `guard` turns into an error.",
-    "writer": 10159
-  },
-  {
-    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream+relative.swift adopt unseen",
-    "digest": "732be9153691aeef-2877a8cb0af2c53d",
-    "claim": "safe",
-    "reason": "close takes every number. `descriptor` is what `open` or `openat` gave to `adopt`, and is closed here only where fdopendir did not take it over.",
-    "writer": 10159
-  },
-  {
-    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream+relative.swift descriptor unseen",
-    "digest": "7362fbc733221633-20a6c766456f401c",
-    "claim": "safe",
-    "reason": "It reads the open stream that `init(dir:)` stored; `close()` sets `dir` to nil, so no closed stream gets here.",
-    "writer": 10159
-  },
-  {
-    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream+relative.swift isDirectory unseen",
-    "digest": "551da7d64f9d6b63-127f3afc8793a598",
-    "claim": "safe",
-    "reason": "It reads the open stream that `init(dir:)` stored; `close()` sets `dir` to nil, so no closed stream gets here.",
-    "writer": 10159
-  },
-  {
-    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream+relative.swift isDirectory unseen",
-    "digest": "9ba6be1cdf38322c-127f3afc8793a598",
-    "claim": "safe",
-    "reason": "`pointer` is the null-terminated name that the entry lends, and it writes only the local `status`. A parent of -1 or another refusal comes back as -1, which `guard result == 0` turns into an error.",
-    "writer": 10159
-  },
-  {
-    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream+relative.swift open unseen",
-    "digest": "d459a2db31de46e0-a7c08752f677e2bd",
-    "claim": "safe",
-    "reason": "`pointer` is the null-terminated name that the entry lends, and the flags do not ask for a mode. A refusal comes back as -1, which `adopt` turns into an error.",
-    "writer": 10159
-  },
-  {
-    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream+relative.swift unfollowed unseen",
-    "digest": "91dd893d96337a25-70ee92deba2bf6ae",
-    "claim": "safe",
-    "reason": "`pointer` is the null-terminated path that `path.withUnsafePointer` lends, and the flags do not ask for a mode. A refusal comes back as -1, which `adopt` turns into an error.",
-    "writer": 10159
-  },
-  {
-    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream+relative.swift unlink unseen",
-    "digest": "0d8ed75af33bdc17-764bd820b37aec35",
-    "claim": "safe",
-    "reason": "It reads the open stream that `init(dir:)` stored; `close()` sets `dir` to nil, so no closed stream gets here.",
-    "writer": 10159
-  },
-  {
-    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream+relative.swift unlink unseen",
-    "digest": "e407156f08ed15b6-764bd820b37aec35",
-    "claim": "safe",
-    "reason": "`pointer` is the null-terminated name that the entry lends. A parent of -1, a flag it does not take or another refusal comes back as -1, which `guard result == 0` turns into an error.",
-    "writer": 10159
-  },
-  {
-    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream.swift close unseen",
-    "digest": "33bd8f6a0b1d6cc2-3e3562075b6b256a",
-    "claim": "safe",
-    "reason": "`d` is the open stream that `init(dir:)` stored, and `self.dir = nil` follows, so neither a second `close()` nor `deinit` closes it again.",
-    "writer": 10159
-  },
-  {
-    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream.swift deinit unseen",
-    "digest": "efe94e031dd2f647-0ea183ccded1aa0c",
-    "claim": "safe",
-    "reason": "`d` is the open stream that `init(dir:)` stored; `close()` sets `dir` to nil, so a closed stream does not get here, and `deinit` runs once.",
-    "writer": 10159
-  },
-  {
-    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream.swift next unseen",
-    "digest": "706493714e0ea10c-f150224d5c620de9",
-    "claim": "safe",
-    "reason": "`guard let d = unsafe dir` holds the stream that `init(dir:)` stored and that `close()` has not closed; the end and an error both come back as null, told apart by `errno`.",
     "writer": 10159
   },
   {
@@ -1103,13 +998,6 @@
     "digest": "756fc00f53d01e67-dbc517cb53d1ae9c",
     "claim": "safe",
     "reason": "The address and the count are of one buffer, which the allocation just made for `capacity` characters. A path that does not fit comes back as null, which the `guard` turns into an error.",
-    "writer": 10159
-  },
-  {
-    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.swift open unseen",
-    "digest": "c5afd36fd227f9a8-1a3a92e98500fca6",
-    "claim": "safe",
-    "reason": "opendir reads a null-terminated path, which `path.withUnsafePointer` lends and the pointer overload, marked @unsafe, asks of its caller. What the system refuses comes back as null, which the `guard` turns into an error.",
     "writer": 10159
   },
   {
@@ -1869,13 +1757,6 @@
     "writer": 10159
   },
   {
-    "place": "Sources/ISO 9945 Kernel System/CPU.Logical.count.swift count unseen",
-    "digest": "787e5cb27ae409ae",
-    "claim": "safe",
-    "reason": "The name is a constant of the C library, and the call takes every number. An answer below 1 becomes a count of one in the `guard`.",
-    "writer": 10159
-  },
-  {
     "place": "Sources/ISO 9945 Kernel System/ISO.9945.Kernel.Name.swift current unseen",
     "digest": "fca512e87097fed7-8ee2f46b1d3c5cf0",
     "claim": "safe",
@@ -2303,45 +2184,10 @@
     "writer": 10159
   },
   {
-    "place": "Sources/ISO 9945 Loader/ISO.9945.Loader.Error.swift clear unseen",
-    "digest": "4b5a723bc4bab517-275a8ecc362cf62a",
-    "claim": "safe",
-    "reason": "It takes nothing and gives the last error of the calling thread, or null.",
-    "writer": 10159
-  },
-  {
-    "place": "Sources/ISO 9945 Loader/ISO.9945.Loader.Error.swift pendingError unseen",
-    "digest": "0174c407a9eb2289-9d92d076e4dfff84",
-    "claim": "safe",
-    "reason": "It takes nothing and gives the last error of the calling thread, or null.",
-    "writer": 10159
-  },
-  {
     "place": "Sources/ISO 9945 Loader/ISO.9945.Loader.Image.swift path unseen",
     "digest": "05fcb55efa9ad201",
     "claim": "safe",
     "reason": "iso9945_dladdr_fname in shim.c only compares the address with the ranges of the loaded images, through dladdr, and reads nothing behind it. An address in no image gives null, for which the `guard` returns nil.",
-    "writer": 10159
-  },
-  {
-    "place": "Sources/ISO 9945 Loader/ISO.9945.Loader.Library.swift close unseen",
-    "digest": "27984d2951c2a39b-4d7c65eac68c578f",
-    "claim": "precondition",
-    "reason": "The condition belongs to `close`, which is marked @unsafe: the handle comes from `open` and was not closed before. The C library reads the memory behind the handle, so only the caller can know.",
-    "writer": 10159
-  },
-  {
-    "place": "Sources/ISO 9945 Loader/ISO.9945.Loader.Library.swift open unseen",
-    "digest": "75e98dbce01a7714-5cdd5bc81b482da7",
-    "claim": "safe",
-    "reason": "`path` is null or a null-terminated text, which `open`, marked @unsafe, asks of its caller. A file that cannot be loaded comes back as null, which the `guard` turns into an error.",
-    "writer": 10159
-  },
-  {
-    "place": "Sources/ISO 9945 Loader/ISO.9945.Loader.Symbol.swift lookup unseen",
-    "digest": "9a8e56afbc608250-0b2db50beeac0883",
-    "claim": "precondition",
-    "reason": "The condition belongs to `lookup`, which is marked @unsafe: the handle is null or comes from `open` and is not closed. The C library reads the memory behind the handle, so only the caller can know.",
     "writer": 10159
   },
   {
@@ -2366,17 +2212,241 @@
     "writer": 10159
   },
   {
+    "place": "Sources/ISO 9945/ISO.9945.Kernel.Process.Group.ID.swift current unseen",
+    "digest": "6d0698a94de8c73b",
+    "claim": "safe",
+    "reason": "It takes nothing and always gives the process group of the calling process.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Entry+dirent.swift init precondition",
+    "digest": "42851078f67969ab-ff5ac8d41c35c344",
+    "claim": "safe",
+    "reason": "The offset is nil only for a key path to a computed property, and `\\.d_name` names a stored field of the C record on every platform.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Entry+dirent.swift init precondition",
+    "digest": "1a972cb80a1ff80a-ff5ac8d41c35c344",
+    "claim": "safe",
+    "reason": "`offset` is the offset of a stored field of `dirent`, never below zero, and `dropFirst` takes any count from zero up, also one past the end.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Entry+dirent.swift init unseen",
+    "digest": "7eb40e843e83d66a-ff5ac8d41c35c344",
+    "claim": "safe",
+    "reason": "`d_name` is a stored field of `dirent`, and the call only asks the layout for its offset; it reads no record.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream+relative.swift adopt unseen",
+    "digest": "415a608110ea6cb4-a10938d6845f17dd",
+    "claim": "safe",
+    "reason": "`adopt` tested `descriptor >= 0` before, and its callers hand over what `open` or `openat` just gave. A refusal comes back as null, which the `guard` turns into an error.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream+relative.swift adopt unseen",
+    "digest": "732be9153691aeef-a10938d6845f17dd",
+    "claim": "safe",
+    "reason": "close takes every number. `descriptor` is what `open` or `openat` gave to `adopt`, and is closed here only where fdopendir did not take it over.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream+relative.swift descriptor unseen",
+    "digest": "7362fbc733221633-9b9e5804cf804962",
+    "claim": "safe",
+    "reason": "It reads the open stream that `init(dir:)` stored; `close()` sets `dir` to nil, so no closed stream gets here.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream+relative.swift isDirectory unseen",
+    "digest": "551da7d64f9d6b63-c751f62b72bcba88",
+    "claim": "safe",
+    "reason": "It reads the open stream that `init(dir:)` stored; `close()` sets `dir` to nil, so no closed stream gets here.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream+relative.swift isDirectory unseen",
+    "digest": "9ba6be1cdf38322c-c751f62b72bcba88",
+    "claim": "safe",
+    "reason": "`pointer` is the null-terminated name that the entry lends, and it writes only the local `status`. A parent of -1 or another refusal comes back as -1, which `guard result == 0` turns into an error.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream+relative.swift open unseen",
+    "digest": "d459a2db31de46e0-af3dc248214dd163",
+    "claim": "safe",
+    "reason": "`pointer` is the null-terminated name that the entry lends, and the flags do not ask for a mode. A refusal comes back as -1, which `adopt` turns into an error.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream+relative.swift unfollowed unseen",
+    "digest": "91dd893d96337a25-735a0ff7ba9e4d14",
+    "claim": "safe",
+    "reason": "`pointer` is the null-terminated path that `path.withUnsafePointer` lends, and the flags do not ask for a mode. A refusal comes back as -1, which `adopt` turns into an error.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream+relative.swift unlink unseen",
+    "digest": "0d8ed75af33bdc17-305c956f204b00b5",
+    "claim": "safe",
+    "reason": "It reads the open stream that `init(dir:)` stored; `close()` sets `dir` to nil, so no closed stream gets here.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream+relative.swift unlink unseen",
+    "digest": "e407156f08ed15b6-305c956f204b00b5",
+    "claim": "safe",
+    "reason": "`pointer` is the null-terminated name that the entry lends. A parent of -1, a flag it does not take or another refusal comes back as -1, which `guard result == 0` turns into an error.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream.swift close unseen",
+    "digest": "33bd8f6a0b1d6cc2-9ce136a32b64164c",
+    "claim": "safe",
+    "reason": "`d` is the open stream that `init(dir:)` stored, and `self.dir = nil` follows, so neither a second `close()` nor `deinit` closes it again.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream.swift deinit unseen",
+    "digest": "efe94e031dd2f647-69d43c966e00e47e",
+    "claim": "safe",
+    "reason": "`d` is the open stream that `init(dir:)` stored; `close()` sets `dir` to nil, so a closed stream does not get here, and `deinit` runs once.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream.swift next unseen",
+    "digest": "3ebd7dd213ecd9d4-8d9da4963fb37ba3",
+    "claim": "safe",
+    "reason": "`guard let d = unsafe dir` holds the stream that `init(dir:)` stored and that `close()` has not closed; the end and an error both come back as null, told apart by `errno`.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.swift open unseen",
+    "digest": "c5afd36fd227f9a8-7189263537f9e78c",
+    "claim": "safe",
+    "reason": "opendir reads a null-terminated path, which `path.withUnsafePointer` lends and the pointer overload, marked @unsafe, asks of its caller. What the system refuses comes back as null, which the `guard` turns into an error.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel System/CPU.Logical.count.swift count unseen",
+    "digest": "9a5d82a76345b1f9",
+    "claim": "safe",
+    "reason": "The name is a constant of the C library, and the call takes every number. An answer below 1 becomes a count of one in the `guard`.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Loader/ISO.9945.Loader.Error.swift pendingError unseen",
+    "digest": "0174c407a9eb2289-19744a9717b3e2ec",
+    "claim": "safe",
+    "reason": "It takes nothing and gives the last error of the calling thread, or null.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Loader/ISO.9945.Loader.Library.swift close unseen",
+    "digest": "da70e8d22ee303b6-4d7c65eac68c578f",
+    "claim": "precondition",
+    "reason": "The condition belongs to `close`, which is marked @unsafe: the handle comes from `open` and was not closed before. The C library reads the memory behind the handle, so only the caller can know.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Loader/ISO.9945.Loader.Library.swift open unseen",
+    "digest": "2f1c3ba3af2f482e-5cdd5bc81b482da7",
+    "claim": "safe",
+    "reason": "`path` is null or a null-terminated text, which `open`, marked @unsafe, asks of its caller. A file that cannot be loaded comes back as null, which the `guard` turns into an error.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Loader/ISO.9945.Loader.Symbol.swift lookup unseen",
+    "digest": "bf237d783a4f7186-0b2db50beeac0883",
+    "claim": "precondition",
+    "reason": "The condition belongs to `lookup`, which is marked @unsafe: the handle is null or comes from `open` and is not closed. The C library reads the memory behind the handle, so only the caller can know.",
+    "writer": 10159
+  },
+  {
     "place": "Sources/ISO 9945/ISO.9945.Kernel.Directory.Entry.swift withName call",
-    "digest": "9d76d821c5f25169-ed2880b9ff7b7f7e",
+    "digest": "9d76d821c5f25169-5930e017dd940a81",
     "claim": "safe",
     "reason": "`init(rawName:inode:type:)`, the only writer of `rawName`, makes its last unit zero, and `rawName.dropLast().count` is the place of that unit in the array whose start is `name`.",
     "writer": 10159
   },
   {
-    "place": "Sources/ISO 9945/ISO.9945.Kernel.Process.Group.ID.swift current unseen",
-    "digest": "6d0698a94de8c73b",
+    "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Stream+relative.swift ISO.`9945`.Kernel.Directory.Stream.adopt unrun",
+    "digest": "ce19b5f9f41b7a6c",
+    "claim": "unreachable",
+    "reason": "`descriptor` is a directory that `open` or `openat` with O_DIRECTORY just gave, tested to be zero or more: fdopendir refuses it only when no memory is left. It answers with an optional, so the code cannot be written without the branch.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Memory/Memory.Lock.lockAll.swift Memory.Lock.unlockAll unrun",
+    "digest": "1460f665b433388a",
+    "claim": "unreachable",
+    "reason": "`munlockall()` takes nothing, and Linux refuses it to no process. The branch stays for a system that does, and the result of the call would else be lost.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Signal/ISO.9945.Kernel.Signal.Mask.swift ISO.`9945`.Kernel.Signal.Mask.pending unrun",
+    "digest": "813016ca4315804e",
+    "claim": "unreachable",
+    "reason": "sigpending fails only for an address that cannot be written, and `set.storage` is a local value. The branch stays because the result of the call would else be lost.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel System/ISO.9945.Kernel.Name.swift ISO.`9945`.Kernel.Name.current unrun",
+    "digest": "9455f8a8ef50b2b2",
+    "claim": "unreachable",
+    "reason": "uname fails only for an address that cannot be written, and `buf` is a local value. The branch stays because the result of the call would else be lost.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel System/Memory.Page.size.swift Memory.Page.size unrun",
+    "digest": "dabbbea784180a44",
+    "claim": "unreachable",
+    "reason": "`sysconf(_SC_PAGESIZE)` gives the page size of the processor, which POSIX sets at one or more. The conversion gives an optional, so the code cannot be written without the branch.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Attributes+apply.swift ISO.`9945`.Kernel.Thread.Attributes.apply unrun",
+    "digest": "08d34f1059dd2427",
+    "claim": "unreachable",
+    "reason": "pthread_attr_setinheritsched refuses only a value it does not know, and the value here is the constant PTHREAD_EXPLICIT_SCHED. The branch stays because the result of the call would else be lost.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Key.swift ISO.`9945`.Kernel.Thread.Key.setValue unrun",
+    "digest": "c13ba7b05a8fc686",
+    "claim": "unreachable",
+    "reason": "`key` is a `let` that an initializer sets only after `pthread_key_create` returned 0, and it is deleted only in `deinit`: pthread_setspecific refuses it only when no memory is left.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.Mutex.Lock.swift ISO.`9945`.Kernel.Thread.Mutex.Lock.immediate unrun",
+    "digest": "38678c3bb43c5134",
+    "claim": "unreachable",
+    "reason": "`Mutex.tryAcquire()` gives 0 or EBUSY for a mutex that `setUp(type:)` set up. POSIX names other numbers for a mutex with a priority ceiling, a robust one or a recursive one, and `init()` and `init(checked:)` make none of these.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Kernel Thread/ISO.9945.Kernel.Thread.swift ISO.`9945`.Kernel.Thread.create unrun",
+    "digest": "e01399e9450b9a74",
+    "claim": "unreachable",
+    "reason": "pthread_attr_init fails only when no memory is left, and with Glibc never. The branch stays because the result of the call would else be lost.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Loader/ISO.9945.Loader.Error.swift ISO.`9945`.Loader.Error.captureError unrun",
+    "digest": "0763e6ec4623b805",
+    "claim": "unreachable",
+    "reason": "`open` and `close` call it only after dlopen or dlclose failed, which always leaves a text for dlerror. `pendingError()` gives an optional, so the code cannot be written without the other side.",
+    "writer": 10159
+  },
+  {
+    "place": "Sources/ISO 9945 Loader/ISO.9945.Loader.Symbol.swift lookup unseen",
+    "digest": "1bc7dbd2a9a20e42-0b2db50beeac0883",
     "claim": "safe",
-    "reason": "It takes nothing and always gives the process group of the calling process.",
+    "reason": "It takes nothing and gives the last error of the calling thread, or null; here it only clears that error.",
     "writer": 10159
   }
 ]

@@ -13,10 +13,6 @@
             pendingError() ?? Loader.Message("unknown error")
         }
 
-        internal static func clear() {
-            _ = unsafe dlerror()
-        }
-
         internal static func pendingError() -> Loader.Message? {
             guard let cstr = unsafe dlerror() else {
                 return nil

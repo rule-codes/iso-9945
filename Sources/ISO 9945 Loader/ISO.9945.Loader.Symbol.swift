@@ -12,7 +12,7 @@
             name: UnsafePointer<CChar>,
             handle: UnsafeMutableRawPointer?
         ) throws(Loader.Error) -> UnsafeRawPointer {
-            ISO.`9945`.Loader.Error.clear()
+            _ = unsafe dlerror()
 
             let symbol = unsafe dlsym(handle, name)
 
