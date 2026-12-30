@@ -512,10 +512,10 @@
   },
   {
     "place": "Sources/ISO 9945 Kernel Directory/ISO.9945.Kernel.Directory.Entry+dirent.swift ISO.`9945`.Kernel.Directory.Entry.init unrun",
-    "digest": "7dae97363dd79aeb",
+    "digest": "c37d2f5225719b6e",
     "claim": "unreachable",
     "reason": "`MemoryLayout<dirent>.offset(of: \\.d_name)` is nil only for a key path to a computed property, and `d_name` is a stored field of the C record. The call gives an optional, so the code cannot be written without the branch.",
-    "writer": 10151
+    "writer": 10159
   },
   {
     "place": "Sources/ISO 9945 Kernel Identity/ISO.9945.Kernel.Reentrant.swift ISO.`9945`.Kernel.Reentrant.call unrun",
