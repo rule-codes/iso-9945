@@ -80,7 +80,7 @@ extension `ISO 9945.Kernel.Socket.Address.IPv6 Tests` {
 
         @Test
         func `a numeric host resolves with a service`() throws {
-            let list = try ISO.`9945`.Kernel.Socket.Address.Info.List.get(host: "127.0.0.1", service: "80")
+            let list = try ISO.`9945`.Kernel.Socket.Address.Info.List.get(node: .init("127.0.0.1"), service: "80")
             #expect(list.entries.contains { $0.address.ipv4?.port == 80 })
         }
     }
@@ -92,7 +92,7 @@ extension `ISO 9945.Kernel.Socket.Address.IPv6 Tests` {
         @Test
         func `a canonical name is given when it is asked for`() throws {
             let list = try ISO.`9945`.Kernel.Socket.Address.Info.List.get(
-                host: "localhost",
+                node: .init("localhost"),
                 hints: .init(options: .canonicalName)
             )
             #expect(list.entries.first?.canonical != nil)

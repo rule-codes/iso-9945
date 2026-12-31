@@ -48,7 +48,7 @@ import Testing
     @Test
     func `a resolved entry has the whole address of its host and service`() throws {
         let list = try Address.Info.List.get(
-            host: "127.0.0.1",
+            node: .init("127.0.0.1"),
             service: "80",
             hints: .init(options: [.numericHost, .numericService], family: .inet, kind: .stream, protocol: 6)
         )

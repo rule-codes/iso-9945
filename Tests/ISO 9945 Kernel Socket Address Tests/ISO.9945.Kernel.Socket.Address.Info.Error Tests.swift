@@ -39,7 +39,7 @@ import Testing
     func `a hint reaches the resolver`() {
 
         #expect(throws: Info.Error.family) {
-            _ = try Info.List.get(host: "127.0.0.1", hints: .init(family: .init(rawValue: 12_345)))
+            _ = try Info.List.get(node: .init("127.0.0.1"), hints: .init(family: .init(rawValue: 12_345)))
         }
         #if canImport(Darwin)
             let kind = Info.Error.unknown(12)
@@ -47,15 +47,15 @@ import Testing
             let kind = Info.Error.socketType
         #endif
         #expect(throws: kind) {
-            _ = try Info.List.get(host: "127.0.0.1", hints: .init(kind: .init(rawValue: 12_345)))
+            _ = try Info.List.get(node: .init("127.0.0.1"), hints: .init(kind: .init(rawValue: 12_345)))
         }
         #if canImport(Darwin)
             #expect(throws: Never.self) {
-                _ = try Info.List.get(host: "127.0.0.1", hints: .init(options: .init(rawValue: 1 << 30)))
+                _ = try Info.List.get(node: .init("127.0.0.1"), hints: .init(options: .init(rawValue: 1 << 30)))
             }
         #else
             #expect(throws: Info.Error.badFlags) {
-                _ = try Info.List.get(host: "127.0.0.1", hints: .init(options: .init(rawValue: 1 << 30)))
+                _ = try Info.List.get(node: .init("127.0.0.1"), hints: .init(options: .init(rawValue: 1 << 30)))
             }
         #endif
     }

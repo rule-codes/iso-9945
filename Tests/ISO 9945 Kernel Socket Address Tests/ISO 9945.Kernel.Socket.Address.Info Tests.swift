@@ -26,7 +26,7 @@ extension `ISO 9945.Kernel.Socket.Address.Info Tests`.`Socket Address Info Tests
     func `non numeric garbage under numericHost throws noName`() {
         do throws(ISO.`9945`.Kernel.Socket.Address.Info.Error) {
             _ = try ISO.`9945`.Kernel.Socket.Address.Info.List.get(
-                host: "definitely-not-numeric.invalid",
+                node: .init("definitely-not-numeric.invalid"),
                 hints: .init(options: .numericHost, family: .inet)
             )
             Issue.record("Expected a host-resolution failure")
@@ -40,7 +40,7 @@ extension `ISO 9945.Kernel.Socket.Address.Info Tests`.`Socket Address Info Tests
         .Address.Info.Error)
     {
         let list = try ISO.`9945`.Kernel.Socket.Address.Info.List.get(
-            host: "127.0.0.1",
+            node: .init("127.0.0.1"),
             hints: .init(options: .numericHost, family: .inet, kind: .stream)
         )
         guard let entry = list.entries.first else {
@@ -58,7 +58,7 @@ extension `ISO 9945.Kernel.Socket.Address.Info Tests`.`Socket Address Info Tests
         .Address.Info.Error)
     {
         let list = try ISO.`9945`.Kernel.Socket.Address.Info.List.get(
-            host: "127.0.0.1",
+            node: .init("127.0.0.1"),
             hints: .init(
                 options: .numericHost,
                 family: .inet,
@@ -85,7 +85,7 @@ extension `ISO 9945.Kernel.Socket.Address.Info Tests`.`Socket Address Info Tests
         .Address.Info.Error)
     {
         let list = try ISO.`9945`.Kernel.Socket.Address.Info.List.get(
-            host: "::1",
+            node: .init("::1"),
             hints: .init(
                 options: .numericHost,
                 family: .inet6,
@@ -119,7 +119,7 @@ extension `ISO 9945.Kernel.Socket.Address.Info Tests`.`Socket Address Info Tests
         .Address.Info.Error)
     {
         let list = try ISO.`9945`.Kernel.Socket.Address.Info.List.get(
-            host: "127.0.0.1",
+            node: .init("127.0.0.1"),
             hints: .init(options: .numericHost, family: .inet, kind: .stream)
         )
         for entry in list.entries {
@@ -132,11 +132,11 @@ extension `ISO 9945.Kernel.Socket.Address.Info Tests`.`Socket Address Info Tests
         .Address.Info.Error)
     {
         let first = try ISO.`9945`.Kernel.Socket.Address.Info.List.get(
-            host: "127.0.0.1",
+            node: .init("127.0.0.1"),
             hints: .init(options: .numericHost, family: .inet, kind: .stream)
         ).entries
         let second = try ISO.`9945`.Kernel.Socket.Address.Info.List.get(
-            host: "127.0.0.1",
+            node: .init("127.0.0.1"),
             hints: .init(options: .numericHost, family: .inet, kind: .stream)
         ).entries
         #expect(first == second)
@@ -148,10 +148,28 @@ extension `ISO 9945.Kernel.Socket.Address.Info Tests`.`Socket Address Info Tests
     {
         for _ in 0..<128 {
             let list = try ISO.`9945`.Kernel.Socket.Address.Info.List.get(
-                host: "127.0.0.1",
+                node: .init("127.0.0.1"),
                 hints: .init(options: .numericHost, family: .inet, kind: .stream)
             )
             #expect(!list.entries.isEmpty)
         }
+    }
+}
+
+extension `ISO 9945.Kernel.Socket.Address.Info Tests`.`Socket Address Info Tests`.`Edge Case` {
+    @Test(arguments: ["", "127.0.0.1\u{0}.invalid"])
+    func `a node name that C cannot hold whole throws noName`(_ text: String) {
+        #expect(throws: ISO.`9945`.Kernel.Socket.Address.Info.Error.noName) {
+            try ISO.`9945`.Kernel.Socket.Address.Info.Node(text)
+        }
+    }
+
+    @Test
+    func `a scoped IPv6 node name keeps its zone`() throws {
+        let list = try ISO.`9945`.Kernel.Socket.Address.Info.List.get(
+            node: .init("fe80::1%1"),
+            hints: .init(options: .numericHost, family: .inet6, kind: .stream)
+        )
+        #expect(list.entries.first?.address.ipv6?.scopeId == 1)
     }
 }

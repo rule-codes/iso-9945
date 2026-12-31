@@ -22,7 +22,7 @@ extension ISO.`9945`.Kernel.Socket.Address.Info {
 extension ISO.`9945`.Kernel.Socket.Address.Info.List {
 
     public static func get(
-        host: String,
+        node: ISO.`9945`.Kernel.Socket.Address.Info.Node,
         service: String? = nil,
         hints: ISO.`9945`.Kernel.Socket.Address.Info.Hints = .init()
     ) throws(ISO.`9945`.Kernel.Socket.Address.Info.Error) -> Self {
@@ -33,7 +33,7 @@ extension ISO.`9945`.Kernel.Socket.Address.Info.List {
         unsafe constraints.ai_socktype = hints.kind.map { Int32($0) } ?? 0
         unsafe constraints.ai_protocol = hints.protocol
 
-        let code = host.withCString { hostPointer in
+        let code = node.text.withCString { hostPointer in
             unsafe withService(service) { servicePointer in
                 withUnsafePointer(to: constraints) { hintsPointer in
                     unsafe getaddrinfo(hostPointer, servicePointer, hintsPointer, &head)
