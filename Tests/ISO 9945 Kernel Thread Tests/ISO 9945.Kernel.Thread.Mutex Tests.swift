@@ -135,7 +135,51 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
     }
 }
 
+extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
+    @Test(.timeLimit(.minutes(1)))
+    func `an inline mutex keeps a second thread out from lock until unlock`() throws {
+        final class Owner: Sendable {
+            // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
+            let mutex = ISO.`9945`.Kernel.Thread.Mutex.Inline()
+        }
+        let owner = Owner()
+
+        struct State {
+            var attempting = false
+            var acquired = false
+        }
+        let harness = KernelThreadTest.Harness(State())
+
+        owner.mutex.lock()
+
+        let thread = try ISO.`9945`.Kernel.Thread.create {
+            harness.update { $0.attempting = true }
+            owner.mutex.lock()
+            harness.update { $0.acquired = true }
+            owner.mutex.unlock()
+        }
+
+        try harness.wait(until: { $0.attempting })
+        #expect(harness.withLocked { $0.acquired } == false)
+
+        owner.mutex.unlock()
+
+        try harness.wait(until: { $0.acquired })
+        try thread.join()
+    }
+}
+
 extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.`Edge Case` {
+    @Test
+    func `a checked inline mutex refuses a second lock and an unlock while it is not held`() throws {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
+        let mutex = ISO.`9945`.Kernel.Thread.Mutex.Inline.Checked()
+        #expect { try mutex.unlock() } throws: { "\($0)" == "\(ISO.`9945`.Kernel.Thread.Mutex.Lock.Error.platform(.posix(EPERM)))" }
+        try mutex.lock()
+        #expect { try mutex.lock() } throws: { "\($0)" == "\(ISO.`9945`.Kernel.Thread.Mutex.Lock.Error.platform(.posix(EDEADLK)))" }
+        try mutex.unlock()
+    }
+
     @Test
     func `a checked mutex refuses a second lock from the same thread`() throws {
         // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.

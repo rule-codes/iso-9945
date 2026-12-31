@@ -11,11 +11,11 @@ extension ISO.`9945`.Kernel.Thread.Mutex {
 extension ISO.`9945`.Kernel.Thread.Mutex.Lock {
 
     public func callAsFunction() {
-        mutex.acquireBlocking()
+        mutex.storage.lock()
     }
 
     public func immediate() throws(Error) {
-        let result = mutex.tryAcquire()
+        let result = mutex.storage.tryAcquire()
         guard result != 0 else { return }
         guard result == EBUSY else {
             throw .platform(.posix(result))

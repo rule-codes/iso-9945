@@ -15,12 +15,12 @@ extension ISO.`9945`.Kernel.Thread.Mutex {
 extension ISO.`9945`.Kernel.Thread.Mutex.Checked {
 
     public func lock() throws(ISO.`9945`.Kernel.Thread.Mutex.Lock.Error) {
-        let result = mutex.acquire()
+        let result = mutex.storage.acquire()
         guard result == 0 else { throw .platform(.posix(result)) }
     }
 
     public func unlock() throws(ISO.`9945`.Kernel.Thread.Mutex.Lock.Error) {
-        let result = mutex.release()
+        let result = mutex.storage.release()
         guard result == 0 else { throw .platform(.posix(result)) }
     }
 }

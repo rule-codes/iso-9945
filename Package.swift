@@ -487,6 +487,10 @@ let package = Package(
                 .target(name: "ISO 9945 C Library"),
                 .target(name: "ISO 9945"),
                 .product(name: "Error", package: "error"),
+            ],
+            swiftSettings: [
+                .enableExperimentalFeature("BuiltinModule"),
+                .enableExperimentalFeature("RawLayout"),
             ]
         ),
 

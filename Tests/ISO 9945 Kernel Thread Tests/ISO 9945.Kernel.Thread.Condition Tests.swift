@@ -402,3 +402,44 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
         #expect(consumed == itemCount, "Should consume \(itemCount) items, got \(consumed)")
     }
 }
+
+extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
+    @Test(.timeLimit(.minutes(1)))
+    func `a wait on an inline mutex times out`() throws {
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
+        let mutex = ISO.`9945`.Kernel.Thread.Mutex.Inline.Checked()
+        // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
+        let condition = ISO.`9945`.Kernel.Thread.Condition()
+
+        try mutex.lock()
+        while condition.wait(mutex: mutex, timeout: .milliseconds(5)) {}
+        try mutex.unlock()
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `a signal wakes a thread that waits on an inline mutex`() throws {
+        // SAFETY: `ready` is read and written only while `mutex` is held.
+        final class Owner: @unchecked Sendable {
+            // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
+            let mutex = ISO.`9945`.Kernel.Thread.Mutex.Inline()
+            // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
+            let condition = ISO.`9945`.Kernel.Thread.Condition()
+            var ready = false
+        }
+        let owner = Owner()
+
+        owner.mutex.lock()
+        let thread = try ISO.`9945`.Kernel.Thread.create {
+            owner.mutex.lock()
+            owner.ready = true
+            owner.condition.signal()
+            owner.mutex.unlock()
+        }
+        while !owner.ready {
+            owner.condition.wait(mutex: owner.mutex)
+        }
+        owner.mutex.unlock()
+
+        try thread.join()
+    }
+}
