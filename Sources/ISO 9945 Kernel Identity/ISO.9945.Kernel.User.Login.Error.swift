@@ -15,3 +15,5 @@ extension ISO.`9945`.Kernel.User.Login.Error: CustomStringConvertible {
         }
     }
 }
+
+extension ISO.`9945`.Kernel.User.Login.Error: Swift.Hashable {}

@@ -18,4 +18,6 @@
             }
         }
     }
+
+    extension ISO.`9945`.Utility.Write: Swift.Sendable {}
 #endif

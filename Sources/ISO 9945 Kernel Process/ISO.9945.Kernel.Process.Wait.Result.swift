@@ -14,3 +14,5 @@ extension ISO.`9945`.Kernel.Process.Wait {
         }
     }
 }
+
+extension ISO.`9945`.Kernel.Process.Wait.Result: Swift.Hashable {}

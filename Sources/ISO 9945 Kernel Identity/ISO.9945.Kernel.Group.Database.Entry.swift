@@ -9,3 +9,6 @@ extension ISO.`9945`.Kernel.Group.Database {
         public let members: [String]
     }
 }
+
+extension ISO.`9945`.Kernel.Group.Database.Entry: Swift.Equatable {}
+extension ISO.`9945`.Kernel.Group.Database.Entry: Swift.Hashable {}

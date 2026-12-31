@@ -16,3 +16,6 @@ extension ISO.`9945`.Kernel.Process.Status.Stop {
         return ISO.`9945`.Kernel.Signal.Number(rawValue: swift_WSTOPSIG(Int32(status)))
     }
 }
+
+extension ISO.`9945`.Kernel.Process.Status.Stop: Swift.Equatable {}
+extension ISO.`9945`.Kernel.Process.Status.Stop: Swift.Hashable {}

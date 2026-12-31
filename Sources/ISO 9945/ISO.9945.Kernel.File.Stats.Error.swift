@@ -16,3 +16,5 @@ extension ISO.`9945`.Kernel.File.Stats.Error: CustomStringConvertible {
         }
     }
 }
+
+extension ISO.`9945`.Kernel.File.Stats.Error: Swift.Hashable {}

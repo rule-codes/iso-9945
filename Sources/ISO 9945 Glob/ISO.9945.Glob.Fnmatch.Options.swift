@@ -31,3 +31,5 @@ extension Int32 {
         self = options.rawValue
     }
 }
+
+extension ISO.`9945`.Glob.Fnmatch.Options: Swift.Hashable {}

@@ -12,3 +12,5 @@ extension ISO.`9945`.Kernel.Process.Fork {
         case parent(child: ISO.`9945`.Kernel.Process.ID)
     }
 }
+
+extension ISO.`9945`.Kernel.Process.Fork.Result: Swift.Hashable {}

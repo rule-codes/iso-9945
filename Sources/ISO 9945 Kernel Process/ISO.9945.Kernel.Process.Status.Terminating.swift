@@ -16,3 +16,6 @@ extension ISO.`9945`.Kernel.Process.Status.Terminating {
         return ISO.`9945`.Kernel.Signal.Number(rawValue: swift_WTERMSIG(Int32(status)))
     }
 }
+
+extension ISO.`9945`.Kernel.Process.Status.Terminating: Swift.Equatable {}
+extension ISO.`9945`.Kernel.Process.Status.Terminating: Swift.Hashable {}

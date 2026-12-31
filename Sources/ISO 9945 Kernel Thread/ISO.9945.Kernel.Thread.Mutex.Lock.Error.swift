@@ -9,3 +9,6 @@ extension ISO.`9945`.Kernel.Thread.Mutex.Lock {
         case platform(Error::Error.Code)
     }
 }
+
+extension ISO.`9945`.Kernel.Thread.Mutex.Lock.Error: Swift.Equatable {}
+extension ISO.`9945`.Kernel.Thread.Mutex.Lock.Error: Swift.Hashable {}

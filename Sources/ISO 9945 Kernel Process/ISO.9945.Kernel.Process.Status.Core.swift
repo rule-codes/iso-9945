@@ -17,3 +17,6 @@ extension ISO.`9945`.Kernel.Process.Status.Core {
         return swift_WCOREDUMP(Int32(status)) != 0
     }
 }
+
+extension ISO.`9945`.Kernel.Process.Status.Core: Swift.Equatable {}
+extension ISO.`9945`.Kernel.Process.Status.Core: Swift.Hashable {}

@@ -10,4 +10,6 @@
             case operand(ISO.`9945`.Utility.Operand.Coder.Error)
         }
     }
+
+    extension ISO.`9945`.Utility.Invocation.Coder.Error: Swift.Hashable {}
 #endif

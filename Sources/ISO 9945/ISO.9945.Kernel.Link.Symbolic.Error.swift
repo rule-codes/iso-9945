@@ -71,3 +71,5 @@ extension ISO.`9945`.Kernel.Link.Symbolic.Error: CustomStringConvertible {
     }
 
 #endif
+
+extension ISO.`9945`.Kernel.Link.Symbolic.Error: Swift.Hashable {}

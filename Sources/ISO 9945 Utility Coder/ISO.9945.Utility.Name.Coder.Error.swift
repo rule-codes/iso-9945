@@ -9,4 +9,6 @@
             case invalid(ISO.`9945`.Utility.Name.Error)
         }
     }
+
+    extension ISO.`9945`.Utility.Name.Coder.Error: Swift.Hashable {}
 #endif

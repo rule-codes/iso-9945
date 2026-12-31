@@ -9,3 +9,5 @@ extension ISO.`9945`.Kernel.Process.Group {
         case id(ISO.`9945`.Kernel.Process.Group.ID)
     }
 }
+
+extension ISO.`9945`.Kernel.Process.Group.Target: Swift.Hashable {}

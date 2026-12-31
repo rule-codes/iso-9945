@@ -14,4 +14,6 @@
             case prefixed(Swift::String, ISO.`9945`.Utility.Write.Manner)
         }
     }
+
+    extension ISO.`9945`.Utility.Write.Rule.Operands: Swift.Sendable {}
 #endif

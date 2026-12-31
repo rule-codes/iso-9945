@@ -7,3 +7,5 @@ extension ISO.`9945`.Utility.Name {
         case invalidCharacter(Character)
     }
 }
+
+extension ISO.`9945`.Utility.Name.Error: Swift.Hashable {}

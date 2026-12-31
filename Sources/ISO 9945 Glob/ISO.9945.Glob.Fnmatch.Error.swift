@@ -5,3 +5,5 @@ extension ISO.`9945`.Glob.Fnmatch {
         case failed(code: Int32)
     }
 }
+
+extension ISO.`9945`.Glob.Fnmatch.Error: Swift.Hashable {}

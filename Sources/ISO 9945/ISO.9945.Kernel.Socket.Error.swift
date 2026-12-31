@@ -39,3 +39,5 @@ extension ISO.`9945`.Kernel.Socket.Error: CustomStringConvertible {
     }
 
 #endif
+
+extension ISO.`9945`.Kernel.Socket.Error: Swift.Hashable {}

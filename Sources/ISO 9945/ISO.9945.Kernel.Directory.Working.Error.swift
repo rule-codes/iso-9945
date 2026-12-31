@@ -35,3 +35,5 @@ extension ISO.`9945`.Kernel.Directory.Working.Error: CustomStringConvertible {
     }
 
 #endif
+
+extension ISO.`9945`.Kernel.Directory.Working.Error: Swift.Hashable {}

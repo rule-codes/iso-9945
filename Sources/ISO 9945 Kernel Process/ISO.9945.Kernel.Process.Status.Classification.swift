@@ -30,3 +30,5 @@ extension ISO.`9945`.Kernel.Process.Status {
         return nil
     }
 }
+
+extension ISO.`9945`.Kernel.Process.Status.Classification: Swift.Hashable {}

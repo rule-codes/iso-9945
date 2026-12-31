@@ -12,4 +12,6 @@
             case removed
         }
     }
+
+    extension ISO.`9945`.Utility.Write.Manner: Swift.Sendable {}
 #endif

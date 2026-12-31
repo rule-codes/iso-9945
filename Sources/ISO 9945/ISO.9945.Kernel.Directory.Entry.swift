@@ -50,4 +50,6 @@
         }
     }
 
+    extension ISO.`9945`.Kernel.Directory.Entry: Swift.Equatable {}
+    extension ISO.`9945`.Kernel.Directory.Entry: Swift.Hashable {}
 #endif

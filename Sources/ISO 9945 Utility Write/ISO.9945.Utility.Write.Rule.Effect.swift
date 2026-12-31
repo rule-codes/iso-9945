@@ -12,4 +12,6 @@
             case text(option: Swift::String, options: ISO.`9945`.ShellCommandLanguage.Options = [])
         }
     }
+
+    extension ISO.`9945`.Utility.Write.Rule.Effect: Swift.Sendable {}
 #endif

@@ -22,4 +22,6 @@
 
         public static let removeDirectory = Self(rawValue: Int32(AT_REMOVEDIR))
     }
+
+    extension ISO.`9945`.Kernel.File.At.Options: Swift.Hashable {}
 #endif

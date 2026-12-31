@@ -30,3 +30,5 @@ extension ISO.`9945`.Kernel.Descriptor.Duplicate {
     }
 
 #endif
+
+extension ISO.`9945`.Kernel.Descriptor.Duplicate.Error: Swift.Hashable {}

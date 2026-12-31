@@ -37,3 +37,5 @@ extension ISO.`9945`.Kernel.Pipe.Error: CustomStringConvertible {
     }
 
 #endif
+
+extension ISO.`9945`.Kernel.Pipe.Error: Swift.Hashable {}

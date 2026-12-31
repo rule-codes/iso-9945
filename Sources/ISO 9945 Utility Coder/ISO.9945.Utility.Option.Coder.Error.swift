@@ -11,4 +11,6 @@
             case unexpectedArgument(Character)
         }
     }
+
+    extension ISO.`9945`.Utility.Option.Coder.Error: Swift.Hashable {}
 #endif

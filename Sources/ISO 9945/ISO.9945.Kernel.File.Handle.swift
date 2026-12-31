@@ -1,7 +1,7 @@
 extension ISO.`9945`.Kernel.File {
 
     @frozen
-    public struct Handle: ~Copyable, Sendable {
+    public struct Handle: ~Copyable {
 
         public let descriptor: ISO.`9945`.Kernel.Descriptor
 
@@ -10,3 +10,6 @@ extension ISO.`9945`.Kernel.File {
         }
     }
 }
+
+extension ISO.`9945`.Kernel.File.Handle: Swift.Equatable {}
+extension ISO.`9945`.Kernel.File.Handle: Swift.Hashable {}

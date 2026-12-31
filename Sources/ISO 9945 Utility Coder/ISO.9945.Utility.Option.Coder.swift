@@ -101,4 +101,8 @@
             .init()
         }
     }
+
+    extension ISO.`9945`.Utility.Option.Coder: Swift.Sendable {}
+    extension ISO.`9945`.Utility.Option.Coder: Swift.Equatable {}
+    extension ISO.`9945`.Utility.Option.Coder: Swift.Hashable {}
 #endif

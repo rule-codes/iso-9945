@@ -13,3 +13,5 @@ extension ISO.`9945`.Kernel.Group.Database.Error: CustomStringConvertible {
         }
     }
 }
+
+extension ISO.`9945`.Kernel.Group.Database.Error: Swift.Hashable {}

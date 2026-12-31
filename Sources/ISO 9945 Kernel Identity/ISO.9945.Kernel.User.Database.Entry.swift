@@ -13,3 +13,6 @@ extension ISO.`9945`.Kernel.User.Database {
         public let shell: String
     }
 }
+
+extension ISO.`9945`.Kernel.User.Database.Entry: Swift.Equatable {}
+extension ISO.`9945`.Kernel.User.Database.Entry: Swift.Hashable {}

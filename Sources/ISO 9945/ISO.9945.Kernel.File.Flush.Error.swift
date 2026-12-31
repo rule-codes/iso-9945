@@ -31,3 +31,5 @@ extension ISO.`9945`.Kernel.File.Flush.Error: CustomStringConvertible {
     }
 
 #endif
+
+extension ISO.`9945`.Kernel.File.Flush.Error: Swift.Hashable {}

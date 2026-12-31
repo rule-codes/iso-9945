@@ -34,4 +34,6 @@
             Self(code: .captureErrno())
         }
     }
+
+    extension ISO.`9945`.Kernel.Environment.Error: Swift.Hashable {}
 #endif

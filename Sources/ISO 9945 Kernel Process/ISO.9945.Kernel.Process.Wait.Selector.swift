@@ -13,3 +13,5 @@ extension ISO.`9945`.Kernel.Process.Wait {
         case current
     }
 }
+
+extension ISO.`9945`.Kernel.Process.Wait.Selector: Swift.Hashable {}

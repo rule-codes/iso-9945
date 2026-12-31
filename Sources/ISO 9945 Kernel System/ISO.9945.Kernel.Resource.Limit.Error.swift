@@ -30,3 +30,5 @@ extension ISO.`9945`.Kernel.Resource.Limit.Error: CustomStringConvertible {
         }
     }
 }
+
+extension ISO.`9945`.Kernel.Resource.Limit.Error: Swift.Hashable {}

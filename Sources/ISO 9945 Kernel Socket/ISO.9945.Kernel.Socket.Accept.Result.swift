@@ -2,7 +2,7 @@
     extension ISO.`9945`.Kernel.Socket.Accept {
 
         @frozen
-        public struct Result: ~Copyable, Sendable {
+        public struct Result: ~Copyable {
 
             public var descriptor: ISO.`9945`.Kernel.Descriptor
 

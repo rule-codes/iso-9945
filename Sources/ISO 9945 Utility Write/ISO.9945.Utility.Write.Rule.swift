@@ -28,4 +28,8 @@
             }
         }
     }
+
+    extension ISO.`9945`.Utility.Write.Rule: Swift.Sendable {}
+    extension ISO.`9945`.Utility.Write.Rule: Swift.Equatable {}
+    extension ISO.`9945`.Utility.Write.Rule: Swift.Hashable {}
 #endif

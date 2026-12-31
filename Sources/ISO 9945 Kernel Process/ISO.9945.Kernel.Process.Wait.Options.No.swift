@@ -18,3 +18,6 @@ extension ISO.`9945`.Kernel.Process.Wait.Options.No {
         ISO.`9945`.Kernel.Process.Wait.Options(rawValue: WNOWAIT)
     }
 }
+
+extension ISO.`9945`.Kernel.Process.Wait.Options.No: Swift.Equatable {}
+extension ISO.`9945`.Kernel.Process.Wait.Options.No: Swift.Hashable {}

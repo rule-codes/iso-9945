@@ -111,3 +111,5 @@ extension ISO.`9945`.Kernel.Signal.Information {
         #endif
     }
 }
+
+extension ISO.`9945`.Kernel.Signal.Information: Swift.Sendable {}

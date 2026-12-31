@@ -18,3 +18,5 @@ extension Int32 {
         self = options.rawValue
     }
 }
+
+extension ISO.`9945`.Kernel.Socket.Message.Options: Swift.Hashable {}

@@ -9,4 +9,6 @@
             case enabled(Duration)
         }
     }
+
+    extension ISO.`9945`.Kernel.Socket.Option.Linger: Swift.Hashable {}
 #endif

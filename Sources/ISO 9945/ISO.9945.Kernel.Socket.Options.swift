@@ -14,3 +14,5 @@ extension ISO.`9945`.Kernel.Socket.Options {
 
     public static let none = Self([])
 }
+
+extension ISO.`9945`.Kernel.Socket.Options: Swift.Hashable {}

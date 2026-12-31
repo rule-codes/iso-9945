@@ -56,3 +56,5 @@ extension ISO.`9945`.Kernel.File.Times.Error: CustomStringConvertible {
     }
 
 #endif
+
+extension ISO.`9945`.Kernel.File.Times.Error: Swift.Hashable {}

@@ -32,3 +32,5 @@ extension ISO.`9945`.Kernel.Socket.Address.Unix {
         }
     }
 }
+
+extension ISO.`9945`.Kernel.Socket.Address.Unix.Error: Swift.Hashable {}

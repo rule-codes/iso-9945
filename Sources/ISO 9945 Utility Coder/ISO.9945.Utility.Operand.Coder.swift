@@ -33,4 +33,8 @@
             buffer.append(output.description)
         }
     }
+
+    extension ISO.`9945`.Utility.Operand.Coder: Swift.Sendable {}
+    extension ISO.`9945`.Utility.Operand.Coder: Swift.Equatable {}
+    extension ISO.`9945`.Utility.Operand.Coder: Swift.Hashable {}
 #endif

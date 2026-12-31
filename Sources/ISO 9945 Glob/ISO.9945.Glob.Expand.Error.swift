@@ -25,3 +25,5 @@ extension ISO.`9945`.Glob.Expand.Error {
         }
     }
 }
+
+extension ISO.`9945`.Glob.Expand.Error: Swift.Hashable {}

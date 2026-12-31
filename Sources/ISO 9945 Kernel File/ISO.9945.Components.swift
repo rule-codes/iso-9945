@@ -44,4 +44,7 @@
             return path._componentStart(before: path._lastNonSeparator(before: index))
         }
     }
+
+    extension ISO.`9945`.Components: Swift.Equatable {}
+    extension ISO.`9945`.Components: Swift.Hashable {}
 #endif

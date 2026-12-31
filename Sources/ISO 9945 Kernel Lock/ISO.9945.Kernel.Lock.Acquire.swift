@@ -12,4 +12,6 @@
             case deadline(Clock.Monotonic.Instant)
         }
     }
+
+    extension ISO.`9945`.Kernel.Lock.Acquire: Swift.Hashable {}
 #endif

@@ -95,4 +95,8 @@
             }
         }
     }
+
+    extension ISO.`9945`.Utility.Invocation.Coder: Swift.Sendable {}
+    extension ISO.`9945`.Utility.Invocation.Coder: Swift.Equatable {}
+    extension ISO.`9945`.Utility.Invocation.Coder: Swift.Hashable {}
 #endif

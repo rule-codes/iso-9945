@@ -52,3 +52,5 @@ extension ISO.`9945`.Kernel.File {
         }
     }
 }
+
+extension ISO.`9945`.Kernel.File.Stats: Swift.Hashable {}

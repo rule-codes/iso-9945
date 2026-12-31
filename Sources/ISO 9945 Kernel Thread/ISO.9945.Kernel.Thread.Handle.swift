@@ -55,3 +55,6 @@ extension ISO.`9945`.Kernel.Thread.Handle {
         #endif
     }
 }
+
+extension ISO.`9945`.Kernel.Thread.Handle: Swift.Equatable {}
+extension ISO.`9945`.Kernel.Thread.Handle: Swift.Hashable {}

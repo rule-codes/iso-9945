@@ -53,3 +53,5 @@ extension ISO.`9945`.Kernel.File.Seek.Error: CustomStringConvertible {
     }
 
 #endif
+
+extension ISO.`9945`.Kernel.File.Seek.Error: Swift.Hashable {}

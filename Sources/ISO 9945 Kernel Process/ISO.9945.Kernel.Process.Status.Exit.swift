@@ -16,3 +16,6 @@ extension ISO.`9945`.Kernel.Process.Status.Exit {
         return swift_WEXITSTATUS(Int32(status))
     }
 }
+
+extension ISO.`9945`.Kernel.Process.Status.Exit: Swift.Equatable {}
+extension ISO.`9945`.Kernel.Process.Status.Exit: Swift.Hashable {}

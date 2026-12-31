@@ -66,4 +66,8 @@
             return nil
         }
     }
+
+    extension ISO.`9945`.Kernel.Environment.Entries: Swift.Sendable {}
+    extension ISO.`9945`.Kernel.Environment.Entries: Swift.Equatable {}
+    extension ISO.`9945`.Kernel.Environment.Entries: Swift.Hashable {}
 #endif
