@@ -28,7 +28,11 @@
             let socket = try Socket.Create.create(domain: .inet, kind: .datagram)
             var header = Socket.Message.Header()
             header.vectors = unsafe .init(pointer: nil, count: Cardinal(UInt.max))
-            #expect(header.vectors.count == Cardinal(UInt(Int.max)))
+            #if canImport(Darwin) || canImport(Musl)
+                #expect(header.vectors.count == Cardinal(UInt(Int32.max)))
+            #else
+                #expect(header.vectors.count == Cardinal(UInt(Int.max)))
+            #endif
             #expect(throws: Socket.Error(code: .posix(EMSGSIZE))) {
                 try Socket.Send.message(socket, header: &header)
             }
