@@ -443,3 +443,36 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
         try thread.join()
     }
 }
+
+extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
+    @Test(.timeLimit(.minutes(1)))
+    func `a signal wakes a thread that waits on a checked inline mutex`() throws {
+        // SAFETY: `ready` is read and written only while `mutex` is held.
+        final class Owner: @unchecked Sendable {
+            // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
+            let mutex = ISO.`9945`.Kernel.Thread.Mutex.Inline.Checked()
+            // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
+            let condition = ISO.`9945`.Kernel.Thread.Condition()
+            var ready = false
+        }
+        let owner = Owner()
+
+        try owner.mutex.lock()
+        let thread = try ISO.`9945`.Kernel.Thread.create {
+            do throws(ISO.`9945`.Kernel.Thread.Mutex.Lock.Error) {
+                try owner.mutex.lock()
+                owner.ready = true
+                owner.condition.signal()
+                try owner.mutex.unlock()
+            } catch {
+                preconditionFailure("the checked mutex refused: \(error)")
+            }
+        }
+        while !owner.ready {
+            owner.condition.wait(mutex: owner.mutex)
+        }
+        try owner.mutex.unlock()
+
+        try thread.join()
+    }
+}
