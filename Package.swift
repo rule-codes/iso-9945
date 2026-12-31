@@ -171,7 +171,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
-        .package(url: "https://github.com/rule-codes/iso", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-publications", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-768", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-791", branch: "main"),
         .package(
@@ -342,7 +342,7 @@ let package = Package(
             name: "ISO 9945",
             dependencies: [
                 .target(name: "ISO 9945 C Library"),
-                .product(name: "ISO", package: "iso"),
+                .product(name: "ISO", package: "iso-publications"),
                 .product(name: "Memory", package: "memory"),
                 .product(
                     name: "Memory Allocation",
