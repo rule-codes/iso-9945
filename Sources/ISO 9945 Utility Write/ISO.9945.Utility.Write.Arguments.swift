@@ -71,5 +71,9 @@
         func has(_ names: Swift::Set<Swift::String>) -> Swift::Bool {
             names.contains { options.keys.contains($0) }
         }
+
+        func value(_ names: Swift::String...) -> ISO.`9945`.ShellCommandLanguage.Word? {
+            names.lazy.compactMap { options[$0, default: nil] }.first
+        }
     }
 #endif

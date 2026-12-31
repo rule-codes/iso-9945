@@ -7,11 +7,58 @@
         public func writes(
             of expansions: [ISO.`9945`.ShellCommandLanguage.Expansion],
             home: Swift::String,
+            input: Swift::String? = nil,
+            reading: (Path) -> Swift::String? = { _ in nil },
             isFolder: (Path) -> Swift::Bool
         ) -> [ISO.`9945`.Utility.Write] {
-            expansions.flatMap { commands(running: $0, home: home) }.flatMap { expansion in
-                redirected(expansion) + operated(expansion, isFolder: isFolder)
+            expansions.flatMap { outer in
+                let inherited = self.input(of: outer, reading: reading) ?? input
+                return commands(running: outer, home: home).flatMap { expansion in
+                    redirected(expansion)
+                        + operated(
+                            expansion,
+                            input: self.input(of: expansion, reading: reading) ?? inherited,
+                            reading: reading,
+                            isFolder: isFolder
+                        )
+                }
             }
+        }
+
+        func input(
+            of expansion: ISO.`9945`.ShellCommandLanguage.Expansion,
+            reading: (Path) -> Swift::String?
+        ) -> Swift::String? {
+            for redirection in expansion.command.redirections.reversed() where (redirection.descriptor ?? 0) == 0 {
+                switch redirection.operator {
+                case .hereDocument, .hereDocumentStrippingTabs: return redirection.hereDocument?.body
+                case .hereString: return redirection.target.text
+                case .input: return read(redirection.target, below: nil, in: expansion.folder, reading: reading)
+                default: continue
+                }
+            }
+            return nil
+        }
+
+        func read(
+            _ word: ISO.`9945`.ShellCommandLanguage.Word,
+            below directory: ISO.`9945`.ShellCommandLanguage.Word?,
+            in folder: Path,
+            reading: (Path) -> Swift::String?
+        ) -> Swift::String? {
+            let isLiteral = word.isLiteral && directory?.isLiteral ?? true
+            guard let file = written(Self.joined(word.text, below: directory), isLiteral: isLiteral, manner: .changed, in: folder), file.isLiteral else {
+                return nil
+            }
+            return reading(file.path)
+        }
+
+        static func joined(
+            _ name: Swift::String,
+            below directory: ISO.`9945`.ShellCommandLanguage.Word?
+        ) -> Swift::String {
+            guard let directory, !directory.text.isEmpty, !name.isEmpty, !name.hasPrefix("/") else { return name }
+            return directory.text + "/" + name
         }
 
         func redirected(
@@ -39,6 +86,8 @@
 
         func operated(
             _ expansion: ISO.`9945`.ShellCommandLanguage.Expansion,
+            input: Swift::String?,
+            reading: (Path) -> Swift::String?,
             isFolder: (Path) -> Swift::Bool
         ) -> [ISO.`9945`.Utility.Write] {
             let words = expansion.command.words
@@ -66,6 +115,9 @@
                     let value = Swift::String(word.text.dropFirst(prefix.count))
                     return written(value, isLiteral: word.isLiteral, manner: manner, in: folder)
                 }
+
+            case .patched:
+                return patched(arguments, operand: operands.first, input: input, in: folder, reading: reading)
 
             case .destination(let removingSources, let linking):
                 guard let last = operands.last else { return [] }

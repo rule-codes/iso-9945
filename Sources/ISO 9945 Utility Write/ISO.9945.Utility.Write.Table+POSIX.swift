@@ -16,6 +16,10 @@
                 "dd": .init(.operands(.prefixed("of=", .created))),
                 "ed": editor,
                 "ex": editor,
+                "patch": .init(
+                    .operands(.patched),
+                    values: ["-D", "-d", "-i", "-o", "-p", "-r", "--directory", "--input", "--output", "--strip"]
+                ),
                 "command": .init(.command(), inert: ["-v", "-V"]),
                 "exec": .init(.command(), values: ["-a"]),
                 "time": .init(.command()),
