@@ -2,7 +2,7 @@ internal import ISO_9945_C_Library
 
 extension ISO.`9945`.Kernel.Process {
 
-    public enum Error: Swift::Error, Sendable, Equatable, Hashable {
+    public enum Error: Swift::Error, Equatable, Hashable {
 
         case fork(Error::Error.Code)
 

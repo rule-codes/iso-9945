@@ -3,7 +3,7 @@
 
     extension ISO.`9945`.Kernel.Environment {
 
-        public enum Error: Swift::Error, Sendable, Equatable {
+        public enum Error: Swift::Error, Equatable {
             case permission(ISO.`9945`.Kernel.Permission.Error)
             case invalid(Invalid)
             case platform(Error::Error)

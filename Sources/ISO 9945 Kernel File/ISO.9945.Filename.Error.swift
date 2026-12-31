@@ -2,7 +2,7 @@
     internal import Binary
 
     extension ISO.`9945`.Filename {
-        public enum Error: Swift::Error, Sendable, Equatable {
+        public enum Error: Swift::Error, Equatable {
 
             case empty
 

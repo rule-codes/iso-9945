@@ -1,5 +1,5 @@
 extension ISO.`9945`.Kernel.File.Open {
-    public enum Error: Swift::Error, Sendable, Hashable {
+    public enum Error: Swift::Error, Hashable {
         case path(Path.Resolution.Error)
         case handle(ISO.`9945`.Kernel.Descriptor.Validity.Error)
         case platform(Error::Error)

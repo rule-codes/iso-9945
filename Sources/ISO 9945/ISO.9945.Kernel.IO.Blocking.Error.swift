@@ -1,6 +1,6 @@
 extension ISO.`9945`.Kernel.IO.Blocking {
 
-    public enum Error: Swift::Error, Sendable, Equatable, Hashable {
+    public enum Error: Swift::Error, Equatable, Hashable {
 
         case wouldBlock
     }

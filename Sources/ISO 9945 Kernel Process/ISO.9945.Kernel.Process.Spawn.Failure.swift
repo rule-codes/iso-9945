@@ -1,6 +1,6 @@
 extension ISO.`9945`.Kernel.Process.Spawn {
 
-    public struct Failure: Swift::Error, Sendable, Equatable, Hashable {
+    public struct Failure: Swift::Error, Equatable, Hashable {
 
         public let step: ISO.`9945`.Kernel.Process.Spawn.Step
 

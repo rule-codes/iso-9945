@@ -1,6 +1,6 @@
 extension ISO.`9945`.Kernel.Group.Database {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
         case lookup(Error::Error.Code)
     }
 }

@@ -1,6 +1,6 @@
 extension ISO.`9945`.Kernel.File.Handle {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
 
         case invalidHandle
 

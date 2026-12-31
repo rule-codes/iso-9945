@@ -1,6 +1,6 @@
 extension ISO.`9945`.Kernel {
 
-    public enum Interrupt: Swift::Error, Sendable, Hashable {
+    public enum Interrupt: Swift::Error, Hashable {
 
         case occurred
 

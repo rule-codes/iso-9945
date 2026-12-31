@@ -1,7 +1,7 @@
 #if Environment
     extension ISO.`9945`.Kernel.Environment.Error {
 
-        public enum Invalid: Swift::Error, Sendable, Equatable, Hashable {
+        public enum Invalid: Swift::Error, Equatable, Hashable {
 
             case emptyName
 

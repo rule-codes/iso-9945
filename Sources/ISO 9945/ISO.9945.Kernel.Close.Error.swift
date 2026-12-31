@@ -1,5 +1,5 @@
 extension ISO.`9945`.Kernel.Close {
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
         case handle(ISO.`9945`.Kernel.Descriptor.Validity.Error)
         case platform(Error::Error)
     }

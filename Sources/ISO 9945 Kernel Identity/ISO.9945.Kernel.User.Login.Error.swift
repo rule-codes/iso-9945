@@ -2,7 +2,7 @@ internal import ISO_9945_C_Library
 
 extension ISO.`9945`.Kernel.User.Login {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
         case lookup(Error::Error.Code)
     }
 }

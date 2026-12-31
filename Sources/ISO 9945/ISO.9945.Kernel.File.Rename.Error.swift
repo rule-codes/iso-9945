@@ -1,7 +1,7 @@
 #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS) || os(Linux) || os(Android) || os(OpenBSD)
     extension ISO.`9945`.Kernel.File.Rename {
 
-        public enum Error: Swift::Error, Sendable, Equatable, Hashable {
+        public enum Error: Swift::Error, Equatable, Hashable {
 
             case exists
 

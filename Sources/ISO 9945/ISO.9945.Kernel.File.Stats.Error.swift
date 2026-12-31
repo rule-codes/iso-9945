@@ -1,6 +1,6 @@
 extension ISO.`9945`.Kernel.File.Stats {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
 
         case handle(ISO.`9945`.Kernel.Descriptor.Validity.Error)
 

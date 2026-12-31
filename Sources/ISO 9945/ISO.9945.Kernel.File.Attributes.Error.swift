@@ -1,6 +1,6 @@
 extension ISO.`9945`.Kernel.File.Attributes {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
 
         case path(Path)
 

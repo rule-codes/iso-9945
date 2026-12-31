@@ -5,7 +5,7 @@
     extension ISO.`9945` {
 
         @frozen
-        public struct Filename: Hashable, Sendable {
+        public struct Filename: Hashable {
 
             @usableFromInline
             internal var _units: Path.Small<256>

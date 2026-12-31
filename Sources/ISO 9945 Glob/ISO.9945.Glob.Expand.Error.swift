@@ -2,7 +2,7 @@ internal import ISO_9945_C_Library
 
 extension ISO.`9945`.Glob.Expand {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
 
         case noSpace
 
