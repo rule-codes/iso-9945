@@ -458,6 +458,7 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - `ISO.9945.Kernel.Thread.Condition` (class)
 - `ISO.9945.Kernel.Thread.Error` (enum)
 - `ISO.9945.Kernel.Thread.Handle` (struct)
+- `ISO.9945.Kernel.Thread.Handle.Identity` (struct)
 - `ISO.9945.Kernel.Thread.Key` (class)
 - `ISO.9945.Kernel.Thread.Mutex` (class)
 - `ISO.9945.Kernel.Thread.Mutex.Checked` (struct)
