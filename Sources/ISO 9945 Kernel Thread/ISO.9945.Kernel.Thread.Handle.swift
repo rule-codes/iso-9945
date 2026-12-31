@@ -56,5 +56,24 @@ extension ISO.`9945`.Kernel.Thread.Handle {
     }
 }
 
-extension ISO.`9945`.Kernel.Thread.Handle: Swift.Equatable {}
-extension ISO.`9945`.Kernel.Thread.Handle: Swift.Hashable {}
+extension ISO.`9945`.Kernel.Thread.Handle: Swift.Equatable {
+
+    public static func == (lhs: borrowing Self, rhs: borrowing Self) -> Bool {
+        #if canImport(Darwin) || canImport(Musl)
+            unsafe pthread_equal(lhs.rawValue, rhs.rawValue) != 0
+        #else
+            pthread_equal(lhs.rawValue, rhs.rawValue) != 0
+        #endif
+    }
+}
+
+extension ISO.`9945`.Kernel.Thread.Handle: Swift.Hashable {
+
+    public borrowing func hash(into hasher: inout Hasher) {
+        #if canImport(Darwin) || canImport(Musl)
+            unsafe hasher.combine(UInt(bitPattern: rawValue))
+        #else
+            hasher.combine(rawValue)
+        #endif
+    }
+}

@@ -39,14 +39,22 @@
         @Test
         func `a blocked signal is pending, and in the previous mask of the next change`() async {
             await #expect(processExitsWith: .success) {
-                _ = try Signal.Mask.change(.set, signals: Signal.Set())
-                let original = try Signal.Mask.change(.block, signals: Signal.Set(.urgent))
-                #expect(try !original.contains(.urgent))
-                try Signal.Send.toSelf(.urgent)
-                #expect(try Signal.Mask.pending().contains(.urgent))
-                let blocked = try Signal.Mask.change(.set, signals: original)
-                #expect(try blocked.contains(.urgent))
-                #expect(try !Signal.Mask.pending().contains(.urgent))
+                let thread = try ISO.`9945`.Kernel.Thread.create {
+                    do {
+                        _ = try Signal.Mask.change(.set, signals: Signal.Set())
+                        let original = try Signal.Mask.change(.block, signals: Signal.Set(.user1))
+                        #expect(try !original.contains(.user1))
+                        try Signal.Send.toSelf(.user1)
+                        #expect(try Signal.Mask.pending().contains(.user1))
+                        _ = unsafe try Signal.Action.set(signal: .user1, .init(handler: .ignore))
+                        let blocked = try Signal.Mask.change(.set, signals: original)
+                        #expect(try blocked.contains(.user1))
+                        #expect(try !Signal.Mask.pending().contains(.user1))
+                    } catch {
+                        Issue.record(error)
+                    }
+                }
+                try thread.join()
             }
         }
 

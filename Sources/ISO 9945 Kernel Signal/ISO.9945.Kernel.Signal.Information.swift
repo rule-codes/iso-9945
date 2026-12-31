@@ -112,4 +112,6 @@ extension ISO.`9945`.Kernel.Signal.Information {
     }
 }
 
-extension ISO.`9945`.Kernel.Signal.Information: Swift.Sendable {}
+#if !canImport(Darwin)
+    extension ISO.`9945`.Kernel.Signal.Information: Swift.Sendable {}
+#endif

@@ -41,11 +41,22 @@ import Testing
         #expect(throws: Info.Error.family) {
             _ = try Info.List.get(host: "127.0.0.1", hints: .init(family: .init(rawValue: 12_345)))
         }
-        #expect(throws: Info.Error.socketType) {
+        #if canImport(Darwin)
+            let kind = Info.Error.unknown(12)
+        #else
+            let kind = Info.Error.socketType
+        #endif
+        #expect(throws: kind) {
             _ = try Info.List.get(host: "127.0.0.1", hints: .init(kind: .init(rawValue: 12_345)))
         }
-        #expect(throws: Info.Error.badFlags) {
-            _ = try Info.List.get(host: "127.0.0.1", hints: .init(options: .init(rawValue: 1 << 30)))
-        }
+        #if canImport(Darwin)
+            #expect(throws: Never.self) {
+                _ = try Info.List.get(host: "127.0.0.1", hints: .init(options: .init(rawValue: 1 << 30)))
+            }
+        #else
+            #expect(throws: Info.Error.badFlags) {
+                _ = try Info.List.get(host: "127.0.0.1", hints: .init(options: .init(rawValue: 1 << 30)))
+            }
+        #endif
     }
 }

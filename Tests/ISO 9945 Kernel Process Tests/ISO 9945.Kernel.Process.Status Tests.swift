@@ -121,8 +121,12 @@ extension `ISO.9945.Kernel.Process.Status Tests`.Test.Unit {
     }
 
     @Test
-    func `a status that is none of the four has no classification`() {
-        #expect(ISO.`9945`.Kernel.Process.Status(rawValue: 0xff).classification == nil)
+    func `a status no wait returns is read as the system's own macros read it`() {
+        #if canImport(Darwin)
+            #expect(ISO.`9945`.Kernel.Process.Status(rawValue: 0xff).classification == .stopped(signal: .init(rawValue: 0)))
+        #else
+            #expect(ISO.`9945`.Kernel.Process.Status(rawValue: 0xff).classification == nil)
+        #endif
     }
 
     @Test

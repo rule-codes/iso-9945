@@ -8,22 +8,22 @@ import Testing
 struct `ISO 9945.Kernel.Thread.Timeout Tests` {
     @Test
     func `a duration keeps its whole nanoseconds`() {
-        let interval = timespec(.seconds(3) + .nanoseconds(999_999_999))
+        let interval = timespec.ISO_9945_Kernel_Thread::init(.seconds(3) + .nanoseconds(999_999_999))
         #expect(interval.tv_sec == 3)
         #expect(interval.tv_nsec == 999_999_999)
     }
 
     @Test
     func `the longest interval still counts in nanoseconds`() {
-        #expect(timespec(.seconds(2) + .nanoseconds(3)).nanoseconds == 2_000_000_003)
-        #expect(timespec(timespec.longest).nanoseconds == 8_589_934_592_000_000_000)
+        #expect(timespec.ISO_9945_Kernel_Thread::init(.seconds(2) + .nanoseconds(3)).nanoseconds == 2_000_000_003)
+        #expect(timespec.ISO_9945_Kernel_Thread::init(timespec.longest).nanoseconds == 8_589_934_592_000_000_000)
     }
 
     @Test
     func `a negative duration is over at once and one past every clock is cut off`() {
-        #expect(timespec(.nanoseconds(-1)).tv_sec == 0)
-        #expect(timespec(.nanoseconds(-1)).tv_nsec == 0)
-        #expect(timespec(.seconds(Int64.max) * 4).tv_sec == 1 << 33)
+        #expect(timespec.ISO_9945_Kernel_Thread::init(.nanoseconds(-1)).tv_sec == 0)
+        #expect(timespec.ISO_9945_Kernel_Thread::init(.nanoseconds(-1)).tv_nsec == 0)
+        #expect(timespec.ISO_9945_Kernel_Thread::init(.seconds(Int64.max) * 4).tv_sec == 1 << 33)
     }
 
     @Test
@@ -31,18 +31,18 @@ struct `ISO 9945.Kernel.Thread.Timeout Tests` {
         var deadline = timespec()
         deadline.tv_sec = 1
         deadline.tv_nsec = 999_999_999
-        deadline.advance(by: timespec(.nanoseconds(1)))
+        deadline.advance(by: timespec.ISO_9945_Kernel_Thread::init(.nanoseconds(1)))
         #expect(deadline.tv_sec == 2)
         #expect(deadline.tv_nsec == 0)
 
-        deadline.advance(by: timespec(.nanoseconds(999_999_999)))
+        deadline.advance(by: timespec.ISO_9945_Kernel_Thread::init(.nanoseconds(999_999_999)))
         #expect(deadline.tv_sec == 2)
         #expect(deadline.tv_nsec == 999_999_999)
 
         deadline.tv_sec = .max
-        deadline.advance(by: timespec(.nanoseconds(1)))
+        deadline.advance(by: timespec.ISO_9945_Kernel_Thread::init(.nanoseconds(1)))
         #expect(deadline.tv_sec == .max)
-        deadline.advance(by: timespec(.seconds(1)))
+        deadline.advance(by: timespec.ISO_9945_Kernel_Thread::init(.seconds(1)))
         #expect(deadline.tv_sec == .max)
     }
 
