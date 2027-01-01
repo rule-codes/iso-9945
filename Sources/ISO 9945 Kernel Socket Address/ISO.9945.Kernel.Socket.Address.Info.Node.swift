@@ -19,3 +19,5 @@ extension ISO.`9945`.Kernel.Socket.Address.Info.Node: Swift.CustomStringConverti
 
     public var description: Swift.String { text }
 }
+
+extension ISO.`9945`.Kernel.Socket.Address.Info.Node: Swift.Sendable {}
