@@ -47,6 +47,13 @@
             #expect(writes("a < b 2>&1 >&2 3>&- > /dev/null 2>/dev/stderr <<< x") == [])
         }
 
+        @Test func `a caller that reads no file still gets the writes of a command that reads one`() {
+            let program = ISO.`9945`.ShellCommandLanguage.Program(reading: "patch < change.diff; cat < a > b", options: .bash)
+            let writes = ISO.`9945`.Utility.Write.Table.posix.writes(of: program.expansions(folder: "/w", home: "/h"), home: "/h") { _ in false }
+
+            #expect(writes.map { "\($0.manner) \($0.path.description)" } == ["created /w/b"])
+        }
+
         @Test func `a here-document into a file, whatever its body says`() {
             #expect(writes("cat > 'Sources/Shop SQL/Order.swift' <<'EOF'\nlet a = \"> b.swift\"\nEOF") == ["created \(order)"])
             #expect(writes("cat <<EOF >> \"Sources/Shop SQL/Order.swift\"\nbody\nEOF\necho done") == ["appended \(order)"])

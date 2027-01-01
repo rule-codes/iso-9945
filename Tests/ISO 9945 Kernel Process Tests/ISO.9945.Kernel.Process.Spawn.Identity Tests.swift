@@ -14,7 +14,8 @@
             _ path: Swift::String,
             _ script: Swift::String,
             identity: ISO.`9945`.Kernel.Process.Spawn.Identity,
-            environment: [Swift::String] = []
+            environment: [Swift::String] = [],
+            isolation: ISO.`9945`.Kernel.Process.Spawn.Isolation = .inherited
         ) throws -> ISO.`9945`.Kernel.Process.ID {
             let actions = try ISO.`9945`.Kernel.Process.Spawn.Actions()
             return try unsafe Path.scope.array([path, "-c", script] as [Swift::String], environment) {
@@ -28,6 +29,7 @@
                     argv: argv,
                     envp: environment.isEmpty ? nil : envp,
                     actions: actions,
+                    isolation: isolation,
                     identity: identity
                 )
             }
@@ -115,10 +117,17 @@
             #expect(failure.description == "starting the child failed at \(step): \(code.description)")
         }
 
-        @Test
-        func `a program that cannot run is the execute step and leaves no child`() {
+        @Test(arguments: [ISO.`9945`.Kernel.Process.Spawn.Isolation.inherited, .isolated])
+        func `a program that cannot run is the execute step and leaves no child`(
+            isolation: ISO.`9945`.Kernel.Process.Spawn.Isolation
+        ) {
             do {
-                _ = try Shell.start("/no/such/program", "true", identity: .init(user: .init(_unchecked: geteuid())))
+                _ = try Shell.start(
+                    "/no/such/program",
+                    "true",
+                    identity: .init(user: .init(_unchecked: geteuid())),
+                    isolation: isolation
+                )
                 Issue.record("expected a failure")
             } catch let failure as Path.String.Error<ISO.`9945`.Kernel.Process.Spawn.Failure> {
                 guard case .body(let refused) = failure else {

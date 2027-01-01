@@ -46,6 +46,12 @@ import Testing
     }
 
     @Test
+    func `a node is written as the name it was made from`() throws {
+        let node = try Address.Info.Node("host.example")
+        #expect(node.description == "host.example")
+    }
+
+    @Test
     func `a resolved entry has the whole address of its host and service`() throws {
         let list = try Address.Info.List.get(
             node: .init("127.0.0.1"),
