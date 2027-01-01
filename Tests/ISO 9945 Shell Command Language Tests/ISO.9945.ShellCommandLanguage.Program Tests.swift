@@ -1,5 +1,6 @@
 #if ShellCommandLanguage
     import ISO_9945_Shell_Command_Language
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     private let order = "Sources/Shop SQL/Order.swift"
@@ -21,7 +22,7 @@
         program(text, bash: bash).commands.map(rendered)
     }
 
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `ISO.9945.ShellCommandLanguage.Program Tests` {
         @Suite
         struct Unit {
@@ -312,7 +313,8 @@
 
         @Suite(.serialized)
         struct Performance {
-            @Test func `a text of 200 lines of 300 characters reads in well under a second`() {
+            @Test(.bug("https://github.com/rule-codes/Issues/issues/433"))
+            func `a text of 200 lines of 300 characters reads in well under a second`() {
                 let line = "s=s.replace(\"  a.b # c: \\n  x  y\\n\", \"  'a.b.swift # \") ; " + String(repeating: " ", count: 243)
                 let text =
                     "python3 - <<'E'\n" + String(repeating: line + "\n", count: 200) + "open(p,'w').write(s)\nE\n"

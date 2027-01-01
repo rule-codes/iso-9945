@@ -3,6 +3,7 @@
     import ISO_9945_Kernel_File
     import ISO_9945_Kernel_Socket
     import ISO_9945_Kernel_Socket_Address
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     import ISO_9945_C_Library
@@ -100,7 +101,7 @@
                 await #expect(processExitsWith: .success) { try `ISO.9945.Kernel.Socket.Failure Tests`.withoutDescriptors() }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `a connect that a signal ends is reported as interrupted`() async {
                 await #expect(processExitsWith: .success) { try `ISO.9945.Kernel.Socket.Failure Tests`.interruptedConnect() }
             }
@@ -145,7 +146,8 @@
                     { target in
                         while true {
                             _ = pthread_kill(pthread_t(UInt(bitPattern: target)), SIGUSR1)
-                            usleep(1000)
+                            _ = sched_yield()
+                            pthread_testcancel()
                         }
                     },
                     target

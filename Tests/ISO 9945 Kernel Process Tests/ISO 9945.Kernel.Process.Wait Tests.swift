@@ -1,5 +1,6 @@
 #if os(macOS)
 
+    import Standard_Library_Extensions_Test_Support
     import Testing
     import Tagged
 
@@ -103,7 +104,7 @@
     }
 
     extension ISO.`9945`.Kernel.Process.Wait.Test.Integration {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `wait(.process) collects specific child status`() throws {
 
             let childPID = try POSIXTestHelper.spawn("exit", "99")
@@ -114,7 +115,7 @@
             #expect(result?.status.exit.code == 99)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `wait(.process(id)) waits for specific child`() throws {
 
             let child = try POSIXTestHelper.spawn("exit", "77")
@@ -124,7 +125,7 @@
             #expect(result?.status.exit.code == 77)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `wait with no.hang returns nil when child exists but is not reportable`() throws {
 
             let child = try POSIXTestHelper.spawn("stop-exit", "42")
@@ -164,7 +165,7 @@
             #expect(exited.status.exit.code == 42)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `ECHILD when no children exist`() throws {
 
             let child = try POSIXTestHelper.spawn("exit", "0")
@@ -179,7 +180,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `exit(of:) sees the end of a child and leaves it to be collected`() throws {
 
             let child = try POSIXTestHelper.spawn("exit", "21")
@@ -191,7 +192,7 @@
             #expect(result?.status.exit.code == 21)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `status classification matches exited`() throws {
 
             let child = try POSIXTestHelper.spawn("exit", "55")

@@ -1,6 +1,7 @@
 #if Terminal
     import ISO_9945_Kernel_Terminal
     import Terminal
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     import ISO_9945_C_Library
@@ -8,7 +9,7 @@
     enum `Terminal.Stream.Write.Unblock Tests` {}
 
     extension `Terminal.Stream.Write.Unblock Tests` {
-        @Suite(.serialized, .timeLimit(.minutes(1)))
+        @Suite(.serialized, .hang)
         struct Integration {}
     }
 

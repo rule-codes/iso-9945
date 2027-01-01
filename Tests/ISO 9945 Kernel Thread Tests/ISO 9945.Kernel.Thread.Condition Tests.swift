@@ -2,6 +2,7 @@ import Error
 import ISO_9945_C_Library
 import ISO_9945_Kernel_Test_Support
 import Path
+import Standard_Library_Extensions_Test_Support
 import Tagged
 import Testing
 
@@ -16,28 +17,28 @@ extension `ISO.9945.Kernel.Thread.Condition Tests` {
 }
 
 extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `init creates valid condition`() {
         // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let condition = ISO.`9945`.Kernel.Thread.Condition()
         _ = condition
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `signal with no waiters is no-op`() {
         // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let condition = ISO.`9945`.Kernel.Thread.Condition()
         condition.signal()
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `broadcast with no waiters is no-op`() {
         // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let condition = ISO.`9945`.Kernel.Thread.Condition()
         condition.broadcast()
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `wait with timeout can return false`() {
 
         // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
@@ -65,7 +66,7 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
         )
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang, .bug("https://github.com/rule-codes/Issues/issues/433"))
     func `timed wait lasts at least its timeout`() {
         // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
@@ -87,7 +88,7 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
         #expect(elapsed < .seconds(5))
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `multiple conditions are independent`() {
 
         // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
@@ -119,7 +120,7 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
         #expect(sawTimeout2 == true)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `signal and broadcast can be called repeatedly`() {
         // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let condition = ISO.`9945`.Kernel.Thread.Condition()
@@ -132,7 +133,7 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
 }
 
 extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `signal wakes waiting thread`() throws {
         // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
@@ -182,7 +183,7 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
         try thread.join()
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `broadcast wakes all waiting threads`() throws {
         // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
@@ -228,7 +229,7 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
         #expect(woken == threadCount, "All \(threadCount) threads should wake, got \(woken)")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `wait releases mutex while waiting`() throws {
         // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
@@ -268,7 +269,7 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
         try waiterThread.join()
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `wait reacquires mutex before returning`() throws {
         // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
@@ -339,7 +340,7 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
         #expect(observed == true, "Thread should hold mutex immediately after wait returns")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `producer-consumer pattern works correctly`() throws {
         // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
@@ -404,7 +405,7 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
 }
 
 extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a wait on an inline mutex times out`() throws {
         // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex.Inline.Checked()
@@ -416,7 +417,7 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
         try mutex.unlock()
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a signal wakes a thread that waits on an inline mutex`() throws {
         // SAFETY: `ready` is read and written only while `mutex` is held.
         final class Owner: @unchecked Sendable {
@@ -445,7 +446,7 @@ extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
 }
 
 extension `ISO.9945.Kernel.Thread.Condition Tests`.Test.Unit {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a signal wakes a thread that waits on a checked inline mutex`() throws {
         // SAFETY: `ready` is read and written only while `mutex` is held.
         final class Owner: @unchecked Sendable {

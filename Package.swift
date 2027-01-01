@@ -297,6 +297,7 @@ let package = Package(
             dependencies: [
                 .target(name: "ISO 9945 Shell Command Language"),
                 .product(name: "Path", package: "path", condition: .when(traits: ["ShellCommandLanguage"])),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions", condition: .when(traits: ["ShellCommandLanguage"])),
             ]
         ),
 
@@ -653,6 +654,7 @@ let package = Package(
                 .product(name: "Memory", package: "memory"),
                 .product(name: "String", package: "string"),
                 .product(name: "Standard Library Extensions Span", package: "standard-library-extensions", condition: .when(traits: ["Environment"])),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .testTarget(
@@ -690,6 +692,7 @@ let package = Package(
                 .target(name: "ISO 9945 Kernel Clock"),
                 .target(name: "ISO 9945 Kernel Test Support"),
                 .product(name: "Clock", package: "clock"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .testTarget(
@@ -728,6 +731,7 @@ let package = Package(
                 .target(name: "ISO 9945"),
                 .product(name: "Error", package: "error"),
                 .product(name: "Tagged", package: "tagged"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .testTarget(
@@ -754,6 +758,7 @@ let package = Package(
                 .target(name: "ISO 9945"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Memory", package: "memory"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .testTarget(
@@ -767,6 +772,7 @@ let package = Package(
                 .product(name: "Path", package: "path"),
                 .target(name: "ISO 9945"),
                 .product(name: "Tagged", package: "tagged"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .testTarget(
@@ -778,6 +784,7 @@ let package = Package(
                 .product(name: "Path", package: "path"),
                 .target(name: "ISO 9945 C Library"),
                 .product(name: "Tagged", package: "tagged"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .testTarget(
@@ -788,6 +795,7 @@ let package = Package(
                 .target(name: "ISO 9945 Kernel Socket"),
                 .target(name: "ISO 9945 Kernel Socket Address"),
                 .target(name: "ISO 9945 Kernel File"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .testTarget(
@@ -820,6 +828,7 @@ let package = Package(
                 .target(name: "ISO 9945 Kernel File"),
                 .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Terminal"])),
                 .product(name: "Terminal", package: "terminal", condition: .when(traits: ["Terminal"])),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .testTarget(
@@ -831,6 +840,7 @@ let package = Package(
                 .product(name: "Error", package: "error"),
                 .product(name: "Path", package: "path"),
                 .product(name: "Tagged", package: "tagged"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .testTarget(
@@ -851,6 +861,7 @@ let package = Package(
                 .product(name: "Loader", package: "loader", condition: .when(traits: ["Loader"])),
                 .product(name: "String", package: "string"),
                 .target(name: "ISO 9945"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
     ] + testHelperTargets,

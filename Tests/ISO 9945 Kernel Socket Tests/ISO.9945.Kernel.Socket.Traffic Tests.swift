@@ -3,12 +3,13 @@
     import ISO_9945_Kernel_File
     import ISO_9945_Kernel_Socket
     import ISO_9945_Kernel_Socket_Address
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     import ISO_9945_C_Library
 
     extension ISO.`9945`.Kernel.Socket {
-        @Suite(.timeLimit(.minutes(1))) struct Traffic {
+        @Suite(.hang) struct Traffic {
             typealias Socket = ISO.`9945`.Kernel.Socket
             typealias Address = ISO.`9945`.Kernel.Socket.Address
 

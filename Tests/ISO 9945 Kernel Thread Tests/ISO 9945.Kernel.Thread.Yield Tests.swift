@@ -1,6 +1,7 @@
 import Error
 import ISO_9945_Kernel_Test_Support
 import Path
+import Standard_Library_Extensions_Test_Support
 import Tagged
 import Testing
 
@@ -24,7 +25,7 @@ extension `ISO 9945.Kernel.Thread.Yield Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `yield from concurrent tasks`() async {
 
             let iterations = 100
@@ -44,7 +45,7 @@ extension `ISO 9945.Kernel.Thread.Yield Tests` {
 }
 
 extension `ISO 9945.Kernel.Thread.Yield Tests`.`Thread Yield Tests` {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `yield from multiple OS threads`() throws {
         let threadCount = 4
         let harness = KernelThreadTest.Harness(0)

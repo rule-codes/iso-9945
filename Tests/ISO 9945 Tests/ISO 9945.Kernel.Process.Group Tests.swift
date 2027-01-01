@@ -1,5 +1,6 @@
 #if os(macOS)
 
+    import Standard_Library_Extensions_Test_Support
     import Testing
     import Tagged
     import ISO_9945_Kernel_Test_Support
@@ -49,14 +50,14 @@
             #expect(pgid.underlying > 0)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `spawned child can create new process group with setpgid(0,0)`() throws {
             let child = try POSIXTestHelper.spawn("become-group-leader")
             let result = try ISO.`9945`.Kernel.Process.Wait.wait(.process(child))
             #expect(result?.status.exit.code == 0, "Child should become process group leader")
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `setpgid with explicit IDs works`() throws {
             let child = try POSIXTestHelper.spawn("setpgid-explicit")
             let result = try ISO.`9945`.Kernel.Process.Wait.wait(.process(child))

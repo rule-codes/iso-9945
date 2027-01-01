@@ -1,5 +1,6 @@
 import ISO_9945_C_Library
 import ISO_9945_Kernel_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 private typealias Process = ISO.`9945`.Kernel.Process
@@ -7,7 +8,7 @@ private typealias Process = ISO.`9945`.Kernel.Process
 @Suite
 struct `ISO 9945.Kernel.Process.Call Tests` {
     #if !os(macOS)
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a forked child ends with its status`() throws {
             switch try Process.Fork.fork() {
             case .child:

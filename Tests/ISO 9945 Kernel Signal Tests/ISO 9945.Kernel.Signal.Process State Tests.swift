@@ -2,6 +2,7 @@
     import ISO_9945_C_Library
     import ISO_9945_Kernel_Test_Support
     import Synchronization
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @testable @_spi(Syscall) import ISO_9945_Kernel_Signal
@@ -65,7 +66,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a signal is sent to itself, to the process and to its group`() async {
             await #expect(processExitsWith: .success) {
                 #expect(setpgid(0, 0) == 0)

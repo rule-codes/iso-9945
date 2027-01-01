@@ -1,5 +1,6 @@
 #if Clock
     import ISO_9945_Kernel_Test_Support
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     extension Clock.Monotonic {
@@ -10,7 +11,7 @@
     }
 
     extension Clock.Monotonic.Test.Unit {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `POSIX.1-2024 CLOCK_MONOTONIC never reads an earlier instant`() {
             let first = Clock.Monotonic.now
             let second = Clock.Monotonic.now

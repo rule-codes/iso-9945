@@ -4,6 +4,7 @@
     import ISO_9945_Kernel_Test_Support
     import Path
     import Tagged
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @testable import ISO_9945_Kernel_Process
@@ -63,7 +64,7 @@
             _ = try Process.Wait.wait(.process(child))
         }
 
-        @Test(.timeLimit(.minutes(1)), arguments: Way.allCases)
+        @Test(.hang, arguments: Way.allCases)
         func `a child stays in its caller's session and group unless asked`(way: Way) throws {
             let child = try way.start(["/bin/sleep", "30"])
             let session = try Process.Session.id(of: child)
@@ -74,7 +75,7 @@
             #expect(try group == Process.Group.id(of: .current))
         }
 
-        @Test(.timeLimit(.minutes(1)), arguments: Way.allCases)
+        @Test(.hang, arguments: Way.allCases)
         func `a child leads a session of its own when asked`(way: Way) throws {
             let child = try way.start(["/bin/sleep", "30"], session: .new)
             let session = try Process.Session.id(of: child)
@@ -83,7 +84,7 @@
             #expect(session.underlying == Int32(child))
         }
 
-        @Test(.timeLimit(.minutes(1)), arguments: Way.allCases)
+        @Test(.hang, arguments: Way.allCases)
         func `a child joins the group of another when asked`(way: Way) throws {
             let leader = try way.start(["/bin/sleep", "30"], group: .same)
             let member = try way.start(["/bin/sleep", "30"], group: .id(.init(_unchecked: Int32(leader))))
@@ -94,7 +95,7 @@
             #expect(groups.map(\.underlying) == [Int32(leader), Int32(leader)])
         }
 
-        @Test(.timeLimit(.minutes(1)), arguments: Way.allCases)
+        @Test(.hang, arguments: Way.allCases)
         func `only an isolated child starts without the signals its caller ignores`(way: Way) throws {
             let previous = signal(SIGUSR2, SIG_IGN)
             defer { signal(SIGUSR2, previous) }
@@ -124,7 +125,7 @@
             }
         #endif
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a child that still runs is not waited for without a hang`() throws {
             let child = try Way.plain.start(["/bin/sleep", "30"])
             let result = try Process.Wait.wait(.process(child), options: .no.hang)
@@ -146,7 +147,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a child started without actions gets its arguments and environment`() throws {
             let child = try unsafe Path.scope.array(
                 ["/bin/sh", "-c", "exit $CODE"] as [Swift::String],

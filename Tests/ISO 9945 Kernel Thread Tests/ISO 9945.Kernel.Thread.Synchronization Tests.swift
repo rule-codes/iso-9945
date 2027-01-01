@@ -2,6 +2,7 @@ import Error
 import ISO_9945_C_Library
 import ISO_9945_Kernel_Test_Support
 import Path
+import Standard_Library_Extensions_Test_Support
 import Synchronization
 import Tagged
 import Testing
@@ -96,7 +97,7 @@ extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization
 }
 
 extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization Tests`.`Condition Unit` {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `condition can signal without waiters`() {
         // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let condition = ISO.`9945`.Kernel.Thread.Condition()
@@ -104,7 +105,7 @@ extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization
 
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `condition can broadcast without waiters`() {
         // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let condition = ISO.`9945`.Kernel.Thread.Condition()
@@ -112,7 +113,7 @@ extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization
 
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `wait with timeout returns false on timeout`() {
         // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
@@ -132,16 +133,8 @@ extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization
     struct Integration {}
 }
 
-private func smallSleep(milliseconds: UInt32) {
-    #if canImport(Darwin)
-        usleep(milliseconds * 1000)
-    #elseif canImport(Glibc)
-        usleep(milliseconds * 1000)
-    #endif
-}
-
 extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization Tests`.Integration {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `signal wakes one waiter`() throws {
         // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
@@ -159,9 +152,8 @@ extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization
         }
 
         while !waiterReady.load(ordering: .acquiring) {
-            smallSleep(milliseconds: 1)
+            ISO.`9945`.Kernel.Thread.yield()
         }
-        smallSleep(milliseconds: 20)
 
         mutex.lock()
         condition.signal()
@@ -172,7 +164,7 @@ extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization
         #expect(waiterWoken.load(ordering: .acquiring) == true)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `broadcast wakes all waiters`() throws {
         // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
@@ -205,9 +197,8 @@ extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization
         }
 
         while waitersReady.load(ordering: .acquiring) < numWaiters {
-            smallSleep(milliseconds: 1)
+            ISO.`9945`.Kernel.Thread.yield()
         }
-        smallSleep(milliseconds: 30)
 
         mutex.lock()
         condition.broadcast()
@@ -220,7 +211,7 @@ extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization
         #expect(waitersWoken.load(ordering: .acquiring) == numWaiters)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `wait with timeout eventually times out`() throws {
         // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
@@ -262,7 +253,7 @@ extension `ISO 9945.Kernel.Thread.Synchronization Tests`.`Thread Synchronization
         #expect(counter.load(ordering: .acquiring) == numThreads * iterations)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `condition variable wait/signal ping-pong`() throws {
         // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()

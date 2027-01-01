@@ -4,6 +4,7 @@
     @_spi(Syscall) import ISO_9945_Kernel_File
     @_spi(Syscall) import ISO_9945_Kernel_Terminal
     import ISO_9945_Kernel_Test_Support
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     import ISO_9945_C_Library
@@ -89,7 +90,7 @@
     #endif
 
     extension `ISO.9945.Kernel.Termios.Attributes Tests`.Test.`Edge Case` {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `POSIX.1-2024 tcgetattr on a pipe fails with ENOTTY`() throws {
             var fds: [Int32] = [-1, -1]
             try #require(unsafe pipe(&fds) == 0)

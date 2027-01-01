@@ -1,6 +1,7 @@
 #if File
     #if os(macOS) || os(Linux)
 
+        import Standard_Library_Extensions_Test_Support
         import Testing
         import Path
         import String
@@ -55,7 +56,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Spawn with no envp gives the child the caller's environment`() throws {
                 let pipe = try ISO.`9945`.Kernel.Pipe.pipe()
                 var actions = try ISO.`9945`.Kernel.Process.Spawn.Actions()
@@ -98,7 +99,7 @@
                 #expect(result?.status.exit.code == 0)
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Spawn /bin/echo with stdout redirected to a pipe captures the output`() throws {
                 let pipe = try ISO.`9945`.Kernel.Pipe.pipe()
                 var actions = try ISO.`9945`.Kernel.Process.Spawn.Actions()
@@ -142,7 +143,7 @@
                 #expect(result?.status.exit.code == 0)
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Spawn /bin/pwd with addchdir → child's cwd is the supplied path`() throws {
                 let pipe = try ISO.`9945`.Kernel.Pipe.pipe()
                 var actions = try ISO.`9945`.Kernel.Process.Spawn.Actions()
@@ -192,7 +193,7 @@
                 #expect(result?.status.exit.code == 0)
             }
 
-            @Test(.timeLimit(.minutes(1)), arguments: [ISO.`9945`.Kernel.Process.Spawn.Isolation.inherited, .isolated])
+            @Test(.hang, arguments: [ISO.`9945`.Kernel.Process.Spawn.Isolation.inherited, .isolated])
             func `a spawned child leads a group of its own when asked`(isolation: ISO.`9945`.Kernel.Process.Spawn.Isolation) throws {
                 for own in [false, true] {
                     var actions = try ISO.`9945`.Kernel.Process.Spawn.Actions()
@@ -247,7 +248,7 @@
                 return result?.status.exit.code
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `an isolated spawn keeps a stray descriptor from the child`() throws {
                 let pipe = try ISO.`9945`.Kernel.Pipe.pipe()
                 #expect(fcntl(pipe.read._raw, F_SETFD, 0) == 0)
@@ -261,7 +262,7 @@
                 #expect(try shellExitCode(script, actions: actions, isolation: .isolated) == 1)
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `an isolated spawn clears the signal mask`() throws {
                 var blocked = sigset_t()
                 var previous = sigset_t()

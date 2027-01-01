@@ -2,12 +2,13 @@
     import ISO_9945_C_Library
     import ISO_9945_Kernel_Test_Support
     import Tagged
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @Suite
     struct `ISO 9945.Kernel.Process.Own Tests` {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a process leads a group of its own`() async {
             await #expect(processExitsWith: .success) {
                 try ISO.`9945`.Kernel.Process.Group.set(.current, to: .same)
@@ -17,7 +18,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a session is created once, and refused to the leader of a group`() async {
             await #expect(processExitsWith: .success) {
                 switch try ISO.`9945`.Kernel.Process.Fork.fork() {
@@ -40,7 +41,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a normal exit runs the handlers, and an immediate one does not`() async {
             await #expect(processExitsWith: .exitCode(3)) {
                 atexit { _exit(3) }
@@ -52,7 +53,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `waiting for any child or any child of the group collects it`() async {
             await #expect(processExitsWith: .success) {
                 for selector in [ISO.`9945`.Kernel.Process.Wait.Selector.any, .current, .group(.init(_unchecked: getpgid(0)))] {

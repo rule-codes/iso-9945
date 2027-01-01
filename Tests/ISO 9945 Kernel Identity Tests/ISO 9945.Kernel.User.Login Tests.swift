@@ -1,6 +1,7 @@
 import Error
 import ISO_9945_C_Library
 import ISO_9945_Kernel_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import ISO_9945_Kernel_Identity
@@ -23,7 +24,7 @@ struct `ISO 9945.Kernel.User.Login Tests` {
     }
 
     #if canImport(Glibc)
-        @Test(.timeLimit(.minutes(1)), .enabled(if: geteuid() == 0))
+        @Test(.hang, .enabled(if: geteuid() == 0))
         func `the name is that of the user who logged in`() async {
             await #expect(processExitsWith: .success) {
                 let child = Glibc.fork()

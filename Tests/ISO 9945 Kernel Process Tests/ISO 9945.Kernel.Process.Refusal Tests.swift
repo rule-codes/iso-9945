@@ -4,6 +4,7 @@
     import ISO_9945_Kernel_Test_Support
     import Path
     import Tagged
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @testable import ISO_9945_Kernel_Process
@@ -15,7 +16,7 @@
 
         private let missing = ISO.`9945`.Kernel.Process.ID(Int32.max)
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `every call that names a missing process says so`() {
             #expect(throws: Process.Error.kill(.posix(ESRCH))) { try Process.Kill.kill(missing, .kill) }
             #expect(throws: Process.Error.group(.posix(ESRCH))) { try Process.Group.id(of: missing) }
@@ -25,7 +26,7 @@
             #expect(throws: Process.Error.wait(.posix(ECHILD))) { try Process.Wait.exit(of: missing) }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `the group no number can negate is refused`() {
             #expect(throws: Process.Error.wait(.posix(EINVAL))) {
                 try Process.Wait.wait(.group(.init(_unchecked: .min)))
@@ -60,7 +61,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `isolation is done, missing or refused`() throws {
             #if canImport(Darwin) || canImport(Glibc)
                 var actions = try Process.Spawn.Actions()
@@ -83,7 +84,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `each number of a step names it, and any other names the fork`() {
             for (index, step) in Process.Spawn.Step.allCases.enumerated() {
                 #expect(Process.Spawn.Step(Int32(index)) == step)
@@ -93,7 +94,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `an error says which call failed`() {
             let code = Error::Error.Code.posix(EPERM)
             let texts: [(ISO.`9945`.Kernel.Process.Error, Swift::String)] = [

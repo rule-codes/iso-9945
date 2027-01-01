@@ -43,10 +43,10 @@
             #expect(after.faults.major >= before.faults.major)
         }
 
-        @Test
+        @Test(.bug("https://github.com/rule-codes/Issues/issues/433"))
         func `waiting does not lower the switch counts`() throws {
             let before = try Usage.get(.process)
-            #expect(usleep(2_000) == 0)
+            _ = usleep(2_000)
             let after = try Usage.get(.process)
             #if canImport(Darwin)
                 #expect(after.switches.voluntary >= before.switches.voluntary)

@@ -1,6 +1,7 @@
 import Error
 import ISO_9945_Kernel_Test_Support
 import Path
+import Standard_Library_Extensions_Test_Support
 import Tagged
 import Testing
 
@@ -15,7 +16,7 @@ extension `ISO 9945.Kernel.Process.ID Tests` {
             #expect(parent.rawValue > 0)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `spawned child's parent matches spawner's current`() throws {
             #if os(macOS)
                 let ourPID = ISO.`9945`.Kernel.Process.ID.current

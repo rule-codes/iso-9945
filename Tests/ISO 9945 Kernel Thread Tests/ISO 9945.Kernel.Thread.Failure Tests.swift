@@ -3,6 +3,7 @@
     import ISO_9945_C_Library
     import ISO_9945_Kernel_Test_Support
     import Synchronization
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @testable import ISO_9945_Kernel_Thread
@@ -131,7 +132,7 @@
             mutex.unlock()
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang, .bug("https://github.com/rule-codes/Issues/issues/433"))
         func `a sleep cut short by a signal gives back what was left`() async {
             await #expect(processExitsWith: .success) {
                 _ = try ISO.`9945`.Kernel.Signal.Mask.change(.unblock, signals: ISO.`9945`.Kernel.Signal.Set(.user1))

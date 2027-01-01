@@ -1,6 +1,7 @@
 #if ShellCommandLanguage && !os(Windows)
     import ISO_9945_Shell_Command_Language
     import Path
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     private func rendered(_ command: ISO.`9945`.ShellCommandLanguage.Command.Simple) -> String {
@@ -23,7 +24,7 @@
         ISO.`9945`.ShellCommandLanguage.Program(reading: text).expansions(folder: folder, home: "/h").map { "\($0.folder): \(rendered($0.command))" }
     }
 
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `ISO.9945.ShellCommandLanguage.Expansion Tests` {
         @Suite
         struct Unit {

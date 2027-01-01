@@ -4,6 +4,7 @@
     @_spi(Syscall) import ISO_9945
     @_spi(Syscall) @testable import ISO_9945_Kernel_Terminal
     import ISO_9945_Kernel_Test_Support
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     private typealias Termios = ISO.`9945`.Kernel.Termios
@@ -74,7 +75,7 @@
             withUnsafeBytes(of: value) { unsafe [UInt8]($0) }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a pipe is not a terminal`() throws {
             var fds: [Int32] = [-1, -1]
             try #require(unsafe pipe(&fds) == 0)

@@ -4,13 +4,14 @@
     import ISO_9945_Kernel_Terminal
     import ISO_9945_Kernel_Test_Support
     import Terminal
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     typealias Kernel = ISO.`9945`.Kernel
 
     private let setPipeSize: Int32 = 1031
 
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `Terminal.Stream.Failure Tests` {
         static func replaceInput(_ descriptor: Int32) {
             precondition(descriptor >= 0 && dup2(descriptor, 0) == 0)
@@ -98,7 +99,7 @@
             }
         }
 
-        @Test
+        @Test(.bug("https://github.com/rule-codes/Issues/issues/433"))
         func `a write that a signal interrupts goes on`() async {
             await #expect(processExitsWith: .success) {
                 let ends = `Terminal.Stream.Failure Tests`.pipe()

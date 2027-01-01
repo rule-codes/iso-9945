@@ -3,10 +3,11 @@
     import ISO_9945_Kernel_File
     import ISO_9945_Kernel_Socket
     import ISO_9945_Kernel_Socket_Address
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     extension ISO.`9945`.Kernel.Socket.Traffic {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `an empty datagram is sent and received`() throws {
             let receiver = try Self.bound()
             let sender = try Self.bound()

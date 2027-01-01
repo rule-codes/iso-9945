@@ -1,6 +1,7 @@
 import Error
 import ISO_9945_C_Library
 import ISO_9945_Kernel_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Tagged
 import Testing
 
@@ -18,7 +19,7 @@ extension `ISO.9945.Kernel.Group.Supplementary Tests` {
 extension `ISO.9945.Kernel.Group.Supplementary Tests`.Test.Unit {
 
     #if os(Linux)
-        @Test(.timeLimit(.minutes(1)), .enabled(if: geteuid() == 0))
+        @Test(.hang, .enabled(if: geteuid() == 0))
         func `the groups a privileged process takes are its supplementary groups`() async {
             await #expect(processExitsWith: .success) {
                 let taken: [gid_t] = [4, 27]

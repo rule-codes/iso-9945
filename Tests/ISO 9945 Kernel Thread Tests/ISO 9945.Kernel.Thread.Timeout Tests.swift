@@ -1,4 +1,5 @@
 import ISO_9945_C_Library
+import Standard_Library_Extensions_Test_Support
 import Synchronization
 import Testing
 
@@ -46,7 +47,7 @@ struct `ISO 9945.Kernel.Thread.Timeout Tests` {
         #expect(deadline.tv_sec == .max)
     }
 
-    @Test(.timeLimit(.minutes(1)), arguments: [Swift.Duration.seconds(Int64.max), .seconds(Int64.max) * 4])
+    @Test(.hang, arguments: [Swift.Duration.seconds(Int64.max), .seconds(Int64.max) * 4])
     func `a wait without a reachable end lasts until the signal`(timeout: Swift.Duration) throws {
         // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
@@ -62,7 +63,7 @@ struct `ISO 9945.Kernel.Thread.Timeout Tests` {
         try thread.join()
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a wait on a checked mutex releases it and takes it back`() throws {
         // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex.Checked()
@@ -97,7 +98,7 @@ struct `ISO 9945.Kernel.Thread.Timeout Tests` {
         try mutex.unlock()
     }
 
-    @Test
+    @Test(.bug("https://github.com/rule-codes/Issues/issues/433"))
     func `a sleep of no length returns at once`() {
         #expect(ISO.`9945`.Kernel.Thread.sleep(.zero) == nil)
         #expect(ISO.`9945`.Kernel.Thread.sleep(.seconds(Int64.min)) == nil)

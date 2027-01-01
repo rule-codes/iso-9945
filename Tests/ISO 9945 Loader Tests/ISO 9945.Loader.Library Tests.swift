@@ -2,6 +2,7 @@
     import ISO_9945
     import ISO_9945_Loader
     import Loader
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     enum `ISO.9945.Loader.Library Tests` {}
@@ -42,7 +43,7 @@
         }
 
         #if os(Linux)
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `closing a library that nothing holds open is an error`() async {
                 await #expect(processExitsWith: .success) {
                     let handle = try unsafe ISO.`9945`.Loader.Library.open(path: "libc.so.6")

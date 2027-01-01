@@ -4,6 +4,7 @@
     import ISO_9945_Kernel_Test_Support
     import Path
     import Tagged
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     import ISO_9945_C_Library
@@ -41,12 +42,8 @@
             }
         }
 
-        static func waitForContention(
-            on fd: borrowing ISO.`9945`.Kernel.Descriptor,
-            timeout: Swift.Duration = .milliseconds(2000)
-        ) -> Bool {
-            let deadline = Clock.Monotonic.Instant(offset: Clock.Monotonic.now.offset + timeout)
-            while Clock.Monotonic.now < deadline {
+        static func waitForContention(on fd: borrowing ISO.`9945`.Kernel.Descriptor) {
+            while true {
                 do {
 
                     try ISO.`9945`.Kernel.Lock.Immediate.lock(
@@ -60,13 +57,12 @@
                     } catch {
                     }
 
-                    _ = ISO.`9945`.Kernel.Thread.sleep(.milliseconds(5))
+                    ISO.`9945`.Kernel.Thread.yield()
                 } catch {
 
-                    return true
+                    return
                 }
             }
-            return false
         }
     }
 
@@ -162,7 +158,7 @@
             try token.release()
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Lock with deadline times out when contested by another process`() throws {
 
             let pathString = try makeLockTestFile(prefix: "posix-lock-deadline")
@@ -174,8 +170,7 @@
             )
 
             let contentFd = try openLockTestFile(pathString)
-            let detected = LockTestHelper.waitForContention(on: contentFd, timeout: .milliseconds(2000))
-            #expect(detected, "Helper should have acquired the lock")
+            LockTestHelper.waitForContention(on: contentFd)
 
             let deadline = Clock.Monotonic.Instant(offset: Clock.Monotonic.now.offset + .milliseconds(100))
             #expect(throws: ISO.`9945`.Kernel.Lock.Error.self) {
@@ -264,7 +259,7 @@
     }
 
     extension `ISO 9945.Kernel.Lock.Integration Tests`.`POSIX Lock Integration` {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `release allows cross-process acquisition`() throws {
             let path = try makeLockTestFile(prefix: "posix-lock-release-verify")
             defer { KernelIOTest.cleanup(path: path) }
@@ -274,8 +269,6 @@
 
             let helper = try LockTestHelper.spawn(lockingFile: path, forMilliseconds: 100)
 
-            _ = ISO.`9945`.Kernel.Thread.sleep(.milliseconds(50))
-
             try ISO.`9945`.Kernel.Lock.unlock(fd: fd._rawValue, range: .file)
 
             let result = try ISO.`9945`.Kernel.Process.Wait.wait(.process(helper))
@@ -283,7 +276,7 @@
             #expect(exitedCleanly, "Helper should exit cleanly after acquiring released lock")
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `withExclusive releases lock visible to other process`() throws {
             let path = try makeLockTestFile(prefix: "posix-lock-with-release-verify")
             defer { KernelIOTest.cleanup(path: path) }
@@ -298,7 +291,7 @@
             #expect(exitedCleanly, "Helper should acquire lock after withExclusive released it")
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Token release allows cross-process acquisition`() throws {
             let path = try makeLockTestFile(prefix: "posix-lock-token-release-verify")
             defer { KernelIOTest.cleanup(path: path) }

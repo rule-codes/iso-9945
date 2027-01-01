@@ -1,6 +1,7 @@
 #if os(macOS)
 
     import Darwin
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     import Path
@@ -27,7 +28,7 @@
             return "/usr/bin/true"
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `spawn with /usr/bin/true or /bin/true succeeds`() throws {
             let path = Self.findTruePath()
             let argv = [path]
@@ -81,7 +82,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `spawn passes arguments to program`() throws {
             let argv = ["/bin/sh", "-c", "exit 42"]
             let envp: [Swift::String] = []
@@ -98,7 +99,7 @@
             #expect(result?.status.exit.code == 42, "Shell should exit with code 42")
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `spawn passes environment to program`() throws {
 
             let argv = ["/bin/sh", "-c", "exit ${TEST_EXIT_CODE:-99}"]

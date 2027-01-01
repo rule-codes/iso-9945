@@ -1,6 +1,7 @@
 import Error
 import ISO_9945_C_Library
 import ISO_9945_Kernel_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import ISO_9945_Kernel_Memory
@@ -30,7 +31,7 @@ struct `ISO 9945.Kernel.Memory.Lock Tests` {
     }
 
     #if os(Linux)
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `all pages are locked, or refused past the limit, and unlocked`() async {
             await #expect(processExitsWith: .success) {
                 do throws(Memory.Lock.Error) {

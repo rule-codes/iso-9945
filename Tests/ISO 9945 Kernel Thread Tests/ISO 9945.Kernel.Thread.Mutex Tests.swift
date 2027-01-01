@@ -2,6 +2,7 @@ import Error
 import ISO_9945_C_Library
 import ISO_9945_Kernel_Test_Support
 import Path
+import Standard_Library_Extensions_Test_Support
 import Tagged
 import Testing
 
@@ -136,7 +137,7 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
 }
 
 extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `an inline mutex keeps a second thread out from lock until unlock`() throws {
         final class Owner: Sendable {
             // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
@@ -200,7 +201,7 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.`Edge Case` {
 }
 
 extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `lock.immediate throws contention when held by another thread`() throws {
         // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
@@ -244,7 +245,7 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
         try thread.join()
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `lock blocks until mutex is available`() throws {
         // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
@@ -279,7 +280,7 @@ extension `ISO.9945.Kernel.Thread.Mutex Tests`.Test.Unit {
         try thread.join()
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `mutex protects shared counter from data races`() throws {
         // SAFETY: this lock is what the test exercises, so no actor or atomic can take its place.
         let mutex = ISO.`9945`.Kernel.Thread.Mutex()
