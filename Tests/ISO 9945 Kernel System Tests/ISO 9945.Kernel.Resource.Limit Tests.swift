@@ -1,10 +1,11 @@
 import ISO_9945_Kernel_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 enum `ISO.9945.Kernel.Resource.Limit Tests` {}
 
 extension `ISO.9945.Kernel.Resource.Limit Tests` {
-    @Suite(.serialized)
+    @Suite
     struct Test {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
@@ -19,19 +20,22 @@ extension `ISO.9945.Kernel.Resource.Limit Tests`.Test.Unit {
         #expect(limit.current <= limit.maximum)
     }
 
-    @Test
-    func `lowering and restoring the current descriptor limit round-trips`() throws {
-        let original = try ISO.`9945`.Kernel.Resource.Limit.get(.descriptors)
-        defer { try? ISO.`9945`.Kernel.Resource.Limit.set(original, for: .descriptors) }
+    #if os(macOS) || os(Linux)
+        @Test(.hang)
+        func `lowering and restoring the current descriptor limit round-trips`() async {
+            await #expect(processExitsWith: .success) {
+                let original = try ISO.`9945`.Kernel.Resource.Limit.get(.descriptors)
 
-        var lowered = original
-        lowered.current = original.current - 1
-        try ISO.`9945`.Kernel.Resource.Limit.set(lowered, for: .descriptors)
-        #expect(try ISO.`9945`.Kernel.Resource.Limit.get(.descriptors).current == lowered.current)
+                var lowered = original
+                lowered.current = original.current - 1
+                try ISO.`9945`.Kernel.Resource.Limit.set(lowered, for: .descriptors)
+                #expect(try ISO.`9945`.Kernel.Resource.Limit.get(.descriptors).current == lowered.current)
 
-        try ISO.`9945`.Kernel.Resource.Limit.set(original, for: .descriptors)
-        #expect(try ISO.`9945`.Kernel.Resource.Limit.get(.descriptors) == original)
-    }
+                try ISO.`9945`.Kernel.Resource.Limit.set(original, for: .descriptors)
+                #expect(try ISO.`9945`.Kernel.Resource.Limit.get(.descriptors) == original)
+            }
+        }
+    #endif
 }
 
 extension `ISO.9945.Kernel.Resource.Limit Tests`.Test.`Edge Case` {

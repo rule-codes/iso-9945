@@ -706,6 +706,7 @@ let package = Package(
                 .target(name: "ISO 9945"),
                 .product(name: "String", package: "string"),
                 .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Environment"])),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .testTarget(
@@ -814,6 +815,7 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Error", package: "error"),
                 .product(name: "Tagged", package: "tagged"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .testTarget(
@@ -850,6 +852,7 @@ let package = Package(
                 .target(name: "ISO 9945 Kernel Time"),
                 .target(name: "ISO 9945 Kernel Test Support"),
                 .product(name: "Time", package: "time"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .testTarget(

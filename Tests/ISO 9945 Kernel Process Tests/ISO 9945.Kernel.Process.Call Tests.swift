@@ -44,13 +44,17 @@ struct `ISO 9945.Kernel.Process.Call Tests` {
         }
     }
 
-    @Test(.enabled(if: unsafe getenv("GITHUB_ACTIONS") != nil))
-    func `a session is created, or refused to a group leader`() {
-        do throws(Process.Error) {
-            let session = try Process.Session.create()
-            #expect(try Process.Session.id(of: .current) == session)
-        } catch {
-            #expect(Process.Group.ID.current.underlying == getpid())
+    #if os(macOS) || os(Linux)
+        @Test(.hang)
+        func `a session is created, or refused to a group leader`() async {
+            await #expect(processExitsWith: .success) {
+                do throws(Process.Error) {
+                    let session = try Process.Session.create()
+                    #expect(try Process.Session.id(of: .current) == session)
+                } catch {
+                    #expect(Process.Group.ID.current.underlying == getpid())
+                }
+            }
         }
-    }
+    #endif
 }

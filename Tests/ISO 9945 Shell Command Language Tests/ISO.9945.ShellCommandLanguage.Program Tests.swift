@@ -309,10 +309,7 @@
                 let expected = Swift.Array(repeating: "a", count: depth).count
                 #expect(program(text).commands.dropFirst().count == expected)
             }
-        }
 
-        @Suite(.serialized)
-        struct Performance {
             @Test(.bug("https://github.com/rule-codes/Issues/issues/433"))
             func `a text of 200 lines of 300 characters reads in well under a second`() {
                 let line = "s=s.replace(\"  a.b # c: \\n  x  y\\n\", \"  'a.b.swift # \") ; " + String(repeating: " ", count: 243)
