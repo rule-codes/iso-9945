@@ -30,7 +30,8 @@ extension ISO.`9945`.Kernel.Socket.Address.Info {
             lhs.length == rhs.length,
             lhs.canonical == rhs.canonical,
             lhs.address.family == rhs.address.family,
-            let data = MemoryLayout<sockaddr>.offset(of: \.sa_data)
+            let data = MemoryLayout<sockaddr>.offset(of: \.sa_data),
+            data >= 0
         else { return false }
         return unsafe lhs.address.withUnsafeBytes { left, leftCapacity in
             unsafe rhs.address.withUnsafeBytes { right, rightCapacity in
