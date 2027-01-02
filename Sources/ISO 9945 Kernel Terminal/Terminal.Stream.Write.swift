@@ -28,7 +28,7 @@
                     throw error
                 }
             }
-            return Cardinal(counting: raw)
+            return unsafe Cardinal(counting: raw)
         }
     }
 #endif
