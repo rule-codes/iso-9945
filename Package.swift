@@ -157,7 +157,7 @@ let package = Package(
         ),
     ],
     traits: [
-        .trait(name: "Coder", description: "Coder integration for utility invocations"),
+        .trait(name: "Coder", description: "Coder integration for utility invocations and file names"),
         .trait(name: "Loader", description: "Dynamic library loader (dlopen/dlsym)"),
         .trait(name: "File", description: "Files, descriptors and their I/O"),
         .trait(name: "Socket", description: "Sockets", enabledTraits: ["File"]),
@@ -396,6 +396,7 @@ let package = Package(
                 .product(name: "String", package: "string"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Binary", package: "binary"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["Coder"])),
             ]
         ),
 
@@ -721,6 +722,7 @@ let package = Package(
                 .target(name: "ISO 9945"),
                 .product(name: "String", package: "string"),
                 .product(name: "Tagged", package: "tagged"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["Coder"])),
             ]
         ),
         .testTarget(
