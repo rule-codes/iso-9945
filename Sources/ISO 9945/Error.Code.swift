@@ -10,7 +10,6 @@ internal import ISO_9945_C_Library
     }
 
     extension Error::Error.Code {
-        public static let success = Self.posix(0)
         public static let E2BIG = Self.posix(ISO_9945_C_Library::E2BIG)
         public static let EACCES = Self.posix(ISO_9945_C_Library::EACCES)
         public static let EADDRINUSE = Self.posix(ISO_9945_C_Library::EADDRINUSE)
