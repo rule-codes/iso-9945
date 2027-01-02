@@ -41,7 +41,7 @@
         func `a blocked signal is pending, and in the previous mask of the next change`() async {
             await #expect(processExitsWith: .success) {
                 let thread = try ISO.`9945`.Kernel.Thread.create {
-                    do {
+                    do throws(Signal.Error) {
                         _ = try Signal.Mask.change(.set, signals: Signal.Set())
                         let original = try Signal.Mask.change(.block, signals: Signal.Set(.user1))
                         #expect(try !original.contains(.user1))
