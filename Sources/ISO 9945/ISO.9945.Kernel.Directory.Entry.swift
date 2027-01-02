@@ -4,8 +4,6 @@
 
     extension ISO.`9945`.Kernel.Directory {
 
-        // swift-linter:disable:next unfrozen public type
-        // REASON: rawName is a stored property behind @_spi(Syscall), which a frozen struct may not hold.
         public struct Entry: Sendable {
 
             @_spi(Syscall)
