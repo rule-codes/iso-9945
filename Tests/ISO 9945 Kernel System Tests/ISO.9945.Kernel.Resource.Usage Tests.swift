@@ -25,7 +25,7 @@
 
         @Test
         func `the peak is counted in bytes`() throws {
-            #expect(try Usage.get(.process).peak > Cardinal(UInt(1_048_576)))
+            #expect(try Usage.get(.process).peak > Cardinal(1_048_576))
         }
 
         @Test

@@ -28,7 +28,7 @@
                     throw error
                 }
             }
-            return Cardinal(UInt(raw.count))
+            return Cardinal(counting: raw)
         }
     }
 #endif

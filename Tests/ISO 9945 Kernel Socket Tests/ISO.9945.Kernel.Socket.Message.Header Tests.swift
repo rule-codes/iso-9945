@@ -27,7 +27,7 @@
         func `more segments than memory holds are refused by the kernel`() throws {
             let socket = try Socket.Create.create(domain: .inet, kind: .datagram)
             var header = Socket.Message.Header()
-            header.vectors = unsafe .init(pointer: nil, count: Cardinal(UInt.max))
+            header.vectors = unsafe .init(pointer: nil, count: Cardinal.max)
             #if canImport(Darwin) || canImport(Musl)
                 #expect(header.vectors.count == Cardinal(UInt(Int32.max)))
             #else

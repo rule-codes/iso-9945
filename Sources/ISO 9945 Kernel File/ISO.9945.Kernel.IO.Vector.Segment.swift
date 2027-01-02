@@ -24,13 +24,13 @@
         @unsafe
         public init(_ buffer: UnsafeMutableRawBufferPointer) {
             unsafe self.base = buffer.baseAddress
-            unsafe self.length = Cardinal(UInt(buffer.count))
+            unsafe self.length = Cardinal(counting: buffer)
         }
 
         @unsafe
         public init(_ buffer: UnsafeRawBufferPointer) {
             unsafe self.base = unsafe UnsafeMutableRawPointer(mutating: buffer.baseAddress)
-            unsafe self.length = Cardinal(UInt(buffer.count))
+            unsafe self.length = Cardinal(counting: buffer)
         }
     }
 

@@ -178,7 +178,7 @@ struct `ISO 9945.Kernel.Error.Value Tests` {
     @Test
     func `a count that is negative or past the largest number is refused`() throws {
         #expect(try Kernel.Syscall.count(0, orThrow: Error::Error(code: .EIO)) == 0)
-        #expect(try Kernel.Syscall.count(UInt64.max, orThrow: Error::Error(code: .EIO)) == Cardinal(UInt.max))
+        #expect(try Kernel.Syscall.count(UInt64.max, orThrow: Error::Error(code: .EIO)) == Cardinal.max)
         #expect(throws: Error::Error.self) { try Kernel.Syscall.count(-1, orThrow: Error::Error(code: .EIO)) }
         #expect(throws: Error::Error.self) {
             try Kernel.Syscall.count(UInt128(UInt64.max) + 1, orThrow: Error::Error(code: .EIO))
